@@ -29,7 +29,7 @@
 .ladder-foot span.is-open{color:var(--ladder-ink);background:#fff;border-color:#b5d0b9}
 .ladder svg{width:100%;height:auto;display:block}
 .ladder-path{stroke-dasharray:1;stroke-dashoffset:0}
-.ladder-path.is-tracing{animation:ladder-trace var(--trace-time,4800ms) linear both;animation-delay:var(--trace-delay,0ms);filter:drop-shadow(0 0 2px #ffffff)}
+.ladder-path.is-tracing{animation:ladder-trace var(--trace-time,3200ms) linear both;animation-delay:var(--trace-delay,0ms);filter:drop-shadow(0 0 2px #ffffff)}
 @keyframes ladder-trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 .ladder-live{margin:12px 0;min-height:84px;display:grid;align-content:center;gap:4px;border-radius:14px;padding:14px 16px;background:#e8efe3;border:1px solid #dce8d9}
 .ladder-live small{font-size:11px;letter-spacing:1px;font-weight:800;color:#68806d}
@@ -49,7 +49,7 @@
 .ladder-help{margin:7px 0 0;font-size:11px;color:#718074;text-align:center}
 @media(max-width:700px){.ladder-stage{padding:9px}.ladder-intro{padding:15px}.ladder-controls .btn{font-size:13px;padding:11px 12px}}
 @media(prefers-reduced-motion:reduce){.ladder-path.is-tracing{animation:none;stroke-dashoffset:0}.ladder-progress i,.ladder-live.is-running .ladder-dots::after{transition:none;animation:none}}
-</style></head><body><header><div class="brand">lunch<b>play.</b></div><span class="tag">BETA · 04</span></header><main><section class="hero"><div><div class="eyebrow">PLAY TOGETHER</div><h1>오늘도 같이,<br>한 판 어때?</h1><p>점심시간을 조금 더 즐겁게. 링크 하나로 모여요.</p></div><div class="hero-art" aria-hidden="true">🎲</div></section>
+</style></head><body><header><div class="brand">lunch<b>play.</b></div><span class="tag">BETA · 04.1</span></header><main><section class="hero"><div><div class="eyebrow">PLAY TOGETHER</div><h1>오늘도 같이,<br>한 판 어때?</h1><p>점심시간을 조금 더 즐겁게. 링크 하나로 모여요.</p></div><div class="hero-art" aria-hidden="true">🎲</div></section>
 <section id="entry" class="section panel"><h2>게임방 입장</h2><div class="setup"><div class="field"><label for="nickname">닉네임</label><input id="nickname" maxlength="16" placeholder="나의 닉네임" autocomplete="nickname"></div><div class="field"><label for="group">그룹 이름</label><input id="group" maxlength="28" value="점심멤버" placeholder="점심멤버"></div></div><div class="actions"><button class="btn" id="create">새 게임방 만들기</button><button class="btn secondary hidden" id="join">초대받은 방 입장</button><button class="btn outline" id="demo">혼자 체험하기</button></div><p id="entryNotice" class="notice" role="status">버튼이 반응하지 않으면 파일 미리보기가 아닌 실제 웹 브라우저에서 열어 주세요.</p></section>
 <section class="section" id="room" hidden><div class="roomhead"><h2 id="roomTitle"></h2><div class="status"><span class="dot"></span><span id="roomStatus"></span></div></div><div class="roomgrid"><div><h2>게임 선택</h2><div class="cards" id="roomGames"></div><div class="panel arena" id="arena" aria-live="polite"></div></div><aside class="panel"><h2>참가자 <span class="pill" id="count"></span></h2><div class="people" id="people"></div><div class="actions"><button class="btn secondary" id="invite">초대 링크 복사</button><button class="btn outline" id="leave">나가기</button></div><p class="roomlink" id="inviteText"></p><p class="notice" id="roomNotice" role="status"></p><p class="muted" style="font-size:12px;margin-top:10px">방장이 접속해 있어야 게임방이 유지됩니다.</p></aside></div></section>
 <section class="section" id="preview"><h2>어떤 게임을 할까요?</h2><div class="cards" id="previewGames"></div></section><div class="footer">LUNCH PLAY · 함께하는 작은 즐거움</div></main>
@@ -87,7 +87,7 @@ function ladderRoute(board,start){
 }
 const ladderColors=['#245b43','#d97735','#537ecb','#a36ac7','#c65266','#228e9e','#8b692c','#7461b9','#487c3f','#c07035','#4f6a91','#a34883'];
 
-const LADDER_TRACE_MS=4800;
+const LADDER_TRACE_MS=3200;
 let ladderVisualKey='',ladderVisualAt=0;
 function renderLadder(host,old){
  const intro='<div class="ladder-intro"><div class="ladder-kicker">THE LUCKY LADDER</div><h2>🪜 사다리 타기</h2><p>한 칸씩 내려가는 운명의 사다리. 오늘의 당번은 누구?</p></div>';

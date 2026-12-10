@@ -1,7 +1,55 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f6f1"><title>점심플레이 · Lunch Play</title><style>
 *{box-sizing:border-box} :root{font-family:system-ui,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:#252925;background:#f7f6f1;line-height:1.5;--green:#245b43;--muted:#69736b;--line:#e1e4da}body{margin:0}button,input{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visible{outline:3px solid #d7a84e;outline-offset:2px}header{max-width:1050px;margin:auto;padding:24px 24px 0;display:flex;justify-content:space-between;align-items:center}.brand{font-weight:850;letter-spacing:-.7px;font-size:21px}.brand b{color:var(--green)}.tag{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:5px 11px}main{max-width:1050px;margin:auto;padding:32px 24px 44px}.hero{background:#dce8d9;border-radius:28px;padding:35px;position:relative;overflow:hidden;display:flex;gap:16px;align-items:center;justify-content:space-between}.eyebrow{font-size:11px;letter-spacing:2px;font-weight:800;color:var(--green)}h1{font-size:clamp(31px,5vw,52px);line-height:1.14;letter-spacing:-2px;margin:10px 0 13px}h2{font-size:21px;letter-spacing:-.6px;margin:0 0 15px}h3{margin:0;font-size:18px}.hero p,.muted{color:var(--muted);margin:0}.hero-art{font-size:clamp(58px,12vw,110px);transform:rotate(-12deg);user-select:none}.section{margin-top:28px}.panel{background:white;border:1px solid var(--line);border-radius:21px;padding:23px}.setup{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{display:flex;flex-direction:column;gap:7px}.field label{font-size:13px;font-weight:700;color:var(--muted)}input{width:100%;padding:12px 13px;border:1px solid #d8ddd4;border-radius:11px;background:#fbfcfa;min-width:0;color:#252925}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.btn{border:0;border-radius:11px;padding:12px 17px;background:var(--green);color:white;font-weight:750}.secondary{background:#edf1e9;color:var(--green)}.outline{background:white;color:var(--green);border:1px solid var(--line)}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.game{border:1px solid var(--line);background:#fff;text-align:left;border-radius:19px;padding:19px;min-height:165px;color:inherit;transition:transform .15s,border .15s}.game:hover:not(:disabled){transform:translateY(-3px);border-color:#6d977c}.game.active{border:2px solid var(--green);padding:18px}.emoji{font-size:30px;display:block;margin-bottom:12px}.game small{display:block;color:var(--muted);margin-top:5px}.game .meta{font-size:11px;color:var(--green);font-weight:750;margin-top:12px;display:block}.roomgrid{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:14px}.roomhead{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:15px}.roomhead h2{margin:0}.status{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px}.dot{width:8px;height:8px;background:#489368;border-radius:50%}.people{display:flex;flex-direction:column;gap:8px}.person{display:flex;gap:10px;align-items:center;padding:9px;background:#f5f7f3;border-radius:10px;font-size:14px;overflow-wrap:anywhere}.avatar{flex:none;background:#dce8d9;border-radius:50%;width:30px;height:30px;display:grid;place-items:center;color:var(--green);font-weight:800}.person small{margin-left:auto;color:var(--muted);flex:none}.arena{margin-top:15px;min-height:240px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px}.arena h2{margin:0}.arena .actions{justify-content:center;margin-top:0}.arena .big{font-size:48px;font-weight:900;color:var(--green);line-height:1.15;overflow-wrap:anywhere;max-width:100%}.arena .note{color:var(--muted);font-size:14px}.arena .guess{display:flex;gap:8px;max-width:300px;width:100%}.arena .guess input{width:100%}.choice{font-size:26px;min-width:65px}.history{font-size:13px;color:var(--muted);max-height:115px;overflow:auto;width:100%;overflow-wrap:anywhere}.notice{font-size:13px;color:#6f4f21;margin:12px 0 0;min-height:18px}.footer{font-size:12px;color:var(--muted);margin-top:25px;text-align:center}.hidden{display:none!important}.roomlink{font-size:12px;overflow-wrap:anywhere;color:var(--muted);margin:8px 0 0}.pill{background:#edf1e9;border-radius:20px;padding:5px 10px;font-size:12px;color:var(--green);font-weight:700}.spin{animation:pop .5s ease}@keyframes pop{0%{transform:scale(.7);opacity:.1}70%{transform:scale(1.1)}100%{transform:scale(1)}}@media(max-width:700px){header{padding:17px 16px 0}main{padding:20px 16px}.hero{padding:24px 19px;border-radius:20px}.hero-art{font-size:59px}.setup,.roomgrid{grid-template-columns:minmax(0,1fr)}.cards{grid-template-columns:1fr}.game{min-height:0;display:grid;grid-template-columns:44px 1fr;column-gap:10px;padding:15px}.game.active{padding:14px}.game .emoji{grid-row:1/4;margin:0}.game small,.game .meta{grid-column:2}.game .meta{margin-top:5px}.panel{padding:17px}.arena .big{font-size:39px}}
-.ladder{width:100%;min-width:0;text-align:left}.ladder-setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;width:100%;text-align:left}.ladder-setup label{font-size:12px;color:var(--muted);font-weight:700}.ladder-scroll{width:100%;overflow-x:auto;padding:5px 0 12px}.ladder-board{width:100%;display:grid;gap:5px}.ladder-head,.ladder-foot{display:grid;gap:0}.ladder-head button,.ladder-foot span{min-width:0;font-size:12px;overflow-wrap:anywhere;text-align:center;border-radius:8px;padding:7px 3px;margin:0 2px}.ladder-head button{border:1px solid var(--line);background:#edf1e9;color:var(--green);font-weight:750}.ladder-foot span{background:#f5f7f3;color:var(--muted);min-height:34px}.ladder svg{width:100%;height:auto;display:block}.ladder-result{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.ladder-path{stroke-dasharray:1;stroke-dashoffset:0;animation:ladder-trace .75s ease-out}@keyframes ladder-trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@media(prefers-reduced-motion:reduce){.ladder-path{animation:none}}
-</style></head><body><header><div class="brand">lunch<b>play.</b></div><span class="tag">BETA · 03</span></header><main><section class="hero"><div><div class="eyebrow">PLAY TOGETHER</div><h1>오늘도 같이,<br>한 판 어때?</h1><p>점심시간을 조금 더 즐겁게. 링크 하나로 모여요.</p></div><div class="hero-art" aria-hidden="true">🎲</div></section>
+
+.ladder{width:100%;min-width:0;text-align:left;--ladder-ink:#1d4535;--ladder-paper:#f6f8f3}
+.ladder-kicker{font-size:10px;letter-spacing:2px;font-weight:850;color:#54836b}
+.ladder-intro{width:100%;padding:20px 16px;background:linear-gradient(135deg,#e6eee1,#f7f5e7);border:1px solid #e0e7d8;border-radius:18px;text-align:left;color:var(--ladder-ink)}
+.ladder-intro h2{font-size:24px;margin:5px 0!important;letter-spacing:-1px}
+.ladder-intro p{margin:0;color:#607365;font-size:13px}
+.ladder-setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:9px;width:100%;text-align:left}
+.ladder-setup label{font-size:12px;color:var(--muted);font-weight:700}
+.ladder-setup .field{padding:11px;background:#f7f9f5;border:1px solid #e5eae0;border-radius:12px}
+.ladder-setup input{background:#fff}
+.ladder-stage{border:1px solid #dce6da;border-radius:18px;padding:12px;background:linear-gradient(150deg,#f7faf6,#f3f5ed);overflow:hidden}
+.ladder-stage-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;font-size:12px;font-weight:800;color:#345b45}
+.ladder-progress{height:6px;background:#e0e8dc;border-radius:20px;overflow:hidden;margin-bottom:12px}
+.ladder-progress i{height:100%;display:block;border-radius:20px;background:#51876a;transition:width .3s ease}
+.ladder-scroll{width:100%;overflow-x:auto;padding:4px 0 10px;overscroll-behavior-x:contain}
+.ladder-board{width:100%;display:grid;gap:3px}
+.ladder-head,.ladder-foot{display:grid;gap:0}
+.ladder-head button,.ladder-foot span{min-width:0;font-size:12px;overflow-wrap:anywhere;text-align:center;border-radius:10px;padding:8px 4px;margin:0 3px}
+.ladder-head button{border:1px solid #dbe5d9;background:#fff;color:var(--ladder-ink);font-weight:780;min-height:52px;display:grid;place-content:center;gap:4px;transition:box-shadow .2s,background .2s}
+.ladder-head button:not(:disabled):hover{box-shadow:0 2px 10px #245b4322}
+.ladder-head button:disabled{opacity:1;cursor:default}
+.ladder-head button.is-active{border:2px solid var(--pc);background:#fff;box-shadow:0 0 0 3px #dfeadd}
+.ladder-head button.is-done{background:#e8efe4;color:#576e5d}
+.ladder-head button.is-waiting:disabled{opacity:.55}
+.ladder-person-dot{display:grid;place-items:center;margin:auto;width:24px;height:24px;border-radius:50%;background:var(--pc);color:#fff;font-size:11px;line-height:1}
+.ladder-foot span{background:#e8ede4;color:#768378;min-height:42px;display:grid;place-content:center;font-weight:700;border:1px solid #e0e6db}
+.ladder-foot span.is-open{color:var(--ladder-ink);background:#fff;border-color:#b5d0b9}
+.ladder svg{width:100%;height:auto;display:block}
+.ladder-path{stroke-dasharray:1;stroke-dashoffset:0}
+.ladder-path.is-tracing{animation:ladder-trace var(--trace-time,4800ms) linear both;animation-delay:var(--trace-delay,0ms);filter:drop-shadow(0 0 2px #ffffff)}
+@keyframes ladder-trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.ladder-live{margin:12px 0;min-height:84px;display:grid;align-content:center;gap:4px;border-radius:14px;padding:14px 16px;background:#e8efe3;border:1px solid #dce8d9}
+.ladder-live small{font-size:11px;letter-spacing:1px;font-weight:800;color:#68806d}
+.ladder-live strong{font-size:19px;line-height:1.35;overflow-wrap:anywhere;color:#204c38}
+.ladder-live p{margin:0;color:#6b7d6f;font-size:12px}
+.ladder-live.is-running{background:#244d3b;border-color:#244d3b;color:#fff}
+.ladder-live.is-running strong{color:#fff}
+.ladder-live.is-running small,.ladder-live.is-running p{color:#c7d8c8}
+.ladder-live.is-running .ladder-dots::after{content:'…';animation:ladder-pulse 1s infinite}
+@keyframes ladder-pulse{50%{opacity:.3}}
+.ladder-results{display:grid;gap:6px;margin:12px 0 0}
+.ladder-result{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid #e2e8de;border-radius:11px;background:#fff;overflow-wrap:anywhere;font-size:13px}
+.ladder-result-name{display:flex;align-items:center;gap:7px;min-width:0}
+.ladder-result-dot{width:9px;height:9px;border-radius:50%;flex:none}
+.ladder-controls{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.ladder-controls .btn:first-child{flex:1;min-width:140px}
+.ladder-help{margin:7px 0 0;font-size:11px;color:#718074;text-align:center}
+@media(max-width:700px){.ladder-stage{padding:9px}.ladder-intro{padding:15px}.ladder-controls .btn{font-size:13px;padding:11px 12px}}
+@media(prefers-reduced-motion:reduce){.ladder-path.is-tracing{animation:none;stroke-dashoffset:0}.ladder-progress i,.ladder-live.is-running .ladder-dots::after{transition:none;animation:none}}
+</style></head><body><header><div class="brand">lunch<b>play.</b></div><span class="tag">BETA · 04</span></header><main><section class="hero"><div><div class="eyebrow">PLAY TOGETHER</div><h1>오늘도 같이,<br>한 판 어때?</h1><p>점심시간을 조금 더 즐겁게. 링크 하나로 모여요.</p></div><div class="hero-art" aria-hidden="true">🎲</div></section>
 <section id="entry" class="section panel"><h2>게임방 입장</h2><div class="setup"><div class="field"><label for="nickname">닉네임</label><input id="nickname" maxlength="16" placeholder="나의 닉네임" autocomplete="nickname"></div><div class="field"><label for="group">그룹 이름</label><input id="group" maxlength="28" value="점심멤버" placeholder="점심멤버"></div></div><div class="actions"><button class="btn" id="create">새 게임방 만들기</button><button class="btn secondary hidden" id="join">초대받은 방 입장</button><button class="btn outline" id="demo">혼자 체험하기</button></div><p id="entryNotice" class="notice" role="status">버튼이 반응하지 않으면 파일 미리보기가 아닌 실제 웹 브라우저에서 열어 주세요.</p></section>
 <section class="section" id="room" hidden><div class="roomhead"><h2 id="roomTitle"></h2><div class="status"><span class="dot"></span><span id="roomStatus"></span></div></div><div class="roomgrid"><div><h2>게임 선택</h2><div class="cards" id="roomGames"></div><div class="panel arena" id="arena" aria-live="polite"></div></div><aside class="panel"><h2>참가자 <span class="pill" id="count"></span></h2><div class="people" id="people"></div><div class="actions"><button class="btn secondary" id="invite">초대 링크 복사</button><button class="btn outline" id="leave">나가기</button></div><p class="roomlink" id="inviteText"></p><p class="notice" id="roomNotice" role="status"></p><p class="muted" style="font-size:12px;margin-top:10px">방장이 접속해 있어야 게임방이 유지됩니다.</p></aside></div></section>
 <section class="section" id="preview"><h2>어떤 게임을 할까요?</h2><div class="cards" id="previewGames"></div></section><div class="footer">LUNCH PLAY · 함께하는 작은 즐거움</div></main>
@@ -30,7 +78,7 @@ function ladderMake(players,labels,rng){
   const r=[];for(let i=0;i<n-1;i++){if(rng(3)!==0){r.push(i);i++}}
   if(!r.length)r.push(rng(n-1));return r;
  });
- return {players:players.map(p=>({id:p.id,name:p.name})),outcomes,rows,revealed:[]};
+ return {players:players.map(p=>({id:p.id,name:p.name})),outcomes,rows,revealed:[],active:null};
 }
 function ladderRoute(board,start){
  let c=start;const columns=[c];
@@ -38,41 +86,68 @@ function ladderRoute(board,start){
  return {end:c,columns};
 }
 const ladderColors=['#245b43','#d97735','#537ecb','#a36ac7','#c65266','#228e9e','#8b692c','#7461b9','#487c3f','#c07035','#4f6a91','#a34883'];
+
+const LADDER_TRACE_MS=4800;
+let ladderVisualKey='',ladderVisualAt=0;
 function renderLadder(host,old){
- let h='<h2>🪜 사다리 타기</h2>';
+ const intro='<div class="ladder-intro"><div class="ladder-kicker">THE LUCKY LADDER</div><h2>🪜 사다리 타기</h2><p>한 칸씩 내려가는 운명의 사다리. 오늘의 당번은 누구?</p></div>';
+ let h='<div class="ladder">'+intro;
  if(state.phase==='idle'){
-  h+='<div class="note">참가자 1명당 결과를 하나씩 입력하세요. 결과의 위치는 무작위로 섞입니다.</div>';
-  if(!host)return h+'<div class="note">방장이 사다리를 준비하고 있어요.</div>';
-  if(state.players.length<2)return h+'<div class="note">참가자가 2명 이상 필요해요.</div>';
-  return h+'<div class="ladder-setup">'+state.players.map((p,i)=>'<div class="field"><label for="ladder-result-'+i+'">결과 '+(i+1)+'</label><input id="ladder-result-'+i+'" data-ladder-result="'+i+'" maxlength="32" value="'+esc(old[i]??(i===0?'커피 당번':'통과'))+'"></div>').join('')+'</div><button class="btn" data-action="start">사다리 만들기</button>';
+  h+='<p class="ladder-help">참가자 1명당 결과를 하나씩 입력하세요. 결과는 무작위로 섞여요.</p>';
+  if(!host)return h+'<div class="ladder-live"><strong>방장이 사다리를 준비 중이에요.</strong></div></div>';
+  if(state.players.length<2)return h+'<div class="ladder-live"><strong>참가자가 2명 이상 필요해요.</strong></div></div>';
+  return h+'<div class="ladder-setup">'+state.players.map((p,i)=>'<div class="field"><label for="ladder-result-'+i+'">결과 '+(i+1)+'</label><input id="ladder-result-'+i+'" data-ladder-result="'+i+'" maxlength="32" value="'+esc(old[i]??(i===0?'커피 당번':'통과'))+'"></div>').join('')+'</div><div class="ladder-controls"><button class="btn" data-action="start">사다리 만들기 →</button></div></div>';
  }
- const b=state.ladder;if(!b)return h;
- const n=b.players.length, x=i=>34+i*68, w=n*68, y=i=>24+i*24, bottom=y(b.rows.length)+8;
+ const b=state.ladder;if(!b)return h+'</div>';
+ const n=b.players.length,x=i=>42+i*84,w=n*84,y=i=>26+i*28,bottom=y(b.rows.length)+10;
+ const active=b.active||null,busy=!!active;
+ const key=busy?state.host+':'+state.round+':'+active.index:'';
+ if(key!==ladderVisualKey){ladderVisualKey=key;ladderVisualAt=Date.now()}
+ const elapsed=Math.min(LADDER_TRACE_MS,Math.max(0,Date.now()-ladderVisualAt));
  const found=new Set(b.revealed.map(i=>ladderRoute(b,i).end));
- let lines=b.players.map((p,i)=>'<line x1="'+x(i)+'" x2="'+x(i)+'" y1="8" y2="'+bottom+'" stroke="#b8c4b9" stroke-width="2"/>').join('');
- b.rows.forEach((row,j)=>row.forEach(c=>{lines+='<line x1="'+x(c)+'" x2="'+x(c+1)+'" y1="'+y(j)+'" y2="'+y(j)+'" stroke="#b8c4b9" stroke-width="2"/>'}));
- for(const i of b.revealed){
+ const next=b.players.findIndex((p,i)=>!b.revealed.includes(i));
+ const last=b.revealed.length?b.revealed[b.revealed.length-1]:-1;
+ h+='<div class="ladder-live'+(busy?' is-running':'')+'" role="status">';
+ if(busy)h+='<small>NOW PLAYING · 결과 확인 중</small><strong class="ladder-dots">'+esc(b.players[active.index].name)+'님의 운명은</strong><p>사다리 끝에 도착하면 결과가 공개됩니다.</p>';
+ else if(last>=0)h+='<small>'+(state.phase==='done'?'ROUND COMPLETE · 결과 공개 완료':'RESULT · 방금 공개된 결과')+'</small><strong>'+esc(b.players[last].name)+' · '+esc(b.outcomes[ladderRoute(b,last).end])+'</strong><p>'+(state.phase==='done'?'모두의 결과가 공개되었어요.':'다음 참가자를 확인해 보세요.')+'</p>';
+ else h+='<small>READY TO PLAY</small><strong>누구부터 확인할까요?</strong><p>'+(host?'참가자 이름 또는 다음 사람 확인을 눌러요.':'내 이름을 누르면 내 결과를 확인할 수 있어요.')+'</p>';
+ h+='</div><div class="ladder-stage"><div class="ladder-stage-top"><span>RESULT REVEAL</span><span>'+b.revealed.length+' / '+n+'명 공개</span></div><div class="ladder-progress"><i style="width:'+100*b.revealed.length/n+'%"></i></div>';
+ let lines=b.players.map((p,i)=>'<line x1="'+x(i)+'" x2="'+x(i)+'" y1="8" y2="'+bottom+'" stroke="#b8c9ba" stroke-width="2.5" stroke-linecap="round"/>').join('');
+ b.rows.forEach((row,j)=>row.forEach(c=>{lines+='<line x1="'+x(c)+'" x2="'+x(c+1)+'" y1="'+y(j)+'" y2="'+y(j)+'" stroke="#b8c9ba" stroke-width="2.5" stroke-linecap="round"/>'}));
+ function drawPath(i,tracing){
   const r=ladderRoute(b,i);let d='M '+x(i)+' 8';
   b.rows.forEach((row,j)=>{d+=' V '+y(j)+' H '+x(r.columns[j+1])});
   d+=' V '+bottom;
-  lines+='<path class="ladder-path" pathLength="1" d="'+d+'" stroke="'+ladderColors[i]+'" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="none"/>';
+  return '<path class="ladder-path'+(tracing?' is-tracing':'')+'" pathLength="1" d="'+d+'" stroke="'+ladderColors[i]+'" stroke-width="'+(tracing?5:3.5)+'" opacity="'+(tracing?1:.68)+'" stroke-linejoin="round" stroke-linecap="round" fill="none"'+(tracing?' style="--trace-time:'+LADDER_TRACE_MS+'ms;--trace-delay:-'+elapsed+'ms"':'')+'/>'+(tracing?'':'<circle cx="'+x(r.end)+'" cy="'+bottom+'" r="4" fill="'+ladderColors[i]+'"/>');
  }
- h+='<div class="note">'+(state.phase==='done'?'모든 결과가 공개됐어요!':host?'이름을 눌러 결과를 공개하세요.':'내 이름을 눌러 결과를 확인하세요.')+'</div><div class="ladder"><div class="ladder-scroll"><div class="ladder-board" style="min-width:'+w+'px"><div class="ladder-head" style="grid-template-columns:repeat('+n+',minmax(0,1fr))">'+b.players.map((p,i)=>'<button data-ladder-pick="'+i+'" '+(b.revealed.includes(i)||(!host&&p.id!==me)?'disabled':'')+' style="color:'+ladderColors[i]+'">'+esc(p.name)+'</button>').join('')+'</div><svg role="img" aria-label="사다리 경로" viewBox="0 0 '+w+' '+(bottom+8)+'">'+lines+'</svg><div class="ladder-foot" style="grid-template-columns:repeat('+n+',minmax(0,1fr))">'+b.outcomes.map((v,i)=>'<span>'+esc(found.has(i)?v:'?')+'</span>').join('')+'</div></div></div>';
- for(const i of b.revealed){h+='<div class="ladder-result"><span style="color:'+ladderColors[i]+'">'+esc(b.players[i].name)+'</span><strong>'+esc(b.outcomes[ladderRoute(b,i).end])+'</strong></div>'}
- h+='</div>';
- if(host)h+=state.phase==='done'?'<button class="btn" data-action="reset">다시 하기</button>':'<div class="actions"><button class="btn" data-action="ladder-all">전체 결과 공개</button><button class="btn outline" data-action="reset">라운드 취소</button></div>';
- return h;
+ for(const i of b.revealed)lines+=drawPath(i,false);
+ if(busy)lines+=drawPath(active.index,true);
+ h+='<div class="ladder-scroll" id="ladderScroll"><div class="ladder-board" style="min-width:'+w+'px"><div class="ladder-head" style="grid-template-columns:repeat('+n+',minmax(0,1fr))">'+b.players.map((p,i)=>{
+  const done=b.revealed.includes(i),isActive=busy&&active.index===i,disabled=busy||done||(!host&&p.id!==me);
+  return '<button data-ladder-pick="'+i+'" class="'+(isActive?'is-active':done?'is-done':'is-waiting')+'" '+(disabled?'disabled':'')+' style="--pc:'+ladderColors[i]+'"><span class="ladder-person-dot">'+(done?'✓':i+1)+'</span><span>'+esc(p.name)+'</span></button>';
+ }).join('')+'</div><svg role="img" aria-label="사다리 경로" viewBox="0 0 '+w+' '+(bottom+8)+'">'+lines+'</svg><div class="ladder-foot" style="grid-template-columns:repeat('+n+',minmax(0,1fr))">'+b.outcomes.map((v,i)=>'<span class="'+(found.has(i)?'is-open':'')+'">'+esc(found.has(i)?v:'?')+'</span>').join('')+'</div></div></div></div>';
+ if(host)h+='<div class="ladder-controls">'+(state.phase==='done'?'<button class="btn" data-action="reset">새 사다리 만들기</button>':'<button class="btn" data-action="ladder-next" '+(busy?'disabled':'')+'>'+(busy?'결과 확인 중…':'다음 사람 확인 →')+'</button><button class="btn secondary" data-action="ladder-all" '+(busy?'disabled':'')+'>전체 즉시 공개</button><button class="btn outline" data-action="reset">취소</button>')+'</div>';
+ if(n>4)h+='<p class="ladder-help">사다리를 좌우로 밀어 다른 참가자를 확인하세요.</p>';
+ if(b.revealed.length)h+='<div class="ladder-results">'+b.revealed.map(i=>'<div class="ladder-result"><span class="ladder-result-name"><i class="ladder-result-dot" style="background:'+ladderColors[i]+'"></i>'+esc(b.players[i].name)+'</span><strong>'+esc(b.outcomes[ladderRoute(b,i).end])+'</strong></div>').join('')+'</div>';
+ return h+'</div>';
 }
 function revealLadder(id,value,all=false){
- const b=state.ladder;if(!b||state.game!=='ladder'||state.phase!=='playing')return;
- if(all){if(id!==state.host)return;b.revealed=b.players.map((p,i)=>i)}
- else{const i=Number(value);if(!Number.isInteger(i)||i<0||i>=b.players.length||b.revealed.includes(i)||(id!==state.host&&b.players[i].id!==id))return;b.revealed.push(i)}
- if(b.revealed.length===b.players.length){state.phase='done';state.result='모든 결과 공개'}
- broadcast();
+ const b=state?.ladder;if(!b||state.game!=='ladder'||state.phase!=='playing'||b.active)return;
+ if(all){if(id!==state.host)return;for(let i=0;i<b.players.length;i++)if(!b.revealed.includes(i))b.revealed.push(i);state.phase='done';state.result='모든 결과 공개';broadcast();return}
+ const i=Number(value);
+ if(!Number.isInteger(i)||i<0||i>=b.players.length||b.revealed.includes(i)||(id!==state.host&&b.players[i].id!==id))return;
+ const round=state.round,run=session;
+ b.active={index:i};broadcast();
+ setTimeout(()=>{
+  if(!state||session!==run||state.round!==round||state.game!=='ladder'||state.phase!=='playing'||state.ladder!==b||b.active?.index!==i)return;
+  b.revealed.push(i);b.active=null;
+  if(b.revealed.length===b.players.length){state.phase='done';state.result='모든 결과 공개'}
+  broadcast();
+ },LADDER_TRACE_MS);
 }
 function render(){if(!state)return; const host=mode==='host'||mode==='demo', g=games[state.game];$('roomTitle').textContent=state.group;$('roomStatus').textContent=mode==='demo'?'로컬 체험 · 봇 2명':host?'방장 · 실시간 방':'참가 중 · 실시간 방';$('count').textContent=state.players.length+'명';$('people').innerHTML=state.players.map(p=>`<div class="person"><span class="avatar">${esc(p.name[0])}</span><span>${esc(p.name)}</span><small>${p.id===state.host?'방장':p.id===me?'나':state.submitted.includes(p.id)?'선택 완료':''}</small></div>`).join('');$('invite').disabled=mode==='demo';$('roomGames').innerHTML=cardHTML(state.game,!host||state.phase==='playing');let a=$('arena'), old=$('guessInput')?.value??'';
 if(!g){a.innerHTML='<span class="big">🎮</span><h2>게임을 골라주세요</h2><div class="note">'+(host?'위에서 원하는 게임을 선택하세요.':'방장이 게임을 선택하면 시작됩니다.')+'</div>';return}
-if(state.game==='ladder'){const old=Array.from(a.querySelectorAll('[data-ladder-result]'),el=>el.value);a.innerHTML=renderLadder(host,old);return}
+if(state.game==='ladder'){const old=Array.from(a.querySelectorAll('[data-ladder-result]'),el=>el.value),scroll=$('ladderScroll')?.scrollLeft||0;a.innerHTML=renderLadder(host,old);if($('ladderScroll'))$('ladderScroll').scrollLeft=scroll;return}
 let html=`<h2>${g.icon} ${g.name}</h2>`;if(state.phase==='idle'){html+=`<div class="note">${g.desc}</div>`;if(host)html+='<button class="btn" data-action="start">게임 시작</button>';else html+='<div class="note">방장이 시작하기를 기다리는 중</div>'}
 if(state.phase==='playing'){if(state.game==='number'){html+='<div class="big">1 – 100</div><div class="note">숫자를 입력해 정답을 찾아보세요.</div><form class="guess" id="guessForm"><input id="guessInput" aria-label="추측 숫자" type="number" min="1" max="100" required placeholder="숫자 입력"><button class="btn">확인</button></form>'}if(state.game==='rps'){html+=`<div class="big">${state.submitted.length} / ${state.players.length}</div><div class="note">${state.submitted.includes(me)?'선택 완료! 다른 참가자를 기다려요.':'가위, 바위, 보 중 하나를 선택하세요.'}</div><div class="actions">${Object.entries(symbols).map(([k,v])=>`<button class="btn secondary choice" data-pick="${k}" aria-label="${{rock:'바위',paper:'보',scissors:'가위'}[k]}" ${state.submitted.includes(me)?'disabled':''}>${v}</button>`).join('')}</div>`}if(host)html+='<button class="btn outline" data-action="reset">라운드 취소</button>'}
 if(state.phase==='done'){html+=`<div class="big spin">${esc(state.result)}</div>`;if(host)html+='<button class="btn" data-action="start">한 번 더!</button>'}
@@ -83,7 +158,7 @@ function start(){if(!state.game||state.phase==='playing')return;if(state.game!==
 function resolveRps(){if(!state||state.phase!=='playing'||state.game!=='rps'||state.players.some(p=>!picks[p.id]))return;const choices=[...new Set(state.players.map(p=>picks[p.id]))];state.history=state.players.map(p=>p.name+' '+symbols[picks[p.id]]);if(choices.length!==2){finish('무승부!');return}const win=choices.find(c=>beats[c]===choices.find(x=>x!==c));finish(state.players.filter(p=>picks[p.id]===win).map(p=>p.name).join(', ')+' 승리!')}
 function act(id,data){if(!state||state.phase!=='playing'||data.round!==state.round||!state.players.some(p=>p.id===id))return;if(state.game==='ladder'&&data.type==='ladder'){revealLadder(id,data.value);return}let p=state.players.find(p=>p.id===id);if(state.game==='number'&&data.type==='guess'){const n=Number(data.value);if(!Number.isInteger(n)||n<1||n>100)return;if(n===secret){state.history.push(p.name+' · '+n+' 정답');finish(p.name+' 정답! ('+n+')')}else{state.history.push(p.name+' · '+n+' → '+(n<secret?'UP ↑':'DOWN ↓'));state.history=state.history.slice(-30);broadcast()}}if(state.game==='rps'&&data.type==='pick'&&Object.hasOwn(symbols,data.value)&&!picks[id]){picks[id]=data.value;state.submitted.push(id);if(mode==='demo'){for(const b of state.players.filter(x=>x.id.startsWith('bot')))if(!picks[b.id]){picks[b.id]=Object.keys(symbols)[random(3)];state.submitted.push(b.id)}}broadcast();resolveRps()}}
 function sendAction(type,value){const data={type,value,round:state.round};if(mode==='guest'){if(upstream?.open)upstream.send(data);else notice('연결이 끊어졌어요. 다시 입장해 주세요.')}else act(me,data)}
-$('roomGames').onclick=e=>{const b=e.target.closest('[data-game]');if(!b||mode==='guest'||state.phase==='playing')return;state.game=b.dataset.game;state.ladder=null;state.phase='idle';state.result='';state.history=[];state.submitted=[];notice('');broadcast()};$('arena').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.pick)sendAction('pick',b.dataset.pick);if(b.dataset.ladderPick!==undefined)sendAction('ladder',b.dataset.ladderPick);if(mode==='guest')return;if(b.dataset.action==='ladder-all')revealLadder(me,null,true);if(b.dataset.action==='start')start();if(b.dataset.action==='reset'){state.ladder=null;state.phase='idle';state.history=[];state.submitted=[];secret=null;broadcast()}};$('arena').onsubmit=e=>{if(e.target.id!=='guessForm')return;e.preventDefault();const n=$('guessInput').value;$('guessInput').value='';sendAction('guess',n)};
+$('roomGames').onclick=e=>{const b=e.target.closest('[data-game]');if(!b||mode==='guest'||state.phase==='playing')return;state.game=b.dataset.game;state.ladder=null;state.phase='idle';state.result='';state.history=[];state.submitted=[];notice('');broadcast()};$('arena').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.pick)sendAction('pick',b.dataset.pick);if(b.dataset.ladderPick!==undefined)sendAction('ladder',b.dataset.ladderPick);if(mode==='guest')return;if(b.dataset.action==='ladder-all')revealLadder(me,null,true);if(b.dataset.action==='ladder-next'){const i=state.ladder?.players.findIndex((p,i)=>!state.ladder.revealed.includes(i));if(i>=0)revealLadder(me,i)}if(b.dataset.action==='start')start();if(b.dataset.action==='reset'){state.ladder=null;state.phase='idle';state.history=[];state.submitted=[];secret=null;broadcast()}};$('arena').onsubmit=e=>{if(e.target.id!=='guessForm')return;e.preventDefault();const n=$('guessInput').value;$('guessInput').value='';sendAction('guess',n)};
 function entryName(){let n=nickname();if(!n){notice('닉네임을 입력해 주세요.');$('nickname').focus()}return n}
 function connectFail(message,run){if(run!==session)return;const wasIn=!!state; cleanup(); $('entryNotice').textContent=message; if(wasIn){$('room').hidden=true;$('entry').hidden=false;$('preview').hidden=false}}
 function cleanup(){session++;const old=peer;peer=null;upstream=null;connections.clear();mode='';state=null;secret=null;picks={};if(old&&!old.destroyed)old.destroy();$('create').disabled=false;$('join').disabled=false;$('demo').disabled=false}

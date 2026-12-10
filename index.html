@@ -81,7 +81,8 @@
 .roulette-option.is-winner{border:2px solid #508263;background:#e8efe2;font-weight:800}
 @media(prefers-reduced-motion:reduce){.roulette-wheel svg.spinning{animation:none}}
 .extra-box{width:100%;min-width:0;display:grid;gap:12px;text-align:center}.extra-box .choices{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.extra-box .choices button{overflow-wrap:anywhere;max-width:100%}.extra-box .private-card{border:1px solid var(--line);border-radius:14px;background:#f4f7ef;padding:16px;overflow-wrap:anywhere}.extra-box .private-card strong{display:block;color:var(--green);font-size:23px}.extra-box .score-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);text-align:left;overflow-wrap:anywhere}.extra-box form{display:flex;gap:8px;width:100%;max-width:480px;margin:auto}.extra-box form input{flex:1;min-width:0}.extra-box .reaction-pad{width:100%;min-height:155px;border:0;border-radius:16px;background:#a04a45;color:white;font-weight:800;font-size:24px;padding:15px}.extra-box .reaction-pad.go{background:#237d4b}.extra-box .drawing-board{width:100%;max-width:620px;touch-action:none;border:1px solid var(--line);border-radius:12px;background:white;display:block;margin:auto}.extra-box .drawing-board.artist{cursor:crosshair}.extra-box .vote-bar{height:10px;background:#edf1e9;border-radius:10px;overflow:hidden}.extra-box .vote-bar span{height:100%;display:block;background:var(--green)}.extra-box .bomb-icon{font-size:65px;line-height:1.2}.extra-box .setup{width:100%}.extra-box .field{text-align:left}.extra-box .large-word{font-size:clamp(30px,7vw,55px);color:var(--green);font-weight:850;overflow-wrap:anywhere}.extra-box .muted{font-size:13px}.extra-box .history{max-height:180px}.extra-box .btn{max-width:100%}
-</style></head><body><header><div class="brand">lunch<b>play.</b></div><span class="tag">BETA · 06</span></header><main><section class="hero"><div><div class="eyebrow">PLAY TOGETHER</div><h1>오늘도 같이,<br>한 판 어때?</h1><p>점심시간을 조금 더 즐겁게. 링크 하나로 모여요.</p></div><div class="hero-art" aria-hidden="true">🎲</div></section>
+.drawing-tools{display:grid;gap:12px}.drawing-palette{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:4px}.color-swatch{width:32px;height:32px;border-radius:50%;border:2px solid white;background:var(--ink);box-shadow:0 0 0 1px #b8bdb6;padding:0;flex:none}.color-swatch[aria-pressed=true]{box-shadow:0 0 0 3px var(--green);transform:scale(1.05)}.cucumber-scores{display:grid;gap:6px;text-align:left}.cucumber-score{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;background:#f4f7ef;border-radius:9px;font-size:13px;overflow-wrap:anywhere}.cucumber-table{min-height:95px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:10px;background:#edf3e9;border-radius:14px}.cucumber-played,.cucumber-card{display:grid;gap:4px;justify-items:center;align-content:center;background:white;border:1px solid #a8c4a7;border-radius:10px;padding:8px;min-width:56px;min-height:76px;color:var(--green);font-size:13px}.cucumber-played strong,.cucumber-card strong{font-size:27px;line-height:1}.cucumber-card small,.cucumber-played small{font-size:9px;letter-spacing:-2px;min-height:12px}.cucumber-played span{max-width:85px;overflow-wrap:anywhere}.cucumber-hand{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.cucumber-card:not(:disabled){background:#ecf8e8;border:2px solid var(--green)}.cucumber-card:disabled{opacity:.48}.cucumber-rules{text-align:left;font-size:13px;color:var(--muted);background:#f7f8f5;padding:10px;border-radius:10px}.cucumber-rules summary{cursor:pointer;font-weight:750;color:var(--green)}
+</style></head><body><header><div class="brand">lunch<b>play.</b></div><span class="tag">BETA · 07</span></header><main><section class="hero"><div><div class="eyebrow">PLAY TOGETHER</div><h1>오늘도 같이,<br>한 판 어때?</h1><p>점심시간을 조금 더 즐겁게. 링크 하나로 모여요.</p></div><div class="hero-art" aria-hidden="true">🎲</div></section>
 <section id="entry" class="section panel"><h2>게임방 입장</h2><div class="setup"><div class="field"><label for="nickname">닉네임</label><input id="nickname" maxlength="16" placeholder="나의 닉네임" autocomplete="nickname"></div><div class="field"><label for="group">그룹 이름</label><input id="group" maxlength="28" value="점심멤버" placeholder="점심멤버"></div></div><div class="actions"><button class="btn" id="create">새 게임방 만들기</button><button class="btn secondary hidden" id="join">초대받은 방 입장</button><button class="btn outline" id="demo">혼자 체험하기</button></div><p id="entryNotice" class="notice" role="status">버튼이 반응하지 않으면 파일 미리보기가 아닌 실제 웹 브라우저에서 열어 주세요.</p></section>
 <section class="section" id="room" hidden><div class="roomhead"><h2 id="roomTitle"></h2><div class="status"><span class="dot"></span><span id="roomStatus"></span></div></div><div class="roomgrid"><div><h2>게임 선택</h2><div class="cards" id="roomGames"></div><div class="panel arena" id="arena" aria-live="polite"></div></div><aside class="panel"><h2>참가자 <span class="pill" id="count"></span></h2><div class="people" id="people"></div><div class="actions"><button class="btn secondary" id="invite">초대 링크 복사</button><button class="btn outline" id="leave">나가기</button></div><p class="roomlink" id="inviteText"></p><p class="notice" id="roomNotice" role="status"></p><p class="muted" style="font-size:12px;margin-top:10px">방장이 접속해 있어야 게임방이 유지됩니다.</p></aside></div></section>
 <section class="section" id="preview"><h2>어떤 게임을 할까요?</h2><div class="cards" id="previewGames"></div></section><div class="footer">LUNCH PLAY · 함께하는 작은 즐거움</div></main>
@@ -89,14 +90,13 @@
 'use strict';
 const $=id=>document.getElementById(id), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const games={draw:{icon:'🎯',name:'랜덤 뽑기',desc:'커피 내기, 점심 메뉴 당번을 랜덤으로!',meta:'2명 이상 · 10초'},number:{icon:'🔢',name:'숫자 맞히기',desc:'1부터 100까지, 정답을 먼저 찾아요.',meta:'1명 이상 · 1분'},rps:{icon:'✊',name:'가위바위보',desc:'모두 동시에 선택하고 승자를 가려요.',meta:'2명 이상 · 30초'},ladder:{icon:'🪜',name:'사다리 타기',desc:'커피 당번, 점심 내기, 메뉴를 사다리로 정해요.',meta:'2–12명 · 1분'},roulette:{icon:'🎡',name:'룰렛',desc:'오늘의 메뉴, 커피 당번, 벌칙을 돌려서 정해요.',meta:'1명 이상 · 10초'},
-liar:{icon:'🤥',name:'라이어 게임',desc:'제시어를 설명하고 숨은 라이어를 찾아요.',meta:'3–12명 · 추리'},
-mafia:{icon:'🕵️',name:'마피아 게임',desc:'밤과 낮을 반복하며 마피아를 찾아요.',meta:'3–12명 · 역할'},
 quiz:{icon:'💬',name:'초성 퀴즈',desc:'초성 힌트를 보고 먼저 정답을 입력해요.',meta:'1–12명 · 퀴즈'},
 reaction:{icon:'⚡',name:'반응속도 게임',desc:'초록 신호가 나타나면 빠르게 눌러요.',meta:'1–12명 · 순발력'},
 balance:{icon:'⚖️',name:'밸런스 게임',desc:'두 선택지에 투표하고 결과를 비교해요.',meta:'1–12명 · 투표'},
 bomb:{icon:'💣',name:'폭탄 돌리기',desc:'터지기 전에 다른 참가자에게 넘겨요.',meta:'2–12명 · 벌칙'},
 drawing:{icon:'🎨',name:'그림 맞히기',desc:'한 명이 그리고 나머지가 정답을 맞혀요.',meta:'2–12명 · 그림'},
-baseball:{icon:'⚾',name:'숫자 야구',desc:'스트라이크와 볼로 숨은 세 자리 숫자를 찾아요.',meta:'1–12명 · 추리'}};
+baseball:{icon:'⚾',name:'숫자 야구',desc:'스트라이크와 볼로 숨은 세 자리 숫자를 찾아요.',meta:'1–12명 · 추리'},
+cucumber:{icon:'🥒',name:'오이 다섯 개',desc:'마지막 트릭을 피하고 오이 5개 이하로 살아남아요.',meta:'2–6명 · 카드 전략'}};
 const symbols={rock:'✊',paper:'✋',scissors:'✌️'}, beats={rock:'scissors',paper:'rock',scissors:'paper'};
 let mode='', peer=null, upstream=null, connections=new Map(), me='', state=null, secret=null, picks={}, session=0;
 const token=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),n=>n.toString(16).padStart(2,'0')).join('');
@@ -245,14 +245,13 @@ function startRoulette(){
 }
 
 
-const extraGames=new Set(['liar','mafia','quiz','reaction','balance','bomb','drawing','baseball']);
-const extraMin={liar:3,mafia:3,quiz:1,reaction:1,balance:1,bomb:2,drawing:2,baseball:1};
+const extraGames=new Set(['quiz','reaction','balance','bomb','drawing','baseball','cucumber']);
+const extraMin={quiz:1,reaction:1,balance:1,bomb:2,drawing:2,baseball:1,cucumber:2};
 const quizWords=[['ㄱㅂ','김밥','음식'],['ㅂㅂㅂ','비빔밥','음식'],['ㅅㄱ','사과','과일'],['ㅂㄴㄴ','바나나','과일'],['ㅋㅍ','커피','음료'],['ㅈㅎㅊ','지하철','교통'],['ㅇㅍ','양파','채소'],['ㅅㅂ','수박','과일'],['ㄴㅂ','냄비','주방'],['ㅅㅈㄱ','손전등','물건'],['ㅌㄱ','퇴근','일상'],['ㄴㅇㅌ','놀이터','장소'],['ㄷㅅㄱ','도서관','장소'],['ㅇㅎㄱ','영화관','장소'],['ㅂㅁㄱ','박물관','장소'],['ㅎㄷㅍ','핸드폰','전자기기'],['ㄴㅈㄱ','냉장고','전자기기'],['ㅅㅌㄱ','세탁기','전자기기'],['ㅅㄹ','사람','일반'],['ㄱㅇㅇ','고양이','동물']];
 // Keep hints internally consistent even if a word was edited.
 const initialLetters='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
 function initials(word){return [...word].map(c=>{const v=c.charCodeAt(0)-44032;return v>=0&&v<11172?initialLetters[Math.floor(v/588)]:c}).join('')}
 const drawingWords=['고양이','사과','우산','자전거','눈사람','피자','나무','기차','자동차','안경','케이크','물고기','거북이','시계','햄버거','해바라기','선풍기','비행기','무지개','아이스크림'];
-const liarWords=['삼겹살','떡볶이','냉면','김밥','커피','치킨','피자','도서관','놀이공원','영화관','바다','지하철','고양이','자전거','우산','수박','눈사람','아이스크림'];
 const balancePairs=[['평생 여름','평생 겨울'],['아침형 인간','저녁형 인간'],['점심 메뉴 매일 동일','매일 랜덤 메뉴'],['한 달 커피 금지','한 달 디저트 금지'],['평생 무료 영화','평생 무료 공연'],['라면','떡볶이'],['산으로 여행','바다로 여행'],['출근 1시간 늦게','퇴근 1시간 일찍']];
 let extraSecret=null,extraTimer=null,extraBotTimer=null,extraSignal=null,extraStroke=null,extraLastWord={};
 function clearExtra(){if(extraTimer!==null)clearTimeout(extraTimer);if(extraBotTimer!==null)clearTimeout(extraBotTimer);extraTimer=extraBotTimer=null;extraSecret=null;extraSignal=null;extraStroke=null}
@@ -264,9 +263,8 @@ function extraNormalize(v){return String(v??'').normalize('NFC').trim().replace(
 function extraPrivate(id){
  if(!extraSecret||state.phase!=='playing')return null;
  const x=state.extra,q=extraSecret;
- if(state.game==='liar')return {role:q.liar===id?'라이어':'시민',word:q.liar===id?null:q.word};
- if(state.game==='mafia')return {role:q.mafia===id?'마피아':'시민'};
  if(state.game==='drawing')return x.artist===id?{word:q.word}:null;
+ if(state.game==='cucumber')return {hand:(q.hands?.[id]||[]).slice()};
  return null;
 }
 function extraPublicFor(id){
@@ -276,6 +274,7 @@ function extraPublicFor(id){
 function extraEnd(result){if(extraTimer!==null)clearTimeout(extraTimer);if(extraBotTimer!==null)clearTimeout(extraBotTimer);extraTimer=extraBotTimer=null;finish(result);extraSecret=null}
 function extraStart(){
  const key=state.game;
+ if(key==='cucumber'&&state.players.length>6){notice('오이 다섯 개는 최대 6명까지 참여할 수 있어요.');return}
  if(state.players.length<extraMin[key]){notice('참가자가 '+extraMin[key]+'명 이상 필요해요.');return}
  let options;
  if(key==='balance'){
@@ -284,13 +283,12 @@ function extraStart(){
  }
  clearExtra();notice('');state.round++;state.phase='playing';state.result='';state.history=[];state.submitted=[];state.extra={stage:'play'};extraSecret={votes:Object.create(null)};
  const x=state.extra,q=extraSecret,players=state.players;
- if(key==='liar'){q.liar=players[random(players.length)].id;q.word=extraPick(liarWords,key);x.stage='discuss'}
- if(key==='mafia'){q.mafia=players[random(players.length)].id;x.alive=players.map(p=>p.id);x.day=1;x.stage='night';extraMafiaBot()}
  if(key==='quiz'){const item=extraPick(quizWords,key);q.word=item[1];x.clue=initials(q.word);x.category=item[2]}
  if(key==='reaction'){x.stage='wait';x.times=[];x.early=[];extraLater(()=>{x.stage='go';q.goAt=Date.now();for(const p of extraBots())if(!x.early.includes(p.id))x.times.push({id:p.id,ms:180+random(500)});broadcast();extraReactionCheck();if(state.phase==='playing')extraLater(()=>extraReactionEnd(),12000)},1800+random(3200))}
  if(key==='balance'){x.options=options;x.stage='vote'}
  if(key==='bomb'){x.holder=players[random(players.length)].id;x.passes=0;extraLater(()=>{extraEnd(extraName(x.holder)+' 폭탄 당첨! 💥')},6500+random(12000));extraBombBot()}
- if(key==='drawing'){const previous=extraLastWord.artist;const choices=players.filter(p=>!p.id.startsWith('bot')&&p.id!==previous);const artist=(choices.length?choices:players.filter(p=>!p.id.startsWith('bot')))[0]||players[0];x.artist=artist.id;extraLastWord.artist=artist.id;q.word=extraPick(drawingWords,key);x.strokes=[];x.stage='draw';if(mode==='demo')x.demo=true}
+ if(key==='drawing'){const previous=extraLastWord.artist;const choices=players.filter(p=>!p.id.startsWith('bot')&&p.id!==previous);const artist=(choices.length?choices:players.filter(p=>!p.id.startsWith('bot')))[0]||players[0];x.artist=artist.id;extraLastWord.artist=artist.id;q.word=extraPick(drawingWords,key);x.strokes=[];drawingColor=drawingColors[0];x.stage='draw';if(mode==='demo')x.demo=true}
+ if(key==='cucumber'){x.active=players.map(p=>p.id);x.scores=players.map(p=>({id:p.id,count:0}));x.handNo=0;const leader=x.active[random(x.active.length)];cucumberDeal(leader);return}
  if(key==='baseball'){const digits=[0,1,2,3,4,5,6,7,8,9];q.word='';for(let i=0;i<3;i++)q.word+=digits.splice(random(digits.length),1)[0];x.attempts=0}
  broadcast();
 }
@@ -301,42 +299,6 @@ function extraVote(id,value,ids,targets){
  const q=extraSecret;if(!ids.includes(id)||!targets.includes(value)||Object.hasOwn(q.votes,id))return false;
  q.votes[id]=value;state.submitted.push(id);return true
 }
-function extraLiarVote(){
- const x=state.extra;if(x.stage!=='discuss')return;
- x.stage='vote';state.submitted=[];extraSecret.votes=Object.create(null);
- for(const b of extraBots()){const targets=state.players.filter(p=>p.id!==b.id);extraVote(b.id,targets[random(targets.length)].id,state.players.map(p=>p.id),targets.map(p=>p.id))}
- broadcast();
-}
-function extraLiarResolve(){
- const ids=state.players.map(p=>p.id);if(!extraVotesReady(ids))return;
- const q=extraSecret,x=state.extra,totals=extraTally(ids),top=extraTop(totals);
- x.votes=Object.entries(totals).map(([id,count])=>({name:extraName(id),count}));
- if(top===q.liar){x.stage='lastguess';state.submitted=[];if(q.liar.startsWith('bot')&&mode==='demo'){extraLiarGuess(q.liar,'');return}broadcast()}
- else {state.history.push('라이어: '+extraName(q.liar)+' · 제시어: '+q.word);extraEnd(top?'라이어 승리! (지목 실패)':'라이어 승리! (동점)')}
-}
-function extraLiarGuess(id,value){const q=extraSecret;if(state.extra.stage!=='lastguess'||id!==q.liar)return;state.history.push('라이어: '+extraName(q.liar)+' · 제시어: '+q.word);extraEnd(extraNormalize(value)===extraNormalize(q.word)?'라이어 승리! 제시어 정답':'시민 승리! 라이어 검거')}
-function extraMafiaCheck(){
- const x=state.extra,q=extraSecret;
- if(!x.alive.includes(q.mafia)){state.history.push('마피아: '+extraName(q.mafia));extraEnd('시민 승리!');return true}
- if(x.alive.length<=2){state.history.push('마피아: '+extraName(q.mafia));extraEnd('마피아 승리!');return true}
- return false
-}
-function extraMafiaNight(id,value){
- const x=state.extra,q=extraSecret;if(x.stage!=='night'||id!==q.mafia||value===id||!x.alive.includes(value))return;
- x.alive=x.alive.filter(p=>p!==value);state.history.push(x.day+'일차 밤 · '+extraName(value)+' 탈락');
- if(extraMafiaCheck())return;x.stage='discuss';state.submitted=[];broadcast()
-}
-function extraMafiaBot(){const x=state.extra,q=extraSecret;if(mode==='demo'&&q.mafia.startsWith('bot'))extraLater(()=>{const ids=x.alive.filter(i=>i!==q.mafia);extraMafiaNight(q.mafia,ids[random(ids.length)])},1200,true)}
-function extraMafiaVoteStart(){
- const x=state.extra;if(x.stage!=='discuss')return;x.stage='vote';extraSecret.votes=Object.create(null);state.submitted=[];
- for(const b of extraBots().filter(p=>x.alive.includes(p.id))){const ids=x.alive.filter(i=>i!==b.id);extraVote(b.id,ids[random(ids.length)],x.alive,ids)}
- broadcast();extraMafiaResolve()
-}
-function extraMafiaResolve(){
- const x=state.extra;if(!extraVotesReady(x.alive))return;
- const top=extraTop(extraTally(x.alive));if(top){x.alive=x.alive.filter(id=>id!==top);state.history.push(x.day+'일차 낮 · '+extraName(top)+' 탈락')}else state.history.push(x.day+'일차 낮 · 동점, 탈락 없음');
- if(extraMafiaCheck())return;x.stage='night';x.day++;state.submitted=[];broadcast();extraMafiaBot()
-}
 function extraReactionEnd(){const x=state.extra;x.times.sort((a,b)=>a.ms-b.ms);extraEnd(x.times.length?extraName(x.times[0].id)+' 승리! '+x.times[0].ms+' ms':'유효한 반응 기록 없음')}
 function extraReactionCheck(){const x=state.extra;if(x.stage==='go'&&state.players.every(p=>x.early.includes(p.id)||x.times.some(r=>r.id===p.id)))extraReactionEnd()}
 function extraBalanceResolve(){const ids=state.players.map(p=>p.id);if(!extraVotesReady(ids))return;const t=extraTally(ids),x=state.extra;x.counts=x.options.map((_,i)=>t[String(i)]||0);extraEnd(x.counts[0]===x.counts[1]?'무승부!':x.options[x.counts[0]>x.counts[1]?0:1]+' 승리!')}
@@ -345,16 +307,7 @@ function baseballScore(answer,guess){let strikes=0,balls=0;for(let i=0;i<3;i++){
 function extraAct(id,type,value){
  const x=state.extra,q=extraSecret,key=state.game;if(!q||!x)return;
  const host=id===state.host,ids=state.players.map(p=>p.id),p=extraName(id);
- if(key==='liar'){
-  if(type==='stage'&&host)extraLiarVote();
-  if(type==='vote'&&x.stage==='vote'&&value!==id&&extraVote(id,value,ids,ids)){broadcast();extraLiarResolve()}
-  if(type==='answer'&&typeof value==='string'&&value.length<=80)extraLiarGuess(id,value);
- }
- if(key==='mafia'){
-  if(type==='night')extraMafiaNight(id,value);
-  if(type==='stage'&&host)extraMafiaVoteStart();
-  if(type==='vote'&&x.stage==='vote'&&value!==id&&extraVote(id,value,x.alive,x.alive)){broadcast();extraMafiaResolve()}
- }
+ if(key==='cucumber'){if(type==='card')cucumberPlay(id,value);if(type==='next-hand'&&host&&x.stage==='between')cucumberDeal(x.nextLeader);return}
  if(key==='quiz'&&type==='answer'&&typeof value==='string'&&value.trim()&&value.length<=80){
   if(extraNormalize(value)===extraNormalize(q.word)){state.history.push('정답: '+q.word);extraEnd(p+' 정답!')}
   else {state.history.push(p+' · '+value+' ✕');state.history=state.history.slice(-20);broadcast()}
@@ -369,7 +322,8 @@ function extraAct(id,type,value){
  }
  if(key==='bomb'&&type==='pass'&&x.holder===id&&value!==id&&ids.includes(value)){x.holder=value;x.passes++;broadcast();extraBombBot()}
  if(key==='drawing'){
-  if(type==='stroke'&&id===x.artist&&Array.isArray(value)&&value.length>=2&&value.length<=500&&x.strokes.length<300&&value.every(p=>Array.isArray(p)&&p.length===2&&p.every(v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=1000))){x.strokes.push(value);broadcast()}
+  if(type==='stroke'&&id===x.artist&&value&&drawingColors.includes(value.color)&&Array.isArray(value.points)&&value.points.length>=2&&value.points.length<=500&&x.strokes.length<300&&value.points.every(p=>Array.isArray(p)&&p.length===2&&p.every((v,i)=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=(i===0?1000:650)))){x.strokes.push({points:value.points,color:value.color});broadcast()}
+  if(type==='undo'&&id===x.artist&&x.strokes.length){x.strokes.pop();broadcast()}
   if(type==='clear'&&id===x.artist){x.strokes=[];broadcast()}
   if(type==='answer'&&id!==x.artist&&typeof value==='string'&&value.trim()&&value.length<=80){
    if(extraNormalize(value)===extraNormalize(q.word)){state.history.push('정답: '+q.word);extraEnd(p+' 정답!')}
@@ -389,13 +343,59 @@ function extraForm(label,placeholder='정답 입력',numeric=false){return '<for
 function extraHistory(){return state.history.length?'<div class="history">'+state.history.slice(-12).reverse().map(v=>'<div>'+esc(v)+'</div>').join('')+'</div>':''}
 function extraTargets(ids,type,disabled=false){return '<div class="choices">'+ids.filter(id=>id!==me).map(id=>extraButton(extraName(id),type,id,disabled)).join('')+'</div>'}
 function extraStrokePath(points){return points.map((p,i)=>(i?'L ':'M ')+p[0]+' '+p[1]).join(' ')}
+
+function cucumberPenalty(n){return n===1?0:n<=5?1:n<=9?2:n<=11?3:n<=14?4:5}
+function cucumberDeck(rng){const d=Array.from({length:60},(_,i)=>1+Math.floor(i/4));for(let i=d.length-1;i>0;i--){const j=rng(i+1);[d[i],d[j]]=[d[j],d[i]]}return d}
+function cucumberLegal(hand,table){if(!hand.length)return [];if(!table.length)return [...new Set(hand)];const high=Math.max(...table.map(p=>p.card)),low=Math.min(...hand);return [...new Set(hand.filter(n=>n>=high||n===low))]}
+function cucumberWinner(table){return table.reduce((a,b)=>b.card>=a.card?b:a)}
+function cucumberDeal(leader){
+ const x=state.extra,q=extraSecret,deck=cucumberDeck(random);
+ q.hands=Object.create(null);for(const id of x.active)q.hands[id]=deck.splice(0,7).sort((a,b)=>a-b);
+ x.handNo++;x.trick=1;x.table=[];x.turn=leader;x.stage='card';x.counts=x.active.map(id=>({id,count:7}));x.lastWinner=null;x.lastPenalty=null;broadcast();cucumberBot();
+}
+function cucumberBot(){
+ const x=state.extra,q=extraSecret;if(x.stage!=='card'||mode!=='demo'||!x.turn.startsWith('bot'))return;
+ const id=x.turn;extraLater(()=>{if(x.turn!==id||x.stage!=='card')return;const legal=cucumberLegal(q.hands[id],x.table);const card=x.trick===7?legal[0]:legal[random(legal.length)];cucumberPlay(id,card)},500+random(450),true);
+}
+function cucumberPlay(id,value){
+ const x=state.extra,q=extraSecret;
+ if(!q||x.stage!=='card'||x.turn!==id)return;
+ if(typeof value!=='number'&&typeof value!=='string')return;
+ const card=Number(value),hand=q.hands[id];if(!hand||!Number.isInteger(card)||!cucumberLegal(hand,x.table).includes(card))return;
+ hand.splice(hand.indexOf(card),1);x.table.push({id,card});x.counts=x.active.map(i=>({id:i,count:q.hands[i].length}));
+ if(x.table.length<x.active.length){x.turn=x.active[(x.active.indexOf(id)+1)%x.active.length];broadcast();cucumberBot();return}
+ const winner=cucumberWinner(x.table);x.lastWinner=winner.id;x.turn=null;
+ if(x.trick<7){
+  x.stage='trick';broadcast();extraLater(()=>{x.trick++;x.table=[];x.stage='card';x.turn=winner.id;broadcast();cucumberBot()},900);return
+ }
+ const penalty=cucumberPenalty(winner.card)*(x.table.some(p=>p.card===1)?2:1),score=x.scores.find(p=>p.id===winner.id);score.count+=penalty;x.lastPenalty=penalty;
+ state.history.push(x.handNo+'라운드 · '+extraName(winner.id)+' 오이 +'+penalty+'개 (누적 '+score.count+'개)');
+ const old=x.active.slice();x.active=x.active.filter(i=>x.scores.find(p=>p.id===i).count<=5);
+ if(!x.active.includes(winner.id))state.history.push(extraName(winner.id)+' 탈락!');
+ if(x.active.length===1){extraEnd(extraName(x.active[0])+' 최종 승리! 🥒');return}
+ x.nextLeader=x.active.includes(winner.id)?winner.id:old.slice(old.indexOf(winner.id)+1).concat(old.slice(0,old.indexOf(winner.id))).find(i=>x.active.includes(i));
+ x.stage='between';broadcast();
+}
+function cucumberScores(x){return '<div class="cucumber-scores">'+(x.scores||[]).map(p=>'<div class="cucumber-score"><strong>'+esc(extraName(p.id))+'</strong><span>'+('🥒'.repeat(Math.min(p.count,6)))+' '+p.count+'개'+(p.count>5?' · 탈락':'')+'</span></div>').join('')+'</div>'}
+function renderCucumber(host,q){
+ const x=state.extra,hand=q?.hand||[],mine=x.active.includes(me),legal=x.stage==='card'&&x.turn===me?cucumberLegal(hand,x.table):[];
+ let h='<div class="note">'+x.handNo+'라운드 · '+x.trick+' / 7 트릭</div>'+cucumberScores(x);
+ h+='<div class="cucumber-table">'+(x.table.length?x.table.map(p=>'<div class="cucumber-played"><span>'+esc(extraName(p.id))+'</span><strong>'+p.card+'</strong><small>'+(p.card===1?'×2':('🥒'.repeat(cucumberPenalty(p.card))))+'</small></div>').join(''):'<div class="note">첫 카드를 내면 트릭이 시작됩니다.</div>')+'</div>';
+ if(x.stage==='trick')h+='<div class="note">'+esc(extraName(x.lastWinner))+' 트릭 승리 · 다음 트릭 선공</div>';
+ else if(x.stage==='between'){h+='<div class="large-word">+'+x.lastPenalty+' 🥒</div><div class="note">'+esc(extraName(x.lastWinner))+' 마지막 트릭 벌점</div>';if(host)h+=extraButton('다음 라운드','next-hand','','', '')}
+ else h+='<div class="note">'+(x.turn===me?'내 차례!':esc(extraName(x.turn))+' 차례')+'</div>';
+ if(mine&&hand.length){h+='<div class="note">내 카드 · 낼 수 있는 카드만 선택 가능합니다.</div><div class="cucumber-hand">'+hand.map(n=>'<button class="cucumber-card" data-extra="card" data-value="'+n+'" '+(!legal.includes(n)?'disabled':'')+'><strong>'+n+'</strong><small>'+(n===1?'×2':'🥒'.repeat(cucumberPenalty(n)))+'</small></button>').join('')+'</div>'}
+ if(!mine)h+='<div class="note">탈락 · 다른 참가자의 게임을 관전할 수 있어요.</div>';
+ h+='<details class="cucumber-rules"><summary>게임 규칙</summary><p>선공은 아무 카드나 낼 수 있어요. 이후에는 현재 가장 높은 숫자 이상인 카드 또는 내 손의 최저 숫자 카드를 내야 합니다. 같은 최고 숫자는 나중에 낸 사람이 이깁니다. 마지막 7번째 트릭만 벌점이 적용되며, 그 트릭에 1이 나오면 벌점이 두 배입니다. 오이가 6개 이상이면 탈락합니다.</p><p>첫 선공은 랜덤으로 정해요. 이후에는 직전 트릭 승자가 선공합니다.</p></details>';
+ return h;
+}
 function renderExtra(host,draft){
  const key=state.game,g=games[key],x=state.extra||{},q=host?extraPrivate(me):state.private,done=state.phase==='done',playing=state.phase==='playing',voted=state.submitted.includes(me);
  let h='<h2>'+g.icon+' '+g.name+'</h2><div class="extra-box">';
  const end=()=>h+'</div>';
  if(!playing&&!done){
   h+='<div class="note">'+esc(g.desc)+'</div>';
-  if(key==='mafia')h+='<div class="note">마피아 1명, 나머지 시민. 3명부터 가능하지만 4명 이상 권장.</div>';
+  if(key==='cucumber')h+='<div class="note">2~6명 · 한 라운드에 카드 7장. 마지막 트릭의 승자는 오이 벌점을 받으며, 누적 6개 이상이면 탈락합니다. 마지막까지 살아남으세요.</div>';
   if(key==='drawing'&&mode==='demo')h+='<div class="note">혼자 체험에서는 그림 그리기만 연습할 수 있어요. 정답 경쟁은 친구와 함께!</div>';
   if(key==='balance'&&host){
    const defaults=balancePairs[0];h+='<div class="setup"><div class="field"><label for="extraA">선택 A</label><input id="extraA" maxlength="60" value="'+esc(draft.a??defaults[0])+'"></div><div class="field"><label for="extraB">선택 B</label><input id="extraB" maxlength="60" value="'+esc(draft.b??defaults[1])+'"></div></div>'+extraButton('랜덤 질문','random-pair')
@@ -406,20 +406,8 @@ function renderExtra(host,draft){
   h+='<div class="big spin">'+esc(state.result)+'</div>';
   if(key==='balance'&&x.counts){const sum=x.counts.reduce((a,b)=>a+b,0);h+=x.options.map((o,i)=>'<div class="score-row"><span>'+esc(o)+'</span><strong>'+x.counts[i]+'표</strong></div><div class="vote-bar"><span style="width:'+(sum?100*x.counts[i]/sum:0)+'%"></span></div>').join('')}
   if(key==='reaction'){h+=(x.times||[]).map((r,i)=>'<div class="score-row"><span>'+(i+1)+'. '+esc(extraName(r.id))+'</span><strong>'+r.ms+' ms</strong></div>').join('');if(x.early?.length)h+='<div class="note">부정 출발: '+esc(x.early.map(extraName).join(', '))+'</div>'}
-  if(key==='liar'&&x.votes)h+=x.votes.map(v=>'<div class="score-row"><span>'+esc(v.name)+'</span><strong>'+v.count+'표</strong></div>').join('');
+  if(key==='cucumber')h+=cucumberScores(x);
   h+=extraHistory();if(host)h+='<button class="btn" data-action="reset">다시 하기</button>';return end()
- }
- if(key==='liar'){
-  h+='<div class="private-card">나의 역할<strong>'+esc(q?.role||'확인 중')+'</strong>'+(q?.word?'제시어: '+esc(q.word):'제시어를 모르는 상태에서 자연스럽게 설명하세요.')+'</div>';
-  if(x.stage==='discuss'){h+='<div class="note">차례대로 제시어를 직접 말하지 않고 설명하세요. 대화는 각자 직접 진행합니다.</div>';if(host)h+=extraButton('투표 시작','stage','','', '')}
-  if(x.stage==='vote'){h+='<div class="note">라이어로 의심되는 사람에게 투표하세요. '+state.submitted.length+' / '+state.players.length+'</div>'+extraTargets(state.players.map(p=>p.id),'vote',voted)}
-  if(x.stage==='lastguess'){h+='<div class="note">라이어를 찾았어요! 라이어가 마지막으로 제시어를 맞히면 역전합니다.</div>';if(q?.role==='라이어')h+=extraForm('제시어','제시어 추측')}
- }
- if(key==='mafia'){
-  const alive=x.alive.includes(me);h+='<div class="private-card">나의 역할<strong>'+esc(q?.role||'확인 중')+'</strong>'+(!alive?'탈락 · 관전 중':'생존 중')+'</div><div class="note">'+x.day+'일차 · 생존 '+x.alive.length+'명</div>';
-  if(x.stage==='night'){h+='<div class="note">🌙 밤 · 마피아가 대상을 선택합니다.</div>';if(alive&&q?.role==='마피아')h+=extraTargets(x.alive,'night')}
-  if(x.stage==='discuss'){h+='<div class="note">☀️ 낮 · 함께 이야기해서 마피아를 찾아보세요.</div>';if(host)h+=extraButton('투표 시작','stage')}
-  if(x.stage==='vote'){h+='<div class="note">생존자 투표 '+state.submitted.length+' / '+x.alive.length+'</div>';if(alive)h+=extraTargets(x.alive,'vote',voted)}
  }
  if(key==='quiz'){h+='<div class="note">분류: '+esc(x.category)+'</div><div class="large-word">'+esc(x.clue)+'</div>'+extraForm('정답');if(host)h+=extraButton('정답 공개','reveal')}
  if(key==='reaction'){
@@ -428,10 +416,11 @@ function renderExtra(host,draft){
  }
  if(key==='balance'){h+='<div class="note">한 사람 한 표 · '+state.submitted.length+' / '+state.players.length+'</div><div class="choices">'+x.options.map((o,i)=>extraButton(o,'vote',String(i),voted)).join('')+'</div>'}
  if(key==='bomb'){h+='<div class="bomb-icon">💣</div><div class="large-word">'+esc(extraName(x.holder))+'</div><div class="note">전달 '+x.passes+'회 · '+(x.holder===me?'빨리 다른 사람에게 넘겨요!':'폭탄이 언제 터질지 몰라요!')+'</div>';if(x.holder===me)h+=extraTargets(state.players.map(p=>p.id),'pass')}
+ if(key==='cucumber')h+=renderCucumber(host,q);
  if(key==='drawing'){
   const artist=x.artist===me;h+='<div class="note">그리는 사람: '+esc(extraName(x.artist))+'</div>';if(artist)h+='<div class="private-card">나만 보는 제시어<strong>'+esc(q?.word||'확인 중')+'</strong></div>';
-  h+='<svg id="extraDrawing" class="drawing-board '+(artist?'artist':'')+'" viewBox="0 0 1000 650" aria-label="그림판">'+x.strokes.map(p=>'<path d="'+extraStrokePath(p)+'" stroke="#252925" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>').join('')+'</svg>';
-  if(artist)h+=extraButton('그림 지우기','clear');else h+=extraForm('그림 정답');if(host)h+=extraButton('정답 공개 / 종료','giveup');if(x.demo)h+='<div class="note">체험 모드: 봇은 그림을 추측하지 않아요.</div>'
+  h+='<svg id="extraDrawing" class="drawing-board '+(artist?'artist':'')+'" viewBox="0 0 1000 650" aria-label="그림판">'+x.strokes.map(p=>'<path d="'+extraStrokePath(p.points)+'" stroke="'+p.color+'" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>').join('')+'</svg>';
+  if(artist)h+='<div class="drawing-tools"><div class="drawing-palette" role="group" aria-label="색연필">'+drawingColors.map((color,i)=>'<button type="button" class="color-swatch" data-extra="color" data-value="'+color+'" style="--ink:'+color+'" aria-label="'+drawingColorNames[i]+'" aria-pressed="'+(color===drawingColor)+'" title="'+drawingColorNames[i]+'"></button>').join('')+'</div><div class="choices">'+extraButton('↶ 한 획 되돌리기','undo','',!x.strokes.length)+extraButton('전체 지우기','clear','',!x.strokes.length)+'</div></div>';else h+=extraForm('그림 정답');if(host)h+=extraButton('정답 공개 / 종료','giveup');if(x.demo)h+='<div class="note">체험 모드: 봇은 그림을 추측하지 않아요.</div>'
  }
  if(key==='baseball'){h+='<div class="note">서로 다른 숫자 3개 · 0으로 시작 가능 · S: 숫자와 위치 일치, B: 숫자만 일치</div>'+extraForm('숫자 3자리','예: 012',true)+'<div class="note">전체 시도 '+x.attempts+'회</div>';if(host)h+=extraButton('정답 공개','reveal')}
  h+=extraHistory();if(host)h+='<button class="btn outline" data-action="reset">라운드 취소</button>';return end()
@@ -441,16 +430,20 @@ function extraPointer(e){
  // SVG aspect is set to intrinsic 1000:650, so CSS and drawing coordinates agree.
  return [Math.round(Math.max(0,Math.min(1000,(e.clientX-r.left)/r.width*1000))),Math.round(Math.max(0,Math.min(650,(e.clientY-r.top)/r.height*650)))];
 }
+const drawingColors=['#252925','#d83b44','#ec8229','#e1b524','#2c9154','#247bbf','#8154bc','#e76ca6','#8b5c3f'];
+const drawingColorNames=['검정','빨강','주황','노랑','초록','파랑','보라','분홍','갈색'];
+let drawingColor=drawingColors[0];
 function extraPointerDown(e){
  const svg=e.target.closest?.('#extraDrawing');if(!svg||state?.game!=='drawing'||state.phase!=='playing'||state.extra.artist!==me||extraStroke)return;
  e.preventDefault();const p=extraPointer(e);if(!p)return;
- const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('stroke','#252925');path.setAttribute('stroke-width','7');path.setAttribute('fill','none');path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round');svg.append(path);
- extraStroke={id:e.pointerId,points:[p,p],path,round:state.round};try{$('arena').setPointerCapture(e.pointerId)}catch(err){}
+ const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('stroke',drawingColor);path.setAttribute('stroke-width','7');path.setAttribute('fill','none');path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round');svg.append(path);
+ extraStroke={id:e.pointerId,points:[p,p],path,color:drawingColor,round:state.round};path.setAttribute('d',extraStrokePath(extraStroke.points));try{$('arena').setPointerCapture(e.pointerId)}catch(err){}
 }
 function extraPointerMove(e){if(!extraStroke||e.pointerId!==extraStroke.id)return;const p=extraPointer(e);if(!p)return;e.preventDefault();const pts=extraStroke.points,last=pts[pts.length-1];if(pts.length<500&&Math.hypot(p[0]-last[0],p[1]-last[1])>=2){pts.push(p);extraStroke.path.setAttribute('d',extraStrokePath(pts))}}
-function extraPointerEnd(e){if(!extraStroke||e.pointerId!==extraStroke.id)return;const st=extraStroke;extraStroke=null;if(state?.game==='drawing'&&state.phase==='playing'&&state.round===st.round)sendAction('extra',{type:'stroke',value:st.points})}
+function extraPointerEnd(e){if(!extraStroke||e.pointerId!==extraStroke.id)return;const st=extraStroke;extraStroke=null;if(state?.game==='drawing'&&state.phase==='playing'&&state.round===st.round)sendAction('extra',{type:'stroke',value:{points:st.points,color:st.color}})}
 function extraClick(b){
  const t=b.dataset.extra;let v=b.dataset.value;
+ if(t==='color'){if(state?.game!=='drawing'||state.phase!=='playing'||state.extra.artist!==me||!drawingColors.includes(v))return;drawingColor=v;for(const el of $('arena').querySelectorAll('.color-swatch'))el.setAttribute('aria-pressed',String(el.dataset.value===v));return}
  if(t==='random-pair'){if(mode==='guest')return;const pair=balancePairs[random(balancePairs.length)];$('extraA').value=pair[0];$('extraB').value=pair[1];return}
  if(t==='react'){v=extraSignal&&extraSignal.round===state.round?Math.max(0,Math.round(performance.now()-extraSignal.at)):0}
  sendAction('extra',{type:t,value:v})
@@ -459,7 +452,7 @@ function render(){if(!state)return; const host=mode==='host'||mode==='demo', g=g
 if(!g){a.innerHTML='<span class="big">🎮</span><h2>게임을 골라주세요</h2><div class="note">'+(host?'위에서 원하는 게임을 선택하세요.':'방장이 게임을 선택하면 시작됩니다.')+'</div>';return}
 if(state.game==='ladder'){const old=Array.from(a.querySelectorAll('[data-ladder-result]'),el=>el.value),scroll=$('ladderScroll')?.scrollLeft||0;a.innerHTML=renderLadder(host,old);if($('ladderScroll'))$('ladderScroll').scrollLeft=scroll;return}
 if(state.game==='roulette'){const draft=$('rouletteInput')?.value;a.innerHTML=renderRoulette(host,draft);return}
-if(extraGames.has(state.game)){const draft={a:$('extraA')?.value,b:$('extraB')?.value,answer:$('extraAnswer')?.value};a.innerHTML=renderExtra(host,draft);if($('extraAnswer'))$('extraAnswer').value=draft.answer??'';return}
+if(extraGames.has(state.game)){const draft={a:$('extraA')?.value,b:$('extraB')?.value,answer:$('extraAnswer')?.value};a.innerHTML=renderExtra(host,draft);if(extraStroke&&state.game==='drawing'&&state.phase==='playing'&&extraStroke.round===state.round&&$('extraDrawing'))$('extraDrawing').append(extraStroke.path);if($('extraAnswer'))$('extraAnswer').value=draft.answer??'';return}
 let html=`<h2>${g.icon} ${g.name}</h2>`;if(state.phase==='idle'){html+=`<div class="note">${g.desc}</div>`;if(host)html+='<button class="btn" data-action="start">게임 시작</button>';else html+='<div class="note">방장이 시작하기를 기다리는 중</div>'}
 if(state.phase==='playing'){if(state.game==='number'){html+='<div class="big">1 – 100</div><div class="note">숫자를 입력해 정답을 찾아보세요.</div><form class="guess" id="guessForm"><input id="guessInput" aria-label="추측 숫자" type="number" min="1" max="100" required placeholder="숫자 입력"><button class="btn">확인</button></form>'}if(state.game==='rps'){html+=`<div class="big">${state.submitted.length} / ${state.players.length}</div><div class="note">${state.submitted.includes(me)?'선택 완료! 다른 참가자를 기다려요.':'가위, 바위, 보 중 하나를 선택하세요.'}</div><div class="actions">${Object.entries(symbols).map(([k,v])=>`<button class="btn secondary choice" data-pick="${k}" aria-label="${{rock:'바위',paper:'보',scissors:'가위'}[k]}" ${state.submitted.includes(me)?'disabled':''}>${v}</button>`).join('')}</div>`}if(host)html+='<button class="btn outline" data-action="reset">라운드 취소</button>'}
 if(state.phase==='done'){html+=`<div class="big spin">${esc(state.result)}</div>`;if(host)html+='<button class="btn" data-action="start">한 번 더!</button>'}

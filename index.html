@@ -187,7 +187,7 @@ nothanks:{icon:"🪙",name:"노 땡스!",desc:"칩을 내고 넘기거나 숫자
 horse:{icon:"🔮",name:"구슬 레이스 3D",desc:"입체 트랙에서 충돌하고 떨어지는 구슬 경주!",meta:"2–12명 · 레이스"},
 telepathy:{icon:"💭",name:"텔레파시 게임",desc:"같은 질문에 같은 답을 쓰면 점수 획득.",meta:"3–12명 · 파티"},
 memory:{icon:"🧠",name:"기억력 게임",desc:"반짝이는 타일의 순서를 기억하고 따라 눌러요.",meta:"2–12명 · 기억"}};
-Object.assign(games,{"bumper":{"icon":"🚗","name":"범퍼카 서바이벌","desc":"작아지는 경기장에서 충돌하며 최후까지 살아남으세요.","meta":"2–8명 · 30~60초"},"duckrace":{"icon":"🦆","name":"오리 급류 레이스","desc":"폭포와 소용돌이를 지나 먼저 도착하는 고무 오리 경주.","meta":"2–12명 · 40~80초"},"robotroyale":{"icon":"🤖","name":"로봇 배틀로얄","desc":"자동 전투와 랜덤 회복·보호 아이템으로 끝까지 생존하세요.","meta":"2–8명 · 40~70초"},"jellydrop":{"icon":"🍮","name":"젤리 낙하 대작전","desc":"회전 발판과 탄성 점프대를 지나 가장 먼저 바닥에 도착하세요.","meta":"2–12명 · 30~60초"}});
+Object.assign(games,{"bumper":{"icon":"🚗","name":"범퍼카 서바이벌","desc":"작아지는 경기장에서 충돌하며 최후까지 살아남으세요.","meta":"2–8명 · 30~60초"},"duckrace":{"icon":"🦆","name":"오리 급류 레이스","desc":"폭포와 소용돌이를 지나 먼저 도착하는 고무 오리 경주.","meta":"2–12명 · 35~80초"},"robotroyale":{"icon":"🤖","name":"로봇 배틀로얄","desc":"자동 전투와 랜덤 회복·보호 아이템으로 끝까지 생존하세요.","meta":"2–8명 · 20~65초"},"jellydrop":{"icon":"🍮","name":"젤리 낙하 대작전","desc":"회전 발판과 탄성 점프대를 지나 가장 먼저 바닥에 도착하세요.","meta":"2–12명 · 30~60초"}});
 const symbols={rock:'✊',paper:'✋',scissors:'✌️'}, beats={rock:'scissors',paper:'rock',scissors:'paper'};
 let mode='', peer=null, upstream=null, connections=new Map(), me='', state=null, secret=null, picks={}, session=0;
 const token=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),n=>n.toString(16).padStart(2,'0')).join('');
@@ -714,7 +714,7 @@ function a3Arena(x,dt){
  const robot=x.kind==='robotroyale',limit=a3Config[x.kind].limit;x.radius=12-(robot?5:9.8)*a3Clamp((x.time-7)/(limit-9),0,1);
  if(robot)a3Items(x);
  const live=x.lanes.filter(p=>p.rank===null);
- for(const p of live){p.cd=Math.max(0,p.cd-dt);p.shield=Math.max(0,p.shield-dt);p.boost=Math.max(0,p.boost-dt);p.hit=Math.max(0,p.hit-dt);
+ for(const p of live){if(p.rank!==null)continue;p.cd=Math.max(0,p.cd-dt);p.shield=Math.max(0,p.shield-dt);p.boost=Math.max(0,p.boost-dt);p.hit=Math.max(0,p.hit-dt);
  const enemies=live.filter(q=>q!==p);let target=enemies[0],dist=Infinity;for(const q of enemies){const d=Math.hypot(q.x-p.x,q.z-p.z);if(d<dist){dist=d;target=q}}
  let tx=target?.x??0,tz=target?.z??0;
  if(robot&&x.items.length&&p.hp<74){let item=x.items.reduce((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)<Math.hypot(b.x-p.x,b.z-p.z)?a:b);if(Math.hypot(item.x-p.x,item.z-p.z)<6){tx=item.x;tz=item.z}}
@@ -726,7 +726,7 @@ function a3Arena(x,dt){
  if(!robot&&p.cd<=0&&a3Rand()<dt*.4){p.cd=2.2+a3Rand()*1.7;p.boost=.65;p.vx+=dx/d*5;p.vz+=dz/d*5;a3Log(x,p,'터보 가속!')}
  const damp=Math.exp(-(robot?1.6:1.0)*dt);p.vx*=damp;p.vz*=damp;const speed=Math.hypot(p.vx,p.vz),cap=robot?3.6:(p.boost?8.8:5.3);if(speed>cap){p.vx*=cap/speed;p.vz*=cap/speed}
  p.x+=p.vx*dt;p.z+=p.vz*dt;if(speed>.1)p.angle=Math.atan2(p.vx,p.vz);
- if(robot&&target&&dist<2.8&&p.cd<=0){p.cd=.65+a3Rand()*.75;const damage=(8+a3Rand()*9)*(p.boost?1.5:1)*(target.shield?.32:1);target.hp=Math.max(0,target.hp-damage);target.hit=.24;p.attack=.28;if(target.hp<=0)a3Eliminate(x,target,'전투에서 탈락!')}
+ if(robot&&p.rank===null&&target&&target.rank===null&&dist<2.8&&p.cd<=0){p.cd=1.0+a3Rand()*.95;const damage=(3.2+a3Rand()*4.8)*(p.boost?1.5:1)*(target.shield?.32:1);target.hp=Math.max(0,target.hp-damage);target.hit=.24;p.attack=.28;if(target.hp<=0)a3Eliminate(x,target,'전투에서 탈락!')}
  p.attack=Math.max(0,(p.attack||0)-dt);
  if(robot){for(let i=x.items.length-1;i>=0;i--){const item=x.items[i];if(Math.hypot(p.x-item.x,p.z-item.z)<1.25){x.items.splice(i,1);if(item.kind===0){p.hp=Math.min(100,p.hp+34);a3Log(x,p,'회복 +34!')}else if(item.kind===1){p.shield=7;a3Log(x,p,'보호막 획득!')}else{p.boost=7;a3Log(x,p,'공격 강화!')}}}}
  }
@@ -758,9 +758,9 @@ function a3Jelly(x,dt){
  for(const p of x.lanes){if(p.rank!==null)continue;p.hit=Math.max(0,p.hit-dt);const level=a3Levels[p.level];
  if(p.hold>0){p.hold-=dt;p.angle+=dt*(1.7+Math.sin(p.seed));const r=3.6+1.1*Math.sin(p.angle*2+p.seed);p.x=Math.cos(p.angle)*r;p.z=Math.sin(p.angle)*r;p.y=(level?.y??0)+.55+.6*Math.abs(Math.sin(p.hold*4));if(p.hold<=0){p.level++;p.vy=-4.8;p.y=(level?.y??0)-.65;a3Log(x,p,'틈새 통과! 아래층으로 낙하')}continue}
  p.vy=Math.max(-10,p.vy-9.81*dt);const old=p.y;p.y+=p.vy*dt;p.angle+=dt*.7;p.x+=Math.sin(x.time*2+p.seed)*dt*.8;p.z+=Math.cos(x.time*1.7+p.seed)*dt*.8;const r=Math.hypot(p.x,p.z);if(r>5.7){p.x*=5.7/r;p.z*=5.7/r}
- if(level&&old>=level.y+.5&&p.y<=level.y+.5){const phase=level.phase+x.time*level.rate,theta=Math.atan2(p.z,p.x),aligned=(1+Math.cos(theta-phase))*.5;
+ if(level&&old>=level.y+.5&&p.y<=level.y+.5){const phase=level.phase+x.time*level.rate,theta=Math.atan2(p.x,p.z),aligned=(1+Math.cos(theta-phase))*.5;
  if(a3Rand()<.22+.46*aligned){p.level++;p.vy=-5-a3Rand()*4;a3Log(x,p,'발판 구멍 통과!')}
- else{p.y=level.y+.55;p.vy=0;p.hold=.6+a3Rand()*2.1;if(p.level>=6&&a3Rand()<.38)p.hold+=2.4+a3Rand()*2;p.hit=.3;a3Log(x,p,'탄성 발판! 한 바퀴 더')}
+ else{p.y=level.y+.55;p.vy=0;p.hold=1.4+a3Rand()*3.2;if(p.level>=6&&a3Rand()<.38)p.hold+=3+a3Rand()*2.6;p.hit=.3;a3Log(x,p,'탄성 발판! 한 바퀴 더')}
  }
  if(p.y<=0){p.y=.55;a3Finish(x,p)}
  }
@@ -768,8 +768,8 @@ function a3Jelly(x,dt){
 }
 function auto3Step(x){x.time+=A3_DT;return x.kind==='duckrace'?a3Duck(x,A3_DT):x.kind==='jellydrop'?a3Jelly(x,A3_DT):a3Arena(x,A3_DT)}
 function auto3Race(){const x=state.extra;if(x.stage!=='race')return;const now=performance.now();if(!auto3Clock)auto3Clock={at:now-A3_NET,debt:0};auto3Clock.debt=Math.min(.5,auto3Clock.debt+Math.max(0,now-auto3Clock.at)/1000);auto3Clock.at=now;let done=false;while(auto3Clock.debt>=A3_DT-.000001){auto3Clock.debt-=A3_DT;if(auto3Step(x)){done=true;break}}x.tick++;if(done){x.stage='finish';auto3Clock=null;partyEnd(extraName(x.lanes.find(p=>p.rank===1).id)+' 우승!');return}broadcast();extraLater(auto3Race,A3_NET)}
-const auto3View={ctx:null,key:'',loading:'',failed:false,mode:'auto',quality:'auto',samples:[],lastTick:-1,hud:0};
-function auto3Dispose(){const v=auto3View;if(v.ctx){try{v.ctx.r.setAnimationLoop(null);const geos=new Set(),mats=new Set();v.ctx.scene.traverse(o=>{if(o.geometry)geos.add(o.geometry);if(o.material)mats.add(o.material)});geos.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());v.ctx.r.dispose();v.ctx.r.domElement.remove()}catch(e){}}Object.assign(v,{ctx:null,key:'',loading:'',failed:false,samples:[],lastTick:-1,hud:0})}
+const auto3View={ctx:null,key:'',loading:'',failed:false,mode:'auto',quality:'auto',samples:[],lastTick:-1,lastStage:'',hud:0};
+function auto3Dispose(){const v=auto3View;if(v.ctx){try{v.ctx.r.setAnimationLoop(null);const geos=new Set(),mats=new Set();v.ctx.scene.traverse(o=>{if(o.geometry)geos.add(o.geometry);if(o.material)mats.add(o.material)});geos.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());v.ctx.r.dispose();v.ctx.r.domElement.remove()}catch(e){}}Object.assign(v,{ctx:null,key:'',loading:'',failed:false,samples:[],lastTick:-1,lastStage:'',hud:0})}
 function auto3Stats(x){const race=x.kind==='duckrace'||x.kind==='jellydrop';return '<div class="marble-top"><span>'+(x.stage==='countdown'?'출발 '+x.countdown+'초':x.stage==='finish'?'경기 종료':x.time.toFixed(1)+'초 · '+(race?'레이스':'생존 '+x.lanes.filter(p=>p.rank===null).length+'명'))+'</span><b>'+ (race?x.lanes.filter(p=>p.rank!==null).length+'명 골인':Math.round(x.radius*10)/10+'m 반경')+'</b></div><div class="marble-standing">'+a3Sorted(x).map((p,i)=>'<div class="'+(p.id===me?'mine':'')+'"><strong>'+(p.rank?'#'+p.rank:i+1)+'</strong><i style="--ball:'+marbleColors[p.color][0]+'"></i><span>'+esc(extraName(p.id))+'</span><small>'+(p.rank?(race?p.finish.toFixed(1)+'s':'#'+p.rank):x.kind==='robotroyale'?Math.ceil(p.hp)+' HP':x.kind==='bumper'?'생존':Math.floor(100*a3Clamp(x.kind==='duckrace'?p.z/A3_RIVER:1-p.y/A3_TOWER,0,.99))+'%')+'</small></div>').join('')+'</div>'}
 function auto3Feed(x){return '<div class="marble-feed"><b>LIVE · 실시간 중계</b>'+x.events.map(e=>'<div><i style="--ball:'+(e.color===null?'#efc87a':marbleColors[e.color][0])+'"></i><strong>'+esc(e.id?extraName(e.id):'경기장')+'</strong><span>'+esc(e.text)+'</span></div>').join('')+'</div>'}
 function auto3Map(x){const race=x.kind==='duckrace',drop=x.kind==='jellydrop',X=p=>race?150+(p.x-a3RiverCenter(p.z))*15:drop?150+p.x*14:150+p.x*10,Y=p=>race?22+p.z/A3_RIVER*246:drop?20+(1-p.y/A3_TOWER)*248:150+p.z*10;return '<svg viewBox="0 0 300 300" class="auto3-map" role="img" aria-label="실시간 2D 경기 지도"><rect width="300" height="300" rx="12" fill="#17243b"/>'+(race?'<rect x="65" y="15" width="170" height="260" rx="25" fill="#2f8db1"/><path d="M68 139H232M68 218H232" stroke="#c9f4ff" stroke-dasharray="4 4" stroke-width="3"/>':drop?a3Levels.map(l=>'<path d="M65 '+Y({y:l.y})+'H235" stroke="#c291d7" stroke-width="5" stroke-dasharray="35 16"/>').join(''):'<circle cx="150" cy="150" r="'+x.radius*10+'" fill="#465675" stroke="#f1bc76" stroke-width="3"/>')+x.lanes.filter(p=>race||drop||p.rank===null||x.stage==='finish'&&p.rank===1).map(p=>'<circle cx="'+X(p)+'" cy="'+Y(p)+'" r="7" fill="'+marbleColors[p.color][0]+'" stroke="'+(p.id===me?'white':'#121a29')+'" stroke-width="2"/><text x="'+X(p)+'" y="'+(Y(p)+3)+'" text-anchor="middle" font-size="8" font-weight="bold" fill="#17243b">'+p.no+'</text>').join('')+'</svg>'}
@@ -780,9 +780,9 @@ function auto3Render(host){const x=state.extra,ready=x.lanes.every(p=>p.color!==
 function auto3ViewAction(t,v){if(t==='auto-view-mode'&&['auto','mine','wide','map'].includes(v))auto3View.mode=v;if(t==='auto-view-quality'&&['auto','fast','high'].includes(v)){auto3View.quality=v;if(auto3View.ctx){auto3View.ctx.level=0;auto3View.ctx.resize=true}}for(const b of $('arena').querySelectorAll('[data-extra="'+t+'"]'))b.setAttribute('aria-pressed',String(b.dataset.value===v));auto3Mount()}
 function auto3Update(){const x=state.extra,v=auto3View,now=performance.now();if(now-v.hud>250){$('auto3Stats').innerHTML=auto3Stats(x);$('auto3Feed').innerHTML=auto3Feed(x);if(!$('auto3Fallback').hidden)$('auto3Fallback').innerHTML=auto3Map(x);v.hud=now}auto3Mount()}
 function auto3Mount(){const v=auto3View,x=state?.extra;if(!auto3Games.has(state?.game)||!x||!['countdown','race','finish'].includes(x.stage)){if(v.key||v.ctx)auto3Dispose();return}if(typeof window==='undefined'||!$('auto3Viewport'))return;const key=state.host+':'+state.round+':'+state.game;if(v.key!==key){auto3Dispose();v.key=key}
- if(x.tick!==v.lastTick||!v.samples.length){v.lastTick=x.tick;v.samples.push({at:performance.now(),lanes:x.lanes.map(p=>({...p})),time:x.time});if(v.samples.length>7)v.samples.shift()}
+ if(x.tick!==v.lastTick||x.stage!==v.lastStage||!v.samples.length){v.lastTick=x.tick;v.lastStage=x.stage;v.samples.push({at:performance.now(),lanes:x.lanes.map(p=>({...p})),time:x.time});if(v.samples.length>7)v.samples.shift()}
  const target=$('auto3Viewport'),fb=$('auto3Fallback'),status=$('auto3Status');
- if(v.mode==='map'||v.failed){fb.hidden=false;fb.innerHTML=auto3Map(x);if(v.ctx)v.ctx.r.domElement.remove();status.textContent=v.failed?'3D 미지원 · 동일 경기 2D 지도':'실시간 2D 지도';return}
+ if(v.mode==='map'||v.failed){if(fb.hidden)fb.innerHTML=auto3Map(x);fb.hidden=false;if(v.ctx)v.ctx.r.domElement.remove();status.textContent=v.failed?'3D 미지원 · 동일 경기 2D 지도':'실시간 2D 지도';return}
  if(v.ctx){if(v.ctx.r.domElement.parentNode!==target){target.prepend(v.ctx.r.domElement);v.ctx.resize=true}fb.hidden=true;return}
  if(v.loading===key)return;v.loading=key;
  import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js').then(T=>{if(v.key!==key)return;v.ctx=auto3Scene(T,key,x.kind);v.loading='';auto3Mount()}).catch(()=>{if(v.key===key){v.failed=true;v.loading='';auto3Mount()}})
@@ -793,11 +793,11 @@ function auto3Scene(T,key,k){
  const camera=new T.PerspectiveCamera(46,1,.1,250),mat=(color,roughness=.55,metalness=.05)=>new T.MeshStandardMaterial({color,roughness,metalness});
  const geo={sphere:new T.SphereGeometry(1,16,10),box:new T.BoxGeometry(1,1,1),cyl:new T.CylinderGeometry(1,1,1,32),ring:new T.TorusGeometry(1,.045,5,40)};
  function obj(parent,g,m,x,y,z,sx=1,sy=1,sz=1){const o=new T.Mesh(g,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);parent.add(o);return o}
- const dark=mat(0x253047,.48,.25),white=mat(0xe8f8ff,.28),gold=mat(0xffc26c,.38,.15),water=mat(0x399dc5,.32,.1),foam=mat(0xb3f4fc,.65),rock=mat(0x758298,.86),platform=mat(0x836bb6,.45,.15),characters=new Map(),discs=[],itemMeshes=new Map();let arena=null,edge=null;
+ const dark=mat(0x253047,.48,.25),white=mat(0xe8f8ff,.28),gold=mat(0xffc26c,.38,.15),water=mat(0x399dc5,.32,.1),foam=mat(0xb3f4fc,.65),rock=mat(0x758298,.86),platform=mat(0x836bb6,.45,.15),characters=new Map(),discs=[],itemMeshes=new Map();let arena=null,edge=null,arenaMarks=null;
  if(k==='bumper'||k==='robotroyale'){
   arena=obj(scene,geo.cyl,mat(k==='bumper'?0x526c8f:0x4b557d,.65),0,-.35,0,12,.7,12);edge=obj(scene,geo.ring,gold,0,.03,0,12,12,12);edge.rotation.x=-Math.PI/2;
   const floor=obj(scene,geo.cyl,dark,0,-3.1,0,18,.3,18);for(let i=0;i<12;i++){const a=i*A3_TAU/12;const o=obj(scene,geo.box,mat(0x647899),Math.cos(a)*14,-1.6,Math.sin(a)*14,.45,3,.45)}
-  for(const [radius,color] of [[3,0x9baed1],[6,0x8498b9],[9,0x6f85a8]]){const o=obj(arena,geo.ring,mat(color),0,.52,0,radius/12,radius/12,radius/12);o.rotation.x=-Math.PI/2}
+  arenaMarks=new T.Group();scene.add(arenaMarks);for(const [radius,color] of [[3,0x9baed1],[6,0x8498b9],[9,0x6f85a8]]){const o=obj(arenaMarks,geo.ring,mat(color),0,.025,0,radius,radius,radius);o.rotation.x=-Math.PI/2}
  }else if(k==='duckrace'){
   const vertices=[],indices=[],steps=104;for(let j=0;j<=steps;j++){const z=j*A3_RIVER/steps;for(const side of [-1,1])vertices.push(a3RiverCenter(z)+side*5.2,a3RiverY(z),z)}for(let j=0;j<steps;j++){const a=j*2;indices.push(a,a+2,a+1,a+1,a+2,a+3)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));g.setIndex(indices);g.computeVertexNormals();water.side=T.DoubleSide;obj(scene,g,water,0,0,0);
   for(const side of [-1,1]){const pts=[];for(let z=0;z<=A3_RIVER;z+=1)pts.push(new T.Vector3(a3RiverCenter(z)+side*5.5,a3RiverY(z)+.15,z));obj(scene,new T.TubeGeometry(new T.CatmullRomCurve3(pts),104,.38,5,false),rock,0,0,0)}
@@ -806,7 +806,7 @@ function auto3Scene(T,key,k){
   for(const z of [49,83])obj(scene,geo.box,foam,a3RiverCenter(z),a3RiverY(z)+.85,z-.4,10,1.8,.12);
   for(let i=0;i<10;i++)obj(scene,geo.box,i%2?dark:white,a3RiverCenter(A3_RIVER)+(i-4.5)*.95,a3RiverY(A3_RIVER)+.04,A3_RIVER,.95,.05,.8);
  }else{
-  for(const l of a3Levels){const group=new T.Group();group.position.y=l.y;scene.add(group);discs.push({group,l});const g=new T.CylinderGeometry(6.4,6.4,.3,40,1,false,.36,Math.PI*1.48);obj(group,g,platform,0,0,0);const ring=obj(group,geo.ring,gold,0,.18,0,6.35,6.35,6.35);ring.rotation.x=-Math.PI/2;for(let i=0;i<5;i++){const a=.55+i*.9;obj(group,geo.box,mat(0xe4a7cf),Math.sin(a)*4.8,.23,Math.cos(a)*4.8,1.1,.18,.7)}}
+  for(const l of a3Levels){const group=new T.Group();group.position.y=l.y;scene.add(group);discs.push({group,l});const g=new T.CylinderGeometry(6.4,6.4,.3,40,1,false,.82,A3_TAU-1.64);obj(group,g,platform,0,0,0);const ring=obj(group,new T.TorusGeometry(6.35,.065,5,36,A3_TAU-1.64),gold,0,.18,0);ring.rotation.x=Math.PI/2;ring.rotation.z=.82+Math.PI/2;for(let i=0;i<5;i++){const a=.55+i*.9;obj(group,geo.box,mat(0xe4a7cf),Math.sin(a)*4.8,.23,Math.cos(a)*4.8,1.1,.18,.7)}}
   const landing=obj(scene,geo.cyl,mat(0x6fbc9f),0,-.4,0,7,.8,7);for(let i=0;i<4;i++){const a=i*Math.PI/2+.5;obj(scene,geo.box,dark,Math.cos(a)*8,30,Math.sin(a)*8,.22,61,.22)}
  }
  function character(p){const group=new T.Group();scene.add(group);const color=mat(marbleColors[p.color][0],.32,.12),glass=mat(0xbceaff,.22,.12);let body=null,shield=null;
@@ -822,7 +822,7 @@ function auto3Scene(T,key,k){
  try{const now=performance.now(),gap=c.raf?now-c.raf:16.7;c.raf=now;if(gap<200)c.ema=c.ema*.95+gap*.05;if(auto3View.quality==='auto'&&now-c.adjust>2500){if(c.ema>(c.level?34:24)&&c.level<2){c.level++;c.resize=true}c.adjust=now}
  const quality=mQuality(auto3View.quality,mobile,c.level);if(now-c.at<1000/quality.fps-2)return;const dt=Math.min(.12,(now-(c.at||now-16))/1000);c.at=now;const el=r.domElement.parentElement,w=Math.max(1,el.clientWidth),h=Math.max(1,el.clientHeight);if(c.resize||w!==c.w||h!==c.h||quality.ratio!==c.ratio){r.setPixelRatio(quality.ratio);r.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();c.w=w;c.h=h;c.ratio=quality.ratio;c.resize=false}
  const frame=mFrame(auto3View.samples,now);if(!frame)return;const {a,b,t,time}=frame;
- if(arena){arena.scale.x=arena.scale.z=x.radius;edge.scale.setScalar(x.radius)}
+ if(arena){arena.scale.x=arena.scale.z=x.radius;edge.scale.setScalar(x.radius);arenaMarks.scale.set(x.radius/12,1,x.radius/12)}
  for(const {group,l} of discs)group.rotation.y=l.phase+time*l.rate;
  for(let i=0;i<b.lanes.length;i++){const p=b.lanes[i],old=a.lanes[i]||p;let o=characters.get(p.id);if(!o){o=character(p);characters.set(p.id,o)}const lerp=(u,v)=>u+(v-u)*t;let px=lerp(old.x,p.x),py=lerp(old.y,p.y),pz=lerp(old.z,p.z);o.group.visible=!(k==='bumper'||k==='robotroyale')||p.rank===null||x.stage==='finish'&&p.rank===1;o.group.position.set(px,py,pz);const da=Math.atan2(Math.sin(p.angle-old.angle),Math.cos(p.angle-old.angle));o.group.rotation.y=old.angle+da*t;if(k==='jellydrop'){const squash=p.hold>0?.76+.18*Math.sin(time*11):1+Math.min(.23,Math.abs(p.vy)*.02);o.group.scale.set(1/Math.sqrt(squash),squash,1/Math.sqrt(squash))}if(k==='robotroyale'){o.shield.visible=p.shield>0;o.body.material.emissive.setHex(p.hit>0?0x772b38:p.attack>0?0x384d77:0x000000)}}
  if(k==='robotroyale'){const ids=new Set(x.items.map(i=>i.id));for(const [id,o] of itemMeshes)if(!ids.has(id)){scene.remove(o);o.material.dispose();itemMeshes.delete(id)}for(const i of x.items){let o=itemMeshes.get(i.id);if(!o){o=obj(scene,geo.box,mat([0x6ce7a6,0x83cfff,0xffc86d][i.kind]),i.x,.55,i.z,.56,.56,.56);itemMeshes.set(i.id,o)}o.position.y=.6+.14*Math.sin(time*4);o.rotation.y=time*1.6}}

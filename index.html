@@ -256,7 +256,7 @@ $('previewGames').innerHTML=cardHTML();$('previewGames').onclick=e=>{if(e.target
 function nickname(){return $('nickname').value.trim().slice(0,16)}
 function group(){return $('group').value.trim().slice(0,28)||'점심멤버'}
 function notice(msg){$(mode&&state?'roomNotice':'entryNotice').textContent=msg}
-function init(name,g,id,demo=false){return {group:g,host:id,players:[{id,name},...(demo?[{id:'bot1',name:'민지 (봇)'},{id:'bot2',name:'준호 (봇)'}]:[])],game:'',phase:'idle',result:'',history:[],submitted:[],round:0,ladder:null,roulette:null,extra:null,numberBoard:null}}
+function init(name,g,id,demo=false){return {group:g,host:id,players:[{id,name},...(demo?[{id:'bot1',name:'민지 (봇)'},{id:'bot2',name:'준호 (봇)'},{id:'bot3',name:'서연 (봇)'}]:[])],game:'',phase:'idle',result:'',history:[],submitted:[],round:0,ladder:null,roulette:null,extra:null,numberBoard:null}}
 function roomURL(){let u=new URL(location.href);u.hash=new URLSearchParams({room:state.host,group:state.group}).toString();return u.href}
 function show(){ $('solo').hidden=true;$('entry').hidden=true;$('preview').hidden=true;$('room').hidden=false; render() }
 function ladderMake(players,labels,rng){
@@ -719,6 +719,11 @@ function partyStart(carry=null){
 음표 팔레트 붓 트로피 메달 선물상자 보물상자 태극기 로봇 외계인 유령 마녀
 천사 인어 해적 산타클로스 눈 코 입 귀 손 발 하트 해골
  `.trim().split(/\s+/));
+ if(mode==='demo'){
+  const deck=partyShuffle(Object.keys(relaySketches));
+  const mine=words.find(w=>!deck.slice(0,ids.length-1).includes(w));
+  ids.forEach((id,i)=>words[(i+ids.length-1)%ids.length]=id===me?mine:deck.shift())
+ }
  q.chains=ids.map((_,i)=>[{kind:'text',text:words[i],prompt:true}]);partyRelayBots()}
  if(k==='ten'){x.stage='timing';q.start=Date.now();partyFillBots('stop',()=>8500+random(3001));extraLater(()=>partyTenEnd(),18000)}
  if(k==='croc'){x.stage='teeth';x.turn=ids[random(ids.length)];x.used=[];x.bad=null;q.bad=random(12);partyTurnBot()}
@@ -1623,7 +1628,37 @@ function marbleScene(T,key){
  return c
 }
 function partyMemoryRound(){const x=state.extra,q=extraSecret;x.step++;x.stage='flash';x.flash=-1;q.sequence=Array.from({length:x.step+3},()=>random(4));q.answers=Object.create(null);state.submitted=[];let i=0;function pulse(){if(i>=q.sequence.length){x.flash=-1;x.stage='recall';partyFillBots('sequence',()=>q.sequence.map(v=>random(4)===0?random(4):v));broadcast();return}x.flash=q.sequence[i++];broadcast();extraLater(()=>{x.flash=-1;broadcast();extraLater(pulse,200)},650)}broadcast();extraLater(pulse,650)}
-function partyRelayBots(){const x=state.extra,q=extraSecret;for(const p of extraBots()){if(Object.hasOwn(q.answers,p.id))continue;const prev=partyPrivate(p.id).previous;const value=x.step%2?{kind:'drawing',strokes:[{color:'#247bbf',points:[[100,400],[280,120],[450,400],[100,400]]}]}:{kind:'text',text:prev?'산과 해가 있는 풍경':'모자를 쓴 고양이'};partyStore(p.id,value)}}
+// Normalized line art for practice rounds.
+function relayCircle(x,y,r){
+ return Array.from({length:49},(_,i)=>[Math.round(x+r*Math.cos(i*Math.PI/24)),Math.round(y+r*Math.sin(i*Math.PI/24))])
+}
+const relaySketches={
+ 안경:[relayCircle(310,320,145),relayCircle(690,320,145),[[455,320],[500,295],[545,320]],[[165,310],[105,195]],[[835,310],[895,195]]],
+ 눈사람:[relayCircle(500,195,110),relayCircle(500,445,140),relayCircle(465,170,7),relayCircle(535,170,7),[[500,190],[565,216],[500,210]],[[370,395],[220,290]],[[630,395],[780,290]],relayCircle(500,400,10),relayCircle(500,480,10)],
+ 자전거:[relayCircle(250,430,130),relayCircle(750,430,130),[[250,430],[470,430],[650,235],[360,235],[250,430]],[[470,430],[325,170]],[[260,170],[385,170]],[[750,430],[620,140],[700,140]]],
+ 아이스크림:[[[350,310],[500,590],[650,310],[350,310]],relayCircle(500,235,165).slice(20,48).concat([[650,310]]),[[400,400],[550,310]],[[450,490],[610,390]]],
+ 시계:[relayCircle(500,320,250),[[500,125],[500,320],[640,390]],relayCircle(500,320,9)],
+ 사탕:[relayCircle(500,330,145),[[355,330],[190,210],[190,450],[355,330]],[[645,330],[810,210],[810,450],[645,330]],[[400,230],[600,430]]],
+ 우산:[relayCircle(500,350,300).slice(24),[[200,350],[800,350]],[[500,350],[500,540],[475,575],[425,575],[395,535]],[[350,350],[370,180],[430,85],[500,50],[570,85],[630,180],[650,350]]],
+ 모래시계:[[[300,80],[700,80],[700,155],[520,320],[700,485],[700,560],[300,560],[300,485],[480,320],[300,155],[300,80]],[[355,205],[645,205]],[[320,540],[500,445],[680,540]]],
+ 봉투:[[[155,130],[845,130],[845,520],[155,520],[155,130],[500,380],[845,130]],[[155,520],[420,325]],[[845,520],[580,325]]],
+ 돋보기:[relayCircle(415,265,190),[[537,411],[735,605],[770,570],[571,375]]],
+ 풍선:[relayCircle(500,235,180),[[500,415],[480,445],[520,445],[500,415]],[[500,445],[465,500],[515,555],[480,615]]],
+ 해:[relayCircle(500,320,150),...Array.from({length:12},(_,i)=>[195,275].map(r=>[Math.round(500+r*Math.cos(i*Math.PI/6)),Math.round(320+r*Math.sin(i*Math.PI/6))]))]
+};
+function partyRelayBots(){
+ const x=state.extra,q=extraSecret,ids=partyIds();
+ for(const p of extraBots()){
+  if(Object.hasOwn(q.answers,p.id))continue;
+  const chain=q.chains[(ids.indexOf(p.id)-x.step+ids.length)%ids.length];
+  const word=chain[chain.length-1].text;
+  if(x.step%2){
+   const sketch=Object.hasOwn(relaySketches,word)?relaySketches[word]:null;
+   const strokes=sketch?sketch.map(points=>({color:'#247bbf',points})):chain[1].strokes;
+   partyStore(p.id,{kind:'drawing',strokes})
+  }else partyStore(p.id,{kind:'text',text:chain[0].text})
+ }
+}
 function partyRelayAdvance(){const x=state.extra,q=extraSecret,ids=partyIds();if(!partyAll())return;ids.forEach((id,i)=>{const origin=(i-x.step+ids.length)%ids.length;q.chains[origin].push({...q.answers[id],id})});if(x.step>=Math.min(ids.length-1,5)){x.chains=q.chains;partyEnd('릴레이 작품 공개!');return}x.step++;q.answers=Object.create(null);state.submitted=[];partyRelayBots();broadcast()}
 function partyValidDrawing(v){return Array.isArray(v)&&v.length>0&&v.length<=60&&v.every(st=>st&&drawingColors.includes(st.color)&&Array.isArray(st.points)&&st.points.length>=2&&st.points.length<=250&&st.points.every(p=>Array.isArray(p)&&p.length===2&&p.every((n,i)=>Number.isInteger(n)&&n>=0&&n<=(i?650:1000))))}
 function partyAct(id,t,v){
@@ -1654,7 +1689,7 @@ function partyRowsHTML(rows,format){return '<div class="party-log">'+rows.map((r
 function partyRender(host){
  const k=state.game,g=games[k],x=state.extra||{},done=state.phase==='done',idle=state.phase==='idle',local=partyLocal(),voted=state.submitted.includes(me),priv=host?extraPrivate(me):state.private;
  let h='<h2>'+g.icon+' '+g.name+'</h2><div class="party-ui" style="--p:'+arcadeThemes[k][1]+';--pl:'+arcadeThemes[k][0]+';--pd:'+arcadeThemes[k][2]+'"><div class="party-hud"><span>'+arcadeThemes[k][3]+' / '+g.name+'</span><b>'+ (idle?'READY':done?'FINISH':'● LIVE')+'</b></div>';
- if(idle){h+='<div class="party-intro">'+arcadeArt(k)+'</div>';if(k==='telephone'&&mode==='demo')h+='<div class="note">그림 이어말하기는 실제 참가자 4명 이상이 필요합니다.</div>';return h+(host?'<button class="btn" data-action="start">게임 시작</button>':'<div class="note">방장이 시작하기를 기다려요.</div>')+'</div>'}
+ if(idle){h+='<div class="party-intro">'+arcadeArt(k)+'</div>';if(k==='telephone'&&mode==='demo')h+='<div class="note">봇 3명과 그림 → 단어 → 그림 순서로 진행해요. 봇은 제시어를 참고해 답해요.</div>';return h+(host?'<button class="btn" data-action="start">게임 시작</button>':'<div class="note">방장이 시작하기를 기다려요.</div>')+'</div>'}
  if(done&&!auto3Games.has(k))h+='<div class="party-win">🏆<strong>'+esc(state.result)+'</strong></div>';
  if(k==='nunchi'){h+='<div class="party-orb"><span>'+ (done?'FINISH':'NEXT NUMBER')+'</span><strong>'+(x.count+1)+'</strong></div>';if(!done)h+=partyBtn(voted?'입력 완료':'지금 누르기!','press','',voted);h+= '<div class="party-log">'+x.entries.map(r=>'<div><b>'+esc(r.names)+'</b><span>'+esc(r.result)+'</span></div>').join('')+'</div>'}
  if(k==='unique'){if(!done){h+='<div class="party-grid five">'+Array.from({length:20},(_,i)=>partyBtn(String(i+1),'choose',i+1,voted)).join('')+'</div>'+partyProgress()}else h+=partyRowsHTML(x.rows,r=>'<b class="party-card-num">'+r.value+'</b> '+(r.unique?'유일':'중복'))}
@@ -1725,7 +1760,7 @@ function baseballInput(){
  hint.textContent=dup?'같은 숫자는 한 번만 사용할 수 있어요.':el.value.length===3?'준비 완료! 타격 버튼을 누르세요.':'서로 다른 숫자 3개 · 0~9 중 선택';
  hint.classList.toggle('input-error',dup);
 }
-function renderCore(){if(!state)return; const host=mode==='host'||mode==='demo', g=games[state.game];$('roomTitle').textContent=state.group;$('roomStatus').textContent=mode==='demo'?'로컬 체험 · 봇 2명':host?'방장 · 실시간 방':'참가 중 · 실시간 방';$('count').textContent=state.players.length+'명';$('people').innerHTML=state.players.map(p=>`<div class="person"><span class="avatar">${esc(p.name[0])}</span><span>${esc(p.name)}</span><small>${p.id===state.host?'방장':p.id===me?'나':state.submitted.includes(p.id)?'선택 완료':''}</small></div>`).join('');$('invite').disabled=mode==='demo';placeArena(host);let a=$('arena'), old=$('guessInput')?.value??'';a.dataset.game=state.game||'lobby';a.dataset.phase=state.phase;a.dataset.hud=g?(state.phase==='done'?'ROUND COMPLETE':state.phase==='playing'?'ROUND '+state.round+' / LIVE':'READY TO PLAY'):'PARTY LOBBY';if(g){a.style.setProperty('--arena-accent',arcadeThemes[state.game][1]);a.style.setProperty('--arena-light',arcadeThemes[state.game][0])}else{a.style.removeProperty('--arena-accent');a.style.removeProperty('--arena-light')}$('room').dataset.selected=g?'true':'false';
+function renderCore(){if(!state)return; const host=mode==='host'||mode==='demo', g=games[state.game];$('roomTitle').textContent=state.group;$('roomStatus').textContent=mode==='demo'?'로컬 체험 · 봇 '+extraBots().length+'명':host?'방장 · 실시간 방':'참가 중 · 실시간 방';$('count').textContent=state.players.length+'명';$('people').innerHTML=state.players.map(p=>`<div class="person"><span class="avatar">${esc(p.name[0])}</span><span>${esc(p.name)}</span><small>${p.id===state.host?'방장':p.id===me?'나':state.submitted.includes(p.id)?'선택 완료':''}</small></div>`).join('');$('invite').disabled=mode==='demo';placeArena(host);let a=$('arena'), old=$('guessInput')?.value??'';a.dataset.game=state.game||'lobby';a.dataset.phase=state.phase;a.dataset.hud=g?(state.phase==='done'?'ROUND COMPLETE':state.phase==='playing'?'ROUND '+state.round+' / LIVE':'READY TO PLAY'):'PARTY LOBBY';if(g){a.style.setProperty('--arena-accent',arcadeThemes[state.game][1]);a.style.setProperty('--arena-light',arcadeThemes[state.game][0])}else{a.style.removeProperty('--arena-accent');a.style.removeProperty('--arena-light')}$('room').dataset.selected=g?'true':'false';
 if(!g){a.innerHTML='<span class="big">🎮</span><h2>게임을 골라주세요</h2><div class="note">'+(host?'위에서 원하는 게임을 선택하세요.':'방장이 게임을 선택하면 시작됩니다.')+'</div>';return}
 if(state.game==='ladder'){const old=Array.from(a.querySelectorAll('[data-ladder-result]'),el=>el.value),scroll=$('ladderScroll')?.scrollLeft||0;a.innerHTML=renderLadder(host,old);if($('ladderScroll'))$('ladderScroll').scrollLeft=scroll;return}
 if(state.game==='roulette'){const draft=$('rouletteInput')?.value;a.innerHTML=renderRoulette(host,draft);return}

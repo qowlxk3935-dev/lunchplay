@@ -277,20 +277,45 @@ button.tact-number:not(:disabled):hover{transform:translateY(-3px);border-color:
 }
 @media(prefers-reduced-motion:reduce){.tact-play{animation:none}.tact-number{transition:none}}
 
-/* Public reward and risk tiles for the revised auction. */
-.pulse-lots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.pulse-lot{position:relative;isolation:isolate;overflow:hidden;min-width:0;display:grid;justify-items:center;align-content:center;gap:5px;padding:15px 9px;border-radius:15px;text-align:center;border:1px solid #9ef9c56b;background:radial-gradient(ellipse at center,#28695180,#132f39);box-shadow:inset 0 1px 0 #fff2}
-.pulse-lot.risk{border-color:#ecb0ad6e;background:radial-gradient(ellipse at center,#8e4c4b90,#422c3b)}
-.pulse-lot:before{content:'';position:absolute;left:50%;top:39%;width:130px;height:130px;transform:translate(-50%,-50%) rotate(45deg);border:1px solid #fff2;border-radius:18px;z-index:-1}
-.pulse-lot:after{content:'';position:absolute;inset:6px;border:1px solid #ffffff13;border-radius:11px;z-index:-1}
-.lot-symbol{font-size:19px;line-height:1;color:#c7ffb7}.pulse-lot.risk .lot-symbol{color:#ffc5b9}
-.pulse-lot span{font-size:11px;font-weight:800;letter-spacing:.2px;color:#cbe9dd}.pulse-lot.risk span{color:#f7cbc9}
-.pulse-lot strong{font-size:clamp(35px,7vw,55px);font-weight:950;line-height:1.04;letter-spacing:-1.7px;color:#caffad;font-variant-numeric:tabular-nums;text-shadow:0 0 19px #aaffb040}
-.pulse-lot.risk strong{color:#ffb7ac;text-shadow:0 0 19px #ffa9ab35}
-.pulse-lot small{font-size:10px;color:#dcebe8;line-height:1.4;overflow-wrap:anywhere}
-.pulse-cover .cover-card.gain{background:linear-gradient(145deg,#fffce0,#acdbaa);color:#27564b}
-.pulse-cover .cover-card.risk{background:linear-gradient(145deg,#fff2ea,#e5a9a9);color:#853f4b;box-shadow:0 6px 0 #854d5877,0 8px 12px #163d4a55}
-@media(max-width:760px){.pulse-lots{gap:7px}.pulse-lot{padding:11px 6px;border-radius:12px}.pulse-lot small{font-size:9px}.lot-symbol{font-size:16px}.pulse-lot strong{font-size:38px}}
+/* A warm letterpress board-game look, distinct from the former neon deck. */
+.tact-ui.pulsemarket{--tact-bg:#31473a;--tact-bg2:#26392e;--tact-accent:#e6ca82;--tact-bright:#f9e9c0;--tact-ink:#354636;--tact-soft:#f4edda;--tact-muted:#c4c7ac;--tact-line:#d8ca9a48}
+.tact-ui.pulsemarket .tact-table{background:radial-gradient(ellipse at 75% 0%,#a3ab6b20,transparent 58%),radial-gradient(#f7e9bd0b 1px,transparent 1px),linear-gradient(145deg,#425b43,#26392e);background-size:auto,6px 6px,auto;border:1px solid #a9996b;border-radius:18px;box-shadow:0 6px 16px #24362724,inset 0 0 0 3px #ffffff08}
+.tact-ui .tact-top{letter-spacing:1.7px}.tact-ui .tact-score{background:#fff5d60b;border-color:#e5dab92b}.tact-ui .tact-score.mine{background:#f4e4b719;border-color:#d7bb77}
+.tact-ui .tact-player-dot{box-shadow:none}.tact-ui .tact-progress .now{box-shadow:none}.tact-ui .tact-progress .past{opacity:.55}
+.pulse-stage{display:grid;grid-template-columns:minmax(106px,144px) minmax(0,180px);justify-content:center;align-items:center;gap:18px;padding:10px;border:1px solid #e9dbb12d;border-radius:13px;background:#1b322d52;position:relative}
+.pulse-point-card{--point-ink:#456b4c;--point-paper:#fff7e5;position:relative;isolation:isolate;display:grid;justify-items:center;align-content:center;gap:5px;aspect-ratio:.76;border-radius:10px;border:2px solid #a69a71;background:radial-gradient(#715b3510 .6px,transparent .7px),linear-gradient(145deg,#fffbee,#ecddbb);background-size:5px 5px,auto;color:var(--point-ink);box-shadow:0 4px 0 #9b8767,0 9px 17px #081e1580;overflow:hidden}
+.pulse-point-card:before{content:'';position:absolute;inset:6px;border:1px solid var(--point-ink);border-radius:6px;opacity:.46;z-index:-1}.pulse-point-card:after{content:'';position:absolute;inset:10px;border:1px solid #c8b9958c;border-radius:4px;z-index:-1}
+.pulse-point-card.risk{--point-ink:#8b483f;background:radial-gradient(#8b483f13 .6px,transparent .7px),linear-gradient(145deg,#fff3ea,#efd1bc);background-size:5px 5px,auto;border-color:#b78b7b;box-shadow:0 4px 0 #906b5f,0 9px 17px #081e1580}
+.point-corner{position:absolute;font-family:Georgia,serif;font-weight:700;font-size:14px;font-style:normal;line-height:1}.point-corner.tl{top:9px;left:10px}.point-corner.br{bottom:9px;right:10px;transform:rotate(180deg)}
+.point-emblem{display:grid;place-items:center;width:26px;height:26px;border:1px solid var(--point-ink);border-radius:50%;font-size:15px;color:var(--point-ink);line-height:1}
+.pulse-point-card small{font-size:11px;font-weight:850}.pulse-point-card strong{font-family:Georgia,'Times New Roman',serif;font-size:clamp(46px,9vw,60px);font-weight:800;line-height:.95;letter-spacing:-2px}
+.pulse-point-card span{font-size:10px;font-weight:800;white-space:nowrap}
+.pulse-round-help{display:grid;gap:5px;text-align:left;color:#f5e8be}.pulse-round-help b{font-size:16px;line-height:1.4;font-weight:850;word-break:keep-all}.pulse-round-help small{font-size:11px;line-height:1.5;color:#d5d9bb;word-break:keep-all}
+.tact-ui .tact-hand{background:#f8f5ec;border:1px solid #dfd3bb;box-shadow:0 4px 12px #41331b12}
+.tact-ui .tact-hand-head b{color:#354836}.tact-ui .tact-hand-head b span,.tact-ui .tact-hand-head>span{color:#7c7b6d}
+.tact-ui .tact-number{--card-ink:#4f6b49;--card-paper:#f8f2df;background:radial-gradient(#574c300e .6px,transparent .7px),linear-gradient(145deg,#fffdf3,var(--card-paper));background-size:4px 4px,auto;color:var(--card-ink);border:1.5px solid #b3a88a;border-radius:9px;box-shadow:0 3px 0 #b8ae91,0 5px 8px #46371a16;aspect-ratio:.7;gap:4px}
+.tact-ui .tact-number[data-tone="sage"]{--card-ink:#526b4b;--card-paper:#e6ead9}
+.tact-ui .tact-number[data-tone="ink"]{--card-ink:#385a72;--card-paper:#e0e8ea}
+.tact-ui .tact-number[data-tone="wine"]{--card-ink:#8d473d;--card-paper:#f0ddd3}
+.tact-ui .tact-number:before{inset:4px;border:1px solid var(--card-ink);opacity:.35;border-radius:5px}
+.tact-ui .tact-number small,.tact-ui .tact-number span{font-family:Georgia,'Times New Roman',serif;color:var(--card-ink);font-size:10px;line-height:1;opacity:.9;position:absolute;font-weight:800}
+.tact-ui .tact-number small{top:6px;left:6px}.tact-ui .tact-number span{bottom:5px;right:6px;transform:rotate(180deg)}
+.tact-ui .tact-number strong{font-family:Georgia,'Times New Roman',serif;font-size:clamp(23px,5vw,35px);font-weight:850;letter-spacing:-.5px;color:var(--card-ink);line-height:1}
+.tact-ui .tact-number i{width:auto;max-width:none;height:auto;background:none;font-style:normal;font-size:9px;line-height:1;color:var(--card-ink);opacity:.75}.tact-ui .tact-number i:after{content:none}
+.tact-ui button.tact-number:not(:disabled):hover{border-color:var(--card-ink);box-shadow:0 3px 0 #b8ae91,0 6px 14px #46371a26}
+.tact-ui .tact-number.picked{border-color:#a6792f;background:linear-gradient(145deg,#fffdf3,#f3dfad);box-shadow:0 0 0 2px #c5a15b,0 4px 0 #927b45;transform:translateY(-2px)}
+.tact-ui .tact-number:disabled:not(.picked){opacity:.68}
+.tact-ui .tact-preview{background:#f0e7d1;color:#48543e;border-color:#dfd0af}
+.tact-ui .tact-confirm{background:linear-gradient(135deg,#486049,#2d4839);box-shadow:0 4px 0 #25382d;color:#fff5d8}
+.tact-ui .tact-play{background:#fff8e30d;border-color:#e8d7a82e}.tact-ui .tact-play.won{background:#c7e6ab20;border-color:#b6cf95aa}.tact-ui .tact-play.lost{background:#b4665a29;border-color:#d6998e9c}.tact-ui .tact-play.mine{border-color:#e6ca82}
+.tact-ui .tact-play-name{color:#fff6dc}.tact-ui .tact-play-detail{color:#d7d8c0}.tact-ui .tact-play.won .tact-delta{color:#c9eaa6}.tact-ui .tact-play.lost .tact-delta{color:#ffc2b6}
+.tact-ui .tact-history{background:#f5f0e4;border-color:#ded3bc}.tact-ui .tact-history .tact-play{background:#fffcf1;border-color:#dfd4be}.tact-ui .tact-history .tact-play-name{color:#3d503b}.tact-ui .tact-history .tact-play-detail{color:#827c6b}
+.tact-ui .tact-config{background:#f8f4e9;border-color:#e3d8bd}
+.pulse-cover .cover-orbit{border-color:#f5e8b973;box-shadow:none}.pulse-cover .cover-card.gain,.pulse-cover .cover-card.risk{border-color:#fdf4dc;background:linear-gradient(145deg,#fffdf1,#e3ddbf);box-shadow:0 5px 0 #776d54,0 7px 12px #29453450;font-family:Georgia,serif;color:#47634b}
+.pulse-cover .cover-card.risk{background:linear-gradient(145deg,#fff4e9,#e5c2ad);color:#8d493d;box-shadow:0 5px 0 #986e5d,0 7px 12px #29453450}
+.pulse-cover .cover-target{border-radius:10%;background:linear-gradient(145deg,#fffdf3,#e5d5ae);border:2px solid #a69a73;box-shadow:0 6px 0 #7e7457,0 8px 14px #29453450;top:19%;left:35%;width:30%;aspect-ratio:.73;transform:rotate(-3deg)}
+.pulse-cover .cover-target b{color:#475e43;font-family:Georgia,serif}.pulse-cover .cover-target span{color:#88794f}
+@media(max-width:760px){.pulse-stage{grid-template-columns:minmax(97px,115px) minmax(0,1fr);gap:12px;padding:8px}.pulse-round-help b{font-size:14px}.pulse-round-help small{font-size:10px}.pulse-point-card strong{font-size:44px}.point-corner{font-size:12px}.point-emblem{width:21px;height:21px;font-size:13px}.pulse-point-card small{font-size:10px}.pulse-point-card span{font-size:9px}.tact-ui .tact-number strong{font-size:clamp(24px,6vw,34px)}.tact-ui .tact-number small,.tact-ui .tact-number span{font-size:9px}.tact-ui .tact-play-cards .tact-number strong{font-size:25px}}
 </style></head><body><header><div class="brand"><span class="brand-mark" aria-hidden="true">✦</span> lunch<b>play.</b></div><div class="top-right"><span class="top-live"><i></i> PARTY &amp; SOLO</span></div></header><main><section class="hero"><div class="hero-copy"><div class="eyebrow"><span></span> LUNCH BREAK ARCADE</div><h1>오늘도 같이,<br><em>한 판 어때?</em></h1><p>친구와 함께, 또는 혼자서. 언제든 한 판 즐겨요.</p><div class="hero-stats"><span><b>28</b> GAMES</span><span><b>12</b> MAX PLAYERS</span><span><b>FREE</b> TO PLAY</span></div></div><div class="hero-art" aria-hidden="true"><svg viewBox="0 0 440 320" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="hcard" x2="1" y2="1"><stop stop-color="#fff1c0"/><stop offset="1" stop-color="#ffad66"/></linearGradient><linearGradient id="hdice" x2=".7" y2="1"><stop stop-color="#e9f9ff"/><stop offset="1" stop-color="#a1c2ff"/></linearGradient><linearGradient id="hgreen" x2="1" y2="1"><stop stop-color="#b8fb8c"/><stop offset="1" stop-color="#4fd6aa"/></linearGradient></defs><ellipse cx="235" cy="266" rx="170" ry="31" fill="#171b46" opacity=".35"/><g fill="none" stroke="#d4caff" opacity=".38"><ellipse cx="225" cy="164" rx="190" ry="106" transform="rotate(-19 225 164)"/><ellipse cx="225" cy="164" rx="176" ry="126" transform="rotate(32 225 164)" stroke-dasharray="4 9"/></g><g transform="translate(85 80) rotate(-22 65 85)"><rect x="0" y="12" width="130" height="164" rx="19" fill="#a75174"/><rect width="130" height="164" rx="19" fill="url(#hcard)" stroke="#fff4d9" stroke-width="3"/><path d="M19 19h92v126H19z" stroke="#c16d62" opacity=".35" fill="none" stroke-width="2"/><text x="65" y="105" font-family="system-ui" font-weight="900" font-size="75" text-anchor="middle" fill="#9d3b66">7</text><path d="m65 121 12 12-12 12-12-12Z" fill="#9d3b66"/></g><g transform="translate(227 53) rotate(20 70 83)"><rect x="0" y="10" width="140" height="164" rx="20" fill="#317f83"/><rect width="140" height="164" rx="20" fill="url(#hgreen)" stroke="#e0ffcd" stroke-width="3"/><path d="M43 72h54M70 45v54" stroke="#1b665c" stroke-width="13" stroke-linecap="round"/><circle cx="106" cy="120" r="9" fill="#1b665c"/><circle cx="88" cy="139" r="9" fill="#1b665c"/></g><g transform="translate(167 166) rotate(-10 51 51)"><rect y="12" width="104" height="104" rx="24" fill="#5365b6"/><rect width="104" height="104" rx="24" fill="url(#hdice)" stroke="#fff" stroke-width="3"/><g fill="#42518e"><circle cx="26" cy="26" r="8"/><circle cx="78" cy="26" r="8"/><circle cx="52" cy="52" r="8"/><circle cx="26" cy="78" r="8"/><circle cx="78" cy="78" r="8"/></g></g><g fill="#ffe8a0"><path d="M50 50l4 12 12 4-12 4-4 12-4-12-12-4 12-4z"/><path d="M383 183l5 15 15 5-15 5-5 15-5-15-15-5 15-5z"/><path d="M352 34l3 9 9 3-9 3-3 9-3-9-9-3 9-3z"/></g><circle cx="49" cy="232" r="6" fill="#a9ecca"/><circle cx="403" cy="97" r="5" fill="#ffd6f5"/></svg></div></section>
 <section id="solo" class="section solo-library"><div class="library-heading"><div><div class="section-kicker">SOLO / PLAY ANYTIME</div><h2>혼자 즐기는 미니게임</h2></div><span class="library-count">3 GAMES</span></div><div class="solo-grid">
 <a class="solo-tile pup" href="save-pup.html"><div class="solo-art"><svg viewBox="0 0 240 145" aria-hidden="true"><rect x="0" y="0" width="240" height="145" rx="15" fill="#cde9c6"/><path d="M0 129H240V145H0Z" fill="#a5754c"/><path d="M69 129V70Q69 43 120 43Q171 43 171 70V129" fill="none" stroke="#355855" stroke-width="6" stroke-linecap="round"/><g fill="#a45c35"><ellipse cx="99" cy="94" rx="12" ry="20"/><ellipse cx="141" cy="94" rx="12" ry="20"/></g><circle cx="120" cy="105" r="24" fill="#f2bc72" stroke="#8b5437" stroke-width="2"/><ellipse cx="120" cy="114" rx="14" ry="9" fill="#ffe5b7"/><g fill="#342a28"><circle cx="111" cy="100" r="3.5"/><circle cx="129" cy="100" r="3.5"/><ellipse cx="120" cy="108" rx="4" ry="3"/></g><g fill="#ffcf4e" stroke="#634d32" stroke-width="2"><ellipse cx="40" cy="46" rx="10" ry="7"/><ellipse cx="195" cy="74" rx="10" ry="7"/><ellipse cx="184" cy="27" rx="10" ry="7"/></g><g stroke="#634d32" stroke-width="3"><path d="M37 40v12m6-12v12M192 68v12m6-12v12M181 21v12m6-12v12"/></g></svg></div><div class="solo-info"><small>DRAW PUZZLE · 30 STAGES</small><strong>멍멍이 구하기</strong><span>선을 그려 꿀벌 공격을 막아요.</span><b>바로 플레이 ↗</b></div></a>
@@ -322,7 +347,7 @@ telepathy:{icon:"💭",name:"텔레파시 게임",desc:"같은 질문에 같은 
 memory:{icon:"🧠",name:"기억력 게임",desc:"반짝이는 타일의 순서를 기억하고 따라 눌러요.",meta:"2–12명 · 기억"}};
 Object.assign(games,{bumper:{icon:'🚗',name:'범퍼카 서바이벌',desc:'개성 있는 범퍼카와 매번 달라지는 경기장! 마지막까지 살아남으세요.',meta:'2–8명 · 30~60초'}});
 Object.assign(games,{nimmt:{icon:'🐂',name:'젝스님트',desc:'숫자 카드를 내고 여섯 번째 자리를 피하세요!',meta:'2–10명 · 카드 전략'}});
-Object.assign(games,{pulsemarket:{icon:'✦',name:'펄스 마켓',desc:'비밀 입찰로 보상을 노리고 최저 입찰 벌점을 피하세요.',meta:'2–8명 · 숫자 심리전'}});
+Object.assign(games,{pulsemarket:{icon:'✦',name:'펄스 마켓',desc:'보상과 벌점 카드를 보고 숫자를 비밀 입찰하세요.',meta:'2–8명 · 숫자 심리전'}});
 const tacticsGames=new Set(['pulsemarket']);
 const symbols={rock:'✊',paper:'✋',scissors:'✌️'}, beats={rock:'scissors',paper:'rock',scissors:'paper'};
 let mode='', peer=null, upstream=null, connections=new Map(), me='', state=null, secret=null, picks={}, session=0;
@@ -349,7 +374,7 @@ Object.assign(arcadeThemes,{nunchi:["#ffd77f","#b95369","#71364f","SPEED","<g tr
 arcadeThemes.horse=['#a6e9f9','#5868bd','#283b76','RACE','<path d="M30 20H155Q191 20 191 49T155 79H61Q30 79 30 105T61 130H188" stroke="#293b76" stroke-width="19" fill="none" stroke-linecap="round"/><path d="M30 20H155Q191 20 191 49T155 79H61Q30 79 30 105T61 130H188" stroke="#e8f9ff" stroke-width="12" fill="none" stroke-linecap="round"/><g stroke="#283b76" stroke-width="2"><circle cx="58" cy="20" r="11" fill="#ff818e"/><circle cx="181" cy="60" r="11" fill="#f6db6e"/><circle cx="86" cy="79" r="11" fill="#76dcb4"/><circle cx="111" cy="130" r="11" fill="#9c91fc"/></g>'];
 Object.assign(arcadeThemes,{"bumper":["#ffd4a2","#d66a44","#482f4b","3D SURVIVAL","<g transform='translate(35 40) rotate(-14 50 35)'><rect width='100' height='65' rx='28' fill='#453c59'/><rect x='9' y='5' width='82' height='50' rx='20' fill='#f38a57'/><rect x='32' y='12' width='38' height='28' rx='10' fill='#cfedff'/><rect x='14' y='17' width='12' height='8' rx='3' fill='#fff2b0'/></g><g transform='translate(121 65) rotate(18 35 25)'><rect width='70' height='48' rx='20' fill='#453c59'/><rect x='5' y='3' width='60' height='38' rx='14' fill='#6ac9da'/><rect x='23' y='8' width='26' height='22' rx='8' fill='#e2f7ff'/></g>"]});
 Object.assign(arcadeThemes,{nimmt:['#e3d3ad','#397461','#233e39','CARD TACTICS','<g transform="rotate(-16 76 75)"><rect x="38" y="22" width="76" height="108" rx="10" fill="#f7ebd3" stroke="#294b42" stroke-width="3"/><text x="76" y="78" text-anchor="middle" font-size="32" font-weight="900" fill="#397461">23</text><path d="M63 91Q60 78 53 85Q55 99 69 99H83Q97 99 99 85Q92 78 89 91" fill="#397461"/></g><g transform="rotate(13 139 76)"><rect x="101" y="22" width="76" height="108" rx="10" fill="#fae4d4" stroke="#8b4b3e" stroke-width="3"/><rect x="107" y="28" width="64" height="96" rx="7" fill="none" stroke="#bf7761"/><text x="139" y="79" text-anchor="middle" font-size="37" font-weight="900" fill="#a24c3d">55</text><text x="139" y="99" text-anchor="middle" font-size="11" font-weight="800" fill="#a24c3d">7 POINTS</text></g>']});
-Object.assign(arcadeThemes,{pulsemarket:['#92dfd9','#186b78','#133c53','NUMBER / BLUFF','']});
+Object.assign(arcadeThemes,{pulsemarket:['#e8d9ae','#56765b','#2e4936','CARD / BLUFF','']});
 function arcadeArt(k){
  if(tacticsGames.has(k))return tacticsCover(k);
  const t=arcadeThemes[k];return '<svg class="game-illustration" viewBox="0 0 220 150" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><ellipse cx="110" cy="130" rx="76" ry="11" fill="'+t[2]+'" opacity=".17"/><g fill="none" stroke="#fff" opacity=".35"><circle cx="110" cy="72" r="65" stroke-dasharray="3 8"/><circle cx="110" cy="72" r="52"/></g><g fill="#fff7ce" opacity=".88"><path d="M28 24l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><path d="M192 100l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/></g>'+t[4]+'</svg>';
@@ -792,7 +817,7 @@ function partyEnd(msg){extraEnd(msg)}
 Object.assign(partyLimits,{bumper:[2,8]});Object.assign(partyRules,{bumper:'각자 색상 선택 → 랜덤 속성 공개 → 출발! 최후 생존자 승리.'});
 Object.assign(partyLimits,{nimmt:[2,10]});Object.assign(partyRules,{nimmt:'숫자 카드를 동시에 제출하고 여섯 번째 자리를 피하세요. 벌점이 가장 적은 사람이 승리!'});
 Object.assign(partyLimits,{pulsemarket:[2,8]});
-Object.assign(partyRules,{pulsemarket:'모두 한 장씩 비밀 입찰합니다. 중복되지 않은 최고 숫자는 보상, 실제 최저 숫자는 벌점입니다.'});
+Object.assign(partyRules,{pulsemarket:'보상 카드에는 최고 입찰, 벌점 카드에는 최저 입찰이 점수를 받습니다. 동점은 점수를 나눕니다.'});
 function partyStart(carry=null){
  const k=state.game,ids=partyIds(),[min,max]=partyLimits[k];if(ids.length<min||ids.length>max){notice(min+'~'+max+'명 필요해요.');return}
  clearExtra();notice('');state.round++;state.phase='playing';state.result='';state.history=[];state.submitted=[];state.extra={stage:'play',step:0};extraSecret={answers:Object.create(null)};const x=state.extra,q=extraSecret;seriesInit(carry);
@@ -1890,7 +1915,7 @@ function nimmtRender(host){const x=state.extra,done=state.phase==='done',idle=st
  if(host)h+=done?'<button class="btn" data-action="reset">다시 하기</button>':'<button class="btn outline" data-action="reset">게임 취소</button>';return h+'</div>'
 }
 
-// Pulse Market: an original simultaneous auction with two public stakes per turn.
+// Pulse Market: an original simultaneous auction with shared scoring on tied bids.
 function tacticsCover(){
  return '<div class="tact-cover pulse-cover" aria-hidden="true"><i class="cover-orbit"></i><i class="cover-card cover-left gain">+6</i><i class="cover-card cover-right risk">−3</i><div class="cover-target"><span>✧</span><b>↕</b></div></div>';
 }
@@ -1900,13 +1925,14 @@ function tacticsPrivate(id){
 }
 function tacticsStart(ids){
  const x=state.extra,q=extraSecret;
- x.turn=0;x.total=$('tacticsTurns')?.value==='8'?8:6;x.scores=ids.map(id=>({id,points:0,last:0}));x.previous=null;x.reveals=[];
+ x.turn=0;x.total=$('tacticsTurns')?.value==='10'?10:6;x.scores=ids.map(id=>({id,points:0,last:0}));x.previous=null;x.reveals=[];
  q.tacticHands=Object.create(null);q.tacticStyles=Object.create(null);
  const styles=partyShuffle([0,1,2,3,4,5,6,7]);
  extraBots().forEach((p,i)=>q.tacticStyles[p.id]=styles[i%styles.length]);
  for(const id of ids)q.tacticHands[id]=Array.from({length:10},(_,i)=>i+1);
- // Variable rewards and risks create decisions about spending a strong bid now or saving it.
- q.tacticStakes=partyShuffle([{reward:3,loss:1},{reward:3,loss:4},{reward:4,loss:2},{reward:4,loss:5},{reward:5,loss:1},{reward:5,loss:3},{reward:6,loss:2},{reward:6,loss:5},{reward:7,loss:3},{reward:8,loss:4}]);
+ // A single scoring card per turn. Quick play always includes both types.
+ const prizes=partyShuffle([2,3,4,5,6,7,8]),hazards=partyShuffle([-2,-3,-5]);
+ q.tacticStakes=partyShuffle(x.total===6?[...prizes.slice(0,4),...hazards.slice(0,2)]:[...prizes,...hazards]).map(value=>({value}));
  tacticsNextTurn();
 }
 function tacticsNextTurn(){
@@ -1926,15 +1952,15 @@ function tacticsBot(m,hand,style){
  const rnd=()=>({n:sorted[random(len)]});
  if(len===1)return {n:sorted[0]};
  if(random(100)<[8,10,14,18,22,25,39,65][style%8])return rnd();
- let aim;const value=(m.reward-3)/5,risk=(m.loss-1)/4;
+ let aim;const reward=m.value>0?(m.value-2)/6:0,risk=m.value<0?Math.abs(m.value)/5:0;
  switch(style%8){
-  case 0:aim=.25+.35*value+.32*risk;break; // balanced
-  case 1:aim=value>.55?.96:.52+.23*risk;break; // prize hunter
-  case 2:aim=.15+.42*value+.17*risk;break; // economize
-  case 3:aim=.48+.16*value+.20*risk;break; // mid-range
-  case 4:aim=.28+.58*risk;break; // loss avoidance
-  case 5:aim=len>=6?.10+.42*value+.22*risk:.40+.48*value;break; // conserve now
-  case 6:aim=random(2)===0?.18:.86;break; // bold alternating
+  case 0:aim=m.value>0?.08+.8*reward:.36+.5*risk;break;
+  case 1:aim=m.value>0?(reward>.5?.95:.25+.5*reward):.28+.4*risk;break;
+  case 2:aim=m.value>0?.05+.52*reward:.25+.25*risk;break;
+  case 3:aim=.33+.3*reward+.25*risk;break;
+  case 4:aim=m.value<0?.42+.55*risk:.1+.48*reward;break;
+  case 5:aim=len>=6?.03+.43*reward+.31*risk:.16+.63*reward+.53*risk;break;
+  case 6:aim=random(2)===0?.18:.86;break;
   default:return rnd();
  }
  const index=Math.max(0,Math.min(len-1,Math.round(aim*(len-1)+(random(7)-3)*.38)));
@@ -1947,16 +1973,12 @@ function tacticsAction(id,t,v){
  q.tacticChoices[id]=Object.freeze({n});state.submitted.push(id);tacticsCheck();
 }
 function tacticsPulseResults(plays,m){
- const counts=Object.create(null);for(const p of plays){const n=p.cards[0];counts[n]=(counts[n]||0)+1}
- const eligible=plays.filter(p=>counts[p.cards[0]]===1),winner=eligible.length?eligible.reduce((a,b)=>a.cards[0]>b.cards[0]?a:b):null;
- const lowest=Math.min(...plays.map(p=>p.cards[0])),lowCount=counts[lowest];
+ const good=m.value>0,extreme=good?Math.max(...plays.map(p=>p.cards[0])):Math.min(...plays.map(p=>p.cards[0]));
+ const group=plays.filter(p=>p.cards[0]===extreme),amount=good?Math.floor(m.value/group.length):-Math.ceil(Math.abs(m.value)/group.length);
  for(const p of plays){
-  const n=p.cards[0];p.collision=counts[n]>1;p.bonus=p===winner?m.reward:0;p.loss=n===lowest?Math.ceil(m.loss/lowCount):0;p.delta=p.bonus-p.loss;
-  const details=[];
-  if(p.bonus)details.push('낙찰 +'+p.bonus);
-  if(p.collision)details.push('중복 입찰');
-  if(p.loss)details.push((lowCount>1?'벌점 분담 −':'최저 입찰 −')+p.loss);
-  p.reason=details.length?details.join(' · '):'보상·벌점 없음';
+  const hit=p.cards[0]===extreme;p.delta=hit?amount:0;p.collision=hit&&group.length>1;
+  p.bonus=Math.max(0,p.delta);p.loss=Math.max(0,-p.delta);
+  p.reason=hit?(good?(group.length>1?'공동 낙찰':'최고 입찰'):(group.length>1?'공동 벌점':'최저 입찰')):'이번 턴 점수 없음';
  }
 }
 function tacticsCheck(){
@@ -1978,7 +2000,8 @@ function tacticsClick(t,v,local){
 function tacticsSigned(n){return n>0?'+'+n:String(n)}
 function tacticsNumber(n,selected=false,button=false,disabled=false){
  const tag=button?'button':'div',type=button?' type="button" data-extra="tactic-card" data-value="'+n+'" aria-pressed="'+selected+'" '+(disabled?'disabled':''):'';
- return '<'+tag+' class="tact-number '+(selected?'picked':'')+'" style="--power:'+n*10+'%"'+type+'><small>'+String(n).padStart(2,'0')+'</small><strong>'+n+'</strong><i aria-hidden="true"></i><span aria-hidden="true">✧</span></'+tag+'>'
+ const tone=n<=3?'sage':n<=7?'ink':'wine';
+ return '<'+tag+' class="tact-number '+(selected?'picked':'')+'" data-tone="'+tone+'"'+type+'><small>'+n+'</small><strong>'+n+'</strong><i aria-hidden="true">◆</i><span aria-hidden="true">'+n+'</span></'+tag+'>'
 }
 function tacticsResultList(plays,compact=false,reveal=false){
  return '<div class="tact-results '+(compact?'compact':'')+'">'+plays.map((p,i)=>{
@@ -1991,7 +2014,7 @@ function tacticsRender(host){
  let h='<h2>'+g.icon+' '+g.name+'</h2><div class="tact-ui pulsemarket">';
  if(idle){
   h+='<div class="tact-table tact-ready"><div class="tact-ready-title"><span>PULSE MARKET</span><strong>숫자 입찰전</strong></div>'+tacticsCover()+'</div>';
-  if(host)h+='<div class="tact-config"><label for="tacticsTurns">게임 길이</label><select id="tacticsTurns"><option value="6">빠른 게임 · 6턴</option><option value="8">일반 게임 · 8턴</option></select></div><button class="tact-confirm" type="button" data-action="start">카드 나누기</button>';
+  if(host)h+='<div class="tact-config"><label for="tacticsTurns">게임 길이</label><select id="tacticsTurns"><option value="6">빠른 게임 · 6턴</option><option value="10">일반 게임 · 10턴</option></select></div><button class="tact-confirm" type="button" data-action="start">카드 나누기</button>';
   else h+='<div class="note">방장이 게임을 시작합니다.</div>';
   return h+'</div>';
  }
@@ -2000,14 +2023,15 @@ function tacticsRender(host){
  const selected=priv?.selected?.n??local.tacticN,canPlay=pick&&!submitted,chosen=hand.includes(selected);
  h+='<div class="tact-table"><div class="tact-top"><span>PULSE MARKET</span><b>TURN '+x.turn+' <small>/ '+x.total+'</small></b></div><div class="tact-progress">'+Array.from({length:x.total},(_,i)=>'<span class="'+(i<x.turn-1?'past':i===x.turn-1?'now':'')+'"></span>').join('')+'</div>';
  h+='<div class="tact-scoreboard">'+x.scores.map((p,i)=>'<div class="tact-score '+(p.id===me?'mine':'')+'"><span class="tact-player-dot" style="--avatar:'+['#64d8be','#ffca79','#88b8ff','#ec9bbd','#bac6ff','#9be391','#ffd4b5','#d6b4ff'][i%8]+'"></span><div><b>'+esc(extraName(p.id))+(p.id===me?' · 나':'')+'</b><small>'+(pick?(state.submitted.includes(p.id)?'제출 완료':'선택 중'):done?'최종 점수':reveal?'카드 공개':'이번 턴 '+tacticsSigned(p.last))+'</small></div><strong>'+p.points+'</strong></div>').join('')+'</div>';
- h+='<div class="pulse-lots"><div class="pulse-lot gain"><div class="lot-symbol" aria-hidden="true">✦</div><span>이번 턴 보상</span><strong>+'+x.mission.reward+'</strong><small>중복되지 않은 최고 숫자</small></div><div class="pulse-lot risk"><div class="lot-symbol" aria-hidden="true">◆</div><span>이번 턴 벌점</span><strong>−'+x.mission.loss+'</strong><small>실제로 제출된 최저 숫자</small></div></div>';
- h+='<div class="tact-status" role="status">'+(done?'최종 결과':pick?(submitted?'제출 완료 · 다른 참가자를 기다리는 중':'두 점수를 보고 입찰할 카드를 고르세요'):reveal?'입찰 카드 공개 중…':'이번 턴 결과 · 잠시 후 자동 진행')+'</div>';
+ const gain=x.mission.value>0,stake=tacticsSigned(x.mission.value);
+ h+='<div class="pulse-stage"><div class="pulse-point-card '+(gain?'gain':'risk')+'"><i class="point-corner tl" aria-hidden="true">'+stake+'</i><i class="point-corner br" aria-hidden="true">'+stake+'</i><div class="point-emblem" aria-hidden="true">'+(gain?'✦':'◆')+'</div><small>'+(gain?'보상 카드':'벌점 카드')+'</small><strong>'+stake+'</strong><span>'+(gain?'최고 입찰자':'최저 입찰자')+'</span></div><div class="pulse-round-help"><b>'+(gain?'높은 숫자가 유리해요':'낮은 숫자를 피하세요')+'</b><small>같은 최고·최저 숫자는 점수 분담</small></div></div>';
+ h+='<div class="tact-status" role="status">'+(done?'최종 결과':pick?(submitted?'제출 완료 · 다른 참가자를 기다리는 중':'점수 카드를 보고 입찰할 카드를 고르세요'):reveal?'입찰 카드 공개 중…':'이번 턴 결과 · 잠시 후 자동 진행')+'</div>';
  if(!pick&&x.reveals.length)h+=tacticsResultList(x.reveals,false,reveal);
  h+='</div>';
  if(pick){
   h+='<div class="tact-hand"><div class="tact-hand-head"><b>내 카드 <span>'+hand.length+'장</span></b><span>'+(submitted?'제출 완료':'사용한 카드는 다시 쓸 수 없어요')+'</span></div>';
   h+='<div class="tact-hand-grid" style="--cols:'+Math.max(1,hand.length)+';--smallcols:'+Math.max(1,Math.min(5,hand.length))+'">'+hand.map(n=>tacticsNumber(n,selected===n,true,!canPlay)).join('')+'</div>';
-  h+='<div class="tact-preview">'+(chosen?'선택한 입찰 숫자 <b>'+selected+'</b> · 다른 사람과 같은 숫자면 보상 무효':'보상과 벌점의 크기를 비교하고 카드 한 장을 선택하세요.')+'</div><button type="button" class="tact-confirm" data-extra="tactic-submit" '+(!canPlay||!chosen?'disabled':'')+'>'+(submitted?'제출 완료':chosen?selected+'번 카드 제출':'카드 선택')+'</button></div>';
+  h+='<div class="tact-preview">'+(chosen?'선택한 입찰 숫자 <b>'+selected+'</b> · 최고·최저 동점 시 점수 분담':'이번 점수를 노릴지, 높은 카드를 아껴 둘지 선택하세요.')+'</div><button type="button" class="tact-confirm" data-extra="tactic-submit" '+(!canPlay||!chosen?'disabled':'')+'>'+(submitted?'제출 완료':chosen?selected+'번 카드 제출':'카드 선택')+'</button></div>';
   if(x.previous?.plays?.length)h+='<details class="tact-history"><summary>직전 턴 결과 · TURN '+x.previous.turn+'</summary>'+tacticsResultList(x.previous.plays,true,false)+'</details>';
  }
  if(done){
@@ -2134,7 +2158,7 @@ if(state.phase==='done'){html+=`<div class="result-medal" aria-hidden="true">�
 if(state.history.length)html+=`<div class="history">${state.history.slice(-8).reverse().map(x=>`<div>${esc(x)}</div>`).join('')}</div>`;a.innerHTML=html;if($('guessInput'))$('guessInput').value=old;}
 const gameGuides={"draw":[["방장이 시작하면 참가자 중 한 명을 무작위 추첨합니다."],"뽑힌 사람이 당첨!"],"number":[["1~100 중 비밀 숫자를 추측합니다.","UP: 정답이 더 큼 / DOWN: 정답이 더 작음."],"가장 먼저 정답을 맞힌 사람 승리."],"rps":[["가위·바위·보 중 하나를 비밀 선택합니다.","모두 선택하면 결과를 공개합니다."],"이기는 손을 낸 사람 승리. 모두 같거나 세 종류가 나오면 무승부."],"ladder":[["참가자 수만큼 결과를 입력합니다.","사다리를 만든 뒤 이름을 눌러 결과를 확인합니다."],"도착한 칸의 결과를 받습니다."],"roulette":[["후보 2~12개를 한 줄에 하나씩 입력합니다.","룰렛을 돌립니다. 중복 후보는 자동 제거됩니다."],"멈춘 항목이 당첨. 모든 후보의 확률은 동일."],"quiz":[["분류와 초성을 보고 단어를 맞힙니다.","오답이면 다시 입력할 수 있습니다."],"정답자 +1점. 다음 문제로 계속 진행."],"reaction":[["빨간 화면에서 기다립니다.","초록 신호가 켜지면 즉시 누릅니다."],"가장 빠른 사람 승리. 빨간 신호에 누르면 실격."],"balance":[["방장이 질문을 정합니다.","두 선택지 중 하나에 투표합니다."],"다수결로 승리. 동점이면 무승부."],"bomb":[["폭탄을 받은 사람은 다른 참가자에게 전달합니다.","폭발까지 남은 시간은 전달해도 유지됩니다."],"폭발 순간 폭탄을 가진 사람이 당첨."],"drawing":[["출제자는 제시어를 그림으로 표현합니다.","나머지 참가자는 정답을 입력합니다."],"정답자 +1점. 다음 문제에서 출제자 변경."],"baseball":[["서로 다른 숫자 3개를 맞힙니다. 첫 자리에 0도 가능.","S: 숫자·위치 일치 / B: 숫자만 일치 / OUT: 모두 불일치."],"3S를 먼저 달성하면 +1점. 다음 문제로 계속 진행."],"cucumber":[["카드 7장씩 받습니다. 선공은 아무 카드나 냅니다.","후공은 현재 최고 숫자 이상 또는 내 최저 카드를 냅니다.","최고 숫자가 트릭 승리. 동점이면 나중 카드가 승리합니다.","트릭 승자가 다음 선공. 마지막 7번째 트릭의 승자만 벌점을 받습니다.","마지막 트릭에 1이 나오면 벌점 2배."],"오이 6개 이상 탈락. 최후 생존자 승리."],"nunchi":[["다른 사람과 겹치지 않게 한 번만 누릅니다.","350ms 이내에 함께 입력되면 동시 입력입니다."],"동시 입력자 탈락. 겹치지 않으면 마지막 미입력자 탈락."],"unique":[["1~20 중 숫자 하나를 비밀 선택합니다.","모두 선택하면 중복 숫자를 제외합니다."],"중복되지 않은 최저 숫자가 승리. 모두 중복이면 무승부."],"ito":[["각자 받은 비밀 숫자(1~100)를 주제에 맞게 비유합니다.","숫자는 직접 말하지 않습니다. 함께 토론합니다.","방장이 낮은 숫자부터 참가자를 정렬합니다."],"순서가 모두 정확하면 팀 성공."],"telephone":[["각자 다른 랜덤 제시어를 받아 바로 그립니다.","받은 단어을 그림으로, 받은 그림을 단어으로 표현합니다."],"최대 5단계 후 결과 공개. 4명 이상 · 승패 없음."],"ten":[["시작 신호 후 마음속으로 10초를 셉니다.","10초라고 생각하면 STOP을 누릅니다."],"오차가 가장 작은 사람 승리. 18초 내 미입력은 제외."],"croc":[["차례대로 남은 이빨을 하나씩 누릅니다.","12개 중 위험 이빨은 하나입니다."],"위험 이빨을 누른 사람이 탈락."],"nothanks":[["카드와 쌓인 칩을 받거나, 칩 1개를 내고 넘깁니다.","칩이 없으면 카드를 받아야 합니다.","연속 숫자는 가장 낮은 카드만 합산하고 남은 칩을 차감합니다."],"최종 점수가 가장 낮은 사람 승리."],"horse":[["각자 구슬 색상을 선택합니다.","14개 구간을 자동 주행합니다.","깔때기와 랜덤 갈림길에서 순위가 뒤바뀔 수 있습니다.","내 구슬·선두·전체 시점 또는 2D 지도를 선택합니다."],"결승선 도착 순서대로 순위 결정."],"telepathy":[["질문을 읽고 상의 없이 답을 입력합니다.","같은 답을 쓴 다른 참가자 한 명당 +1점.","띄어쓰기·영문 대소문자는 무시합니다. 유사한 의미는 별도 처리."],"누적 점수가 가장 높은 사람 승리. 다음 문제로 계속 진행."],"memory":[["빛나는 타일의 순서를 기억합니다.","같은 순서로 누른 뒤 제출합니다.","4→5→6개, 총 3라운드 진행."],"정확한 순서마다 +1점. 최고점 승리."],"bumper":[["맵과 차량 색상을 선택합니다. 인원에 따라 맵 크기가 달라집니다.","출발 전 랜덤 속성과 능력치가 공개됩니다. 스킬 모드 ON 시 속성 스킬·방어막 각 1회.","경기 중에도 각자 자동과 수동을 자유롭게 전환할 수 있습니다. 수동은 방향키, WASD 또는 화면 패드로 운전하세요. 경기장은 점점 좁아집니다.","변칙 맵: 8종 속성 장애물 등장. 자신의 속성 장애물에는 면역.","상성: 유리한 상대 넉백 1.28배, 불리한 상대 0.78배 (상·하한 적용).","일반 난투 또는 초고속 난투가 무작위로 진행됩니다."],"경기장 밖으로 떨어지면 탈락. 최후 생존자 승리. 시간 제한(기본 55초, 스킬 모드 60초) 도달 시 가장자리에서 가장 먼 차량 승리."]};
 gameGuides.nimmt=[['1~104의 카드 중 10장씩 받고, 테이블에 4개 행을 만듭니다.','한 장씩 비밀 선택해 동시에 공개합니다. 낮은 숫자부터 끝 숫자와 차이가 가장 작은 행에 놓입니다.','여섯 번째 카드가 되면 앞의 다섯 장의 벌점을 받고 새 행을 시작합니다. 모든 행보다 낮은 카드라면 직접 한 행을 선택해 가져갑니다.','벌점: 55는 7점, 11의 배수는 5점, 10의 배수는 3점, 그 외 5의 배수는 2점, 나머지는 1점.'],'빠른 게임은 10턴, 클래식은 한 판 종료 시 누군가 누적 66점 이상이면 종료. 벌점이 가장 적은 사람이 승리.'];
-gameGuides.pulsemarket=[['모두 1~10 숫자 카드 한 장씩 같은 패로 시작합니다.','매 턴 보상(+점수)과 벌점(−점수)이 동시에 공개됩니다. 각자 카드 한 장을 비밀리에 입찰합니다.','중복되지 않은 숫자 중 가장 높은 입찰자가 보상을 전부 얻습니다. 중복 숫자는 보상 경쟁에서 제외됩니다. 모두 중복이면 보상 없이 종료.','실제로 제출된 가장 낮은 숫자가 벌점을 받습니다. 같은 최저 숫자를 낸 사람이 여러 명이면 벌점은 인원수로 나누어 올림합니다.','쓴 카드는 다시 사용할 수 없습니다. 보상과 벌점의 크기를 비교하며 높은 카드를 아껴 쓰세요.'],'6턴 또는 8턴 종료 후 누적 점수가 가장 높은 참가자 승리.'];
+gameGuides.pulsemarket=[['모든 참가자가 1~10 숫자 카드 한 장씩 같은 패를 받습니다.','매 턴 보상 카드(+) 또는 벌점 카드(−) 한 장이 공개됩니다. 모두 비밀리에 숫자 카드 한 장을 제출합니다.','보상 턴에는 가장 높은 숫자를 낸 사람이 플러스 점수를 받습니다. 벌점 턴에는 가장 낮은 숫자를 낸 사람이 마이너스 점수를 받습니다.','최고 또는 최저 숫자가 겹치면 해당 점수를 나누어 받습니다. 보상은 나눈 뒤 내림, 벌점은 나눈 뒤 올림합니다.','쓴 카드는 다시 쓸 수 없습니다. 적은 보상에는 낮은 카드를 내고 큰 보상이나 위험한 벌점에서 높은 카드를 쓸 수 있습니다.'],'빠른 게임은 6턴, 일반 게임은 10턴. 누적 점수가 가장 높은 참가자 승리.'];
 function guideHTML(k){const r=gameGuides[k];if(!r)return '';const label=['draw','roulette','ladder','bomb','croc'].includes(k)?'결과':k==='telephone'?'마무리':'승리 조건';return '<section class="game-guide" aria-label="게임 방법"><h3>게임 방법</h3><ul class="guide-steps">'+r[0].map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul><div class="guide-tip"><b>'+label+'</b><div>'+esc(r[1])+'</div></div></section>'}
 let pickerSig='',pickerLayout='',pickerGame='',crocSeen='',crocTimer=null;
 function placeArena(host){

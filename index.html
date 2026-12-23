@@ -2277,53 +2277,68 @@ if(kind==='host')peer.on('connection',c=>{if(run!==session)return;let admitted=f
  }catch(e){fail(netError(e?.type||'network',stage))}
 }
 
-// Lightweight public room directory. The official PeerJS cloud does not expose a
-// public peer listing by default. Each public host claims one of 8 scoped IDs
-// using an independent Peer; the actual game room keeps its random ID.
+// Lightweight public room directory; keep the v1 IDs/protocol compatible with existing links.
 const DIRECTORY_SLOTS=Array.from({length:8},(_,i)=>'lp-qowlxk3935-dev-lunchplay-public-v1-'+(i+1));
 const DIRECTORY_PROTOCOL='lunchplay-directory-v1';
-let directoryAd=null,directoryAdRun=0,directoryScan=null,directoryScheduleId=null,directoryRows=[],directoryState='공개 방 확인 준비 중…';
+const DIRECTORY_TIMING=Object.freeze({probe:15000,hostClient:22000,signal:25000,scan:90000,cache:120000,refresh:45000,retry:12000,concurrency:4});
+let directoryAd=null,directoryAdRun=0,directoryHostRetryId=null,directoryHostFailures=0,directoryScan=null,directoryScheduleId=null,directoryRows=[],directoryState='공개 방 확인 준비 중…';
+const directoryCache=new Map();let directoryCacheTimer=null;
 function directoryScheduleCancel(){if(directoryScheduleId!==null){clearTimeout(directoryScheduleId);directoryScheduleId=null}}
-function directorySchedule(ms=45000){directoryScheduleCancel();if(typeof window==='undefined'||mode||$('entry').hidden)return;directoryScheduleId=setTimeout(()=>{directoryScheduleId=null;if(!document.hidden&&!mode&&!$('entry').hidden)directoryRefresh();else directorySchedule()},ms)}
+function directorySchedule(ms=DIRECTORY_TIMING.refresh){directoryScheduleCancel();if(typeof window==='undefined'||mode||$('entry').hidden)return;directoryScheduleId=setTimeout(()=>{directoryScheduleId=null;if(!document.hidden&&!mode&&!$('entry').hidden)directoryRefresh();else directorySchedule()},ms)}
+function directorySyncRows(){
+ const now=Date.now(),unique=new Map();
+ for(const [slot,row] of directoryCache){if(now-row.lastSeen>=DIRECTORY_TIMING.cache){directoryCache.delete(slot);continue}const prev=unique.get(row.host);if(!prev||row.lastSeen>prev.lastSeen||(row.lastSeen===prev.lastSeen&&prev.stale&&!row.stale))unique.set(row.host,row)}
+ directoryRows=[...unique.values()].sort((a,b)=>Number(a.stale)-Number(b.stale)||Number(a.phase==='playing')-Number(b.phase==='playing')||a.group.localeCompare(b.group,'ko'));
+}
 function directoryDraw(){
+ directorySyncRows();
+ if(directoryCacheTimer!==null){clearTimeout(directoryCacheTimer);directoryCacheTimer=null}
+ if(!mode&&directoryCache.size){const expiry=Math.min(...[...directoryCache.values()].map(r=>r.lastSeen+DIRECTORY_TIMING.cache));directoryCacheTimer=setTimeout(()=>{directoryCacheTimer=null;if(!mode)directoryDraw()},Math.max(1,expiry-Date.now()))}
  const list=$('roomList'),busy=$('create').disabled;
  $('directoryCount').textContent=String(directoryRows.length);
  $('directoryStatus').textContent=directoryState;
  $('refreshRooms').disabled=!!directoryScan||!!busy;
- list.innerHTML=directoryRows.map(r=>{const playing=r.phase==='playing',full=r.count>=12,disabled=playing||full||busy;
- const label=playing?'게임 진행 중':full?'정원 초과':'입장 가능';
- return '<div class="directory-room"><div class="directory-icon">'+(r.game&&games[r.game]?games[r.game].icon:'🎮')+'</div><div class="directory-main"><strong>'+esc(r.group)+'</strong><small>'+esc(r.game&&games[r.game]?games[r.game].name:'게임 선택 대기')+' · '+r.count+'/12명</small><span class="directory-state '+(playing||full?'closed':'open')+'">'+label+'</span></div><button type="button" class="btn directory-join" data-room="'+r.host+'" '+(disabled?'disabled':'')+'>'+(playing?'진행 중':full?'만석':'입장')+'</button></div>'}).join('');
+ list.innerHTML=directoryRows.map(r=>{const playing=!r.stale&&r.phase==='playing',full=!r.stale&&r.count>=12,disabled=playing||full||busy;
+ const label=r.stale?'최근 확인 · 현재 상태 미확인':playing?'게임 진행 중':full?'정원 초과':'입장 가능';
+ return '<div class="directory-room"><div class="directory-icon">'+(r.game&&games[r.game]?games[r.game].icon:'🎮')+'</div><div class="directory-main"><strong>'+esc(r.group)+'</strong><small>'+esc(r.game&&games[r.game]?games[r.game].name:'게임 선택 대기')+' · '+r.count+'/12명</small><span class="directory-state '+(r.stale||playing||full?'closed':'open')+'">'+label+'</span></div><button type="button" class="btn directory-join" data-room="'+r.host+'" '+(disabled?'disabled':'')+'>'+(playing?'진행 중':full?'만석':'입장')+'</button></div>'}).join('');
 }
 function directoryInfo(data){if(!data||data.protocol!==DIRECTORY_PROTOCOL||data.type!=='room'||!/^lp-[a-f0-9]{24}$/.test(data.host||'')||typeof data.group!=='string'||!data.group.trim()||!Number.isInteger(data.count)||data.count<1||data.count>12||!['idle','playing','done'].includes(data.phase))return null;return {host:data.host,group:data.group.slice(0,28),count:data.count,phase:data.phase,game:typeof data.game==='string'&&Object.hasOwn(games,data.game)?data.game:''}}
-function directoryStopHost(){directoryAdRun++;const ad=directoryAd;directoryAd=null;if(ad){clearTimeout(ad.timer);for(const c of ad.clients||[])try{c.close()}catch(e){}try{ad.peer.destroy()}catch(e){}}}
+function directoryHostWanted(run){return run===session&&mode==='host'&&!!state&&$('roomPublic').checked}
+function directoryHostRetryCancel(){if(directoryHostRetryId!==null){clearTimeout(directoryHostRetryId);directoryHostRetryId=null}}
+function directoryReleaseAd(ad){if(!ad)return;if(directoryAd===ad)directoryAd=null;clearTimeout(ad.timer);for(const c of ad.clients)try{c.close()}catch(e){}try{ad.peer.destroy()}catch(e){}}
+function directoryStopHost(){directoryAdRun++;directoryHostRetryCancel();directoryHostFailures=0;directoryReleaseAd(directoryAd)}
+function directoryHostRetry(run,reason){
+ if(!directoryHostWanted(run))return;directoryHostRetryCancel();const delay=Math.min(45000,5000*2**Math.min(directoryHostFailures++,4));
+ $('directoryHostStatus').textContent=reason+' · '+Math.round(delay/1000)+'초 후 자동 재등록 (초대 링크 사용 가능)';
+ directoryHostRetryId=setTimeout(()=>{directoryHostRetryId=null;if(directoryHostWanted(run)&&!directoryAd)directoryAdvertise(run)},delay);
+}
 function directoryAdvertise(run){
- if(run!==session||mode!=='host'||!state||directoryAd)return;
- const generation=++directoryAdRun;let index=0;
+ if(!directoryHostWanted(run)||directoryAd)return;
+ directoryHostRetryCancel();const generation=++directoryAdRun;let index=0;
  const slots=DIRECTORY_SLOTS.slice();const start=random(slots.length);slots.push(...slots.splice(0,start));
- const valid=()=>run===session&&generation===directoryAdRun&&mode==='host'&&!!state;
+ const valid=()=>directoryHostWanted(run)&&generation===directoryAdRun;
  $('directoryHostStatus').textContent='공개 방 등록 중…';
  function claim(){
   if(!valid())return;
-  if(index>=slots.length){directoryAd=null;$('directoryHostStatus').textContent='공개 목록 등록 실패 또는 정원 초과 · 초대 링크로 입장할 수 있어요.';return}
-  let p;try{p=new Peer(slots[index++])}catch(e){$('directoryHostStatus').textContent='공개 목록 등록 실패 · 초대 링크는 사용 가능';return}
+  if(index>=slots.length){directoryHostRetry(run,'공개 목록 자리 부족');return}
+  let p;try{p=new Peer(slots[index++])}catch(e){directoryHostRetry(run,'공개 목록 등록 실패 [DIRECTORY_SIGNAL]');return}
   const ad={peer:p,clients:new Set(),timer:null,opened:false};directoryAd=ad;
   const current=()=>valid()&&directoryAd===ad;
-  function release(){if(directoryAd===ad)directoryAd=null;clearTimeout(ad.timer);for(const c of ad.clients)try{c.close()}catch(e){}try{p.destroy()}catch(e){}}
-  function failed(retry){if(!current())return;release();if(retry)claim();else $('directoryHostStatus').textContent='공개 목록 연결 실패 · 초대 링크는 사용 가능'}
-  ad.timer=setTimeout(()=>failed(false),12000);
-  p.on('open',()=>{if(!current())return;clearTimeout(ad.timer);ad.opened=true;$('directoryHostStatus').textContent='● 공개 방 · 목록에서 바로 입장 가능'});
+  function failed(retry,reason){if(!current())return;directoryReleaseAd(ad);if(retry)claim();else directoryHostRetry(run,reason)}
+  ad.timer=setTimeout(()=>failed(false,'공개 목록 서버 응답 지연 [DIRECTORY_SIGNAL_TIMEOUT]'),DIRECTORY_TIMING.signal);
+  p.on('open',()=>{if(!current())return;clearTimeout(ad.timer);ad.opened=true;directoryHostFailures=0;$('directoryHostStatus').textContent='● 공개 방 · 목록에서 바로 입장 가능'});
   p.on('connection',c=>{
    if(!current()||!ad.opened||ad.clients.size>=16){try{c.close()}catch(e){}return}
-   ad.clients.add(c);const timer=setTimeout(()=>{ad.clients.delete(c);try{c.close()}catch(e){}},7000);
+   ad.clients.add(c);const timer=setTimeout(()=>{ad.clients.delete(c);try{c.close()}catch(e){}},DIRECTORY_TIMING.hostClient);
    const done=()=>{clearTimeout(timer);ad.clients.delete(c)};
    c.on('close',done);c.on('error',()=>{done();try{c.close()}catch(e){}});
    c.on('data',m=>{if(!current()||!c.open||m?.protocol!==DIRECTORY_PROTOCOL||m.type!=='probe')return;
     try{c.send({protocol:DIRECTORY_PROTOCOL,type:'room',host:state.host,group:state.group,count:state.players.length,phase:state.phase,game:state.game})}catch(e){}
    });
   });
-  p.on('error',e=>{if(!current())return;if(e?.type==='unavailable-id'&&!ad.opened)failed(true);else if(e?.type!=='peer-unavailable')failed(false)});
-  p.on('disconnected',()=>{if(current())failed(false)});
-  p.on('close',()=>{if(current())failed(false)});
+  p.on('error',e=>{if(!current())return;if(e?.type==='unavailable-id'&&!ad.opened)failed(true);else if(!ad.opened||['network','socket-error','socket-closed','server-error','disconnected','browser-incompatible','invalid-id','invalid-key'].includes(e?.type))failed(false,'공개 목록 연결 실패 [DIRECTORY_SIGNAL]')});
+  p.on('disconnected',()=>{if(current())failed(false,'공개 목록 연결 끊김 [DIRECTORY_SIGNAL]')});
+  p.on('close',()=>{if(current())failed(false,'공개 목록 연결 종료 [DIRECTORY_SIGNAL]')});
  }
  claim();
 }
@@ -2336,40 +2351,73 @@ function directoryStopScan(){
 async function directoryRefresh(){
  if(mode||$('entry').hidden||$('create').disabled||directoryScan)return;
  directoryScheduleCancel();
- const scan={closed:false,peer:null,timers:new Set(),connections:new Set(),found:new Map(),finished:0,unknown:0};directoryScan=scan;directoryState='열린 방 검색 중…';directoryDraw();
+ for(const row of directoryCache.values())row.stale=true;
+ const scan={closed:false,peer:null,timers:new Set(),connections:new Set(),verified:new Set(),unresolved:new Set(DIRECTORY_SLOTS),found:new Map(),attempts:new Map(),faults:new Set(),queue:DIRECTORY_SLOTS.slice(),pending:new Map(),retrying:false};directoryScan=scan;directoryState='열린 방 검색 중…';directoryDraw();
  const valid=()=>directoryScan===scan&&!scan.closed&&!mode&&!$('entry').hidden&&!$('create').disabled;
  const later=(fn,ms)=>{const t=setTimeout(()=>{scan.timers.delete(t);if(valid())fn()},ms);scan.timers.add(t);return t};
- function end(message){if(!valid())return;directoryRows=[...scan.found.values()].sort((a,b)=>Number(a.phase==='playing')-Number(b.phase==='playing')||a.group.localeCompare(b.group,'ko'));directoryState=message;directoryStopScan();directoryDraw();directorySchedule()}
- try{await loadPeer();if(!valid())return;const p=new Peer();scan.peer=p;
-  later(()=>end('방 목록 서버에 연결하지 못했어요. 새로고침하거나 초대 링크로 입장해 주세요.'),16000);
-  let started=false;
-  const pending=new Map();
-  function next(){
+ function clearTimer(t){clearTimeout(t);scan.timers.delete(t)}
+ function progress(){if(!valid())return;directoryState=(scan.retrying?'연결이 느린 방 다시 확인 중…':'열린 방 검색 중…')+' ('+scan.verified.size+'/'+DIRECTORY_SLOTS.length+' 확인)';directoryDraw()}
+ function end(message,needsRetry){if(!valid())return;directorySyncRows();directoryState=message+(needsRetry&&directoryRows.some(r=>r.stale)?' · 최근 확인된 방은 잠시 유지해요.':'');directoryStopScan();directoryDraw();directorySchedule(needsRetry?DIRECTORY_TIMING.retry:DIRECTORY_TIMING.refresh)}
+ function complete(){
+  if(scan.unresolved.size){const code=scan.faults.has('timeout')?'DIRECTORY_WEBRTC_TIMEOUT':scan.faults.has('data')?'DIRECTORY_RESPONSE':'DIRECTORY_WEBRTC';
+   end((scan.verified.size?'일부 방을 확인하지 못했어요.':'방 목록을 확인하지 못했어요.')+' 12초 후 자동 재검색합니다. Chrome 또는 모바일 데이터로 접속하거나 초대 링크를 이용해 주세요. ['+code+']',true);return}
+  end(scan.found.size?'입장할 방을 선택하세요.':'현재 열린 공개 방이 없어요. 새 게임방을 만들어 보세요.',false);
+ }
+ let libraryTimeout=later(()=>end('실시간 연결 모듈 응답 지연. 12초 후 다시 시도합니다. [DIRECTORY_LIBRARY]',true),22000);
+ try{
+  await loadPeer();if(!valid())return;clearTimer(libraryTimeout);
+  const p=new Peer();scan.peer=p;
+  const signalTimer=later(()=>end('방 목록 신호 서버 응답이 없어요. 12초 후 다시 검색합니다. [DIRECTORY_SIGNAL_TIMEOUT]',true),DIRECTORY_TIMING.signal);
+  let started=false,overallTimer=null,fillQueued=false;
+  function scheduleFill(){if(!valid()||fillQueued)return;fillQueued=true;later(()=>{fillQueued=false;fill()},0)}
+  function fill(){
    if(!valid())return;
-   if(scan.finished===DIRECTORY_SLOTS.length){end(scan.unknown?'일부 방은 연결 확인이 되지 않았어요. 새로고침하거나 초대 링크를 이용해 주세요.':scan.found.size?'입장할 방을 선택하세요.':'현재 열린 공개 방이 없어요. 새 게임방을 만들어 보세요.');return}
-   // At most four simultaneous negotiations per visitor.
-   while(pending.size<4&&scan.finished+pending.size<DIRECTORY_SLOTS.length){const slot=DIRECTORY_SLOTS[scan.finished+pending.size];if(pending.has(slot))break;probe(slot)}
+   while(scan.pending.size<DIRECTORY_TIMING.concurrency&&scan.queue.length)probe(scan.queue.shift());
+   if(scan.pending.size||scan.queue.length)return;
+   if(!scan.retrying&&scan.unresolved.size){
+    scan.retrying=true;scan.queue=[...scan.unresolved];progress();later(fill,900);return
+   }
+   if(overallTimer!==null)clearTimer(overallTimer);complete();
   }
-  let cursor=0;
-  function fill(){if(!valid())return;if(scan.finished===DIRECTORY_SLOTS.length){next();return}while(pending.size<4&&cursor<DIRECTORY_SLOTS.length)probe(DIRECTORY_SLOTS[cursor++])}
   function probe(slot){
-   let c;try{c=p.connect(slot,{reliable:true,metadata:{protocol:DIRECTORY_PROTOCOL}})}catch(e){scan.finished++;scan.unknown++;return}
-   scan.connections.add(c);let finished=false,timer;
-   const done=(result,unknown)=>{if(finished)return;finished=true;clearTimeout(timer);scan.timers.delete(timer);pending.delete(slot);scan.connections.delete(c);try{c.close()}catch(e){}if(!valid())return;
-    if(result){scan.found.set(result.host,result);directoryRows=[...scan.found.values()];directoryDraw()}if(unknown)scan.unknown++;scan.finished++;fill()};
-   pending.set(slot,done);timer=later(()=>done(null,true),6500);
-   c.on('open',()=>{if(valid()&&!finished)try{c.send({protocol:DIRECTORY_PROTOCOL,type:'probe'})}catch(e){done(null,true)}});
-   c.on('data',data=>{const info=directoryInfo(data);if(info)done(info,false)});
-   c.on('close',()=>done(null,true));c.on('error',()=>done(null,true));
+   if(!valid())return;
+   scan.attempts.set(slot,(scan.attempts.get(slot)||0)+1);
+   let c=null,finished=false,timer=null,pingTimer=null;
+   const done=(result,reason)=>{
+    if(finished)return;finished=true;clearTimer(timer);clearTimer(pingTimer);scan.pending.delete(slot);if(c){scan.connections.delete(c);try{c.close()}catch(e){}}
+    if(!valid())return;
+    if(result||reason==='absent'){
+     scan.verified.add(slot);scan.unresolved.delete(slot);
+     if(result){scan.found.set(slot,result);for(const [oldSlot,row] of directoryCache)if(oldSlot!==slot&&row.host===result.host)directoryCache.delete(oldSlot);directoryCache.set(slot,{...result,lastSeen:Date.now(),stale:false})}
+     else{scan.found.delete(slot);directoryCache.delete(slot)}
+    }else{scan.unresolved.add(slot);scan.faults.add(reason||'connection')}
+    progress();scheduleFill();
+   };
+   scan.pending.set(slot,done);
+   try{c=p.connect(slot,{reliable:true,metadata:{protocol:DIRECTORY_PROTOCOL}})}catch(e){done(null,'connection');return}
+   if(finished||!valid()){try{c.close()}catch(e){}return}
+   scan.connections.add(c);
+   timer=later(()=>done(null,c.open?'data':'timeout'),DIRECTORY_TIMING.probe);
+   const ping=()=>{if(!valid()||finished||!c.open)return;try{c.send({protocol:DIRECTORY_PROTOCOL,type:'probe'})}catch(e){done(null,'connection');return}if(!finished)pingTimer=later(ping,2000)};
+   c.on('open',ping);
+   c.on('data',data=>{const info=directoryInfo(data);if(info)done(info,'found')});
+   c.on('close',()=>done(null,'connection'));c.on('error',()=>done(null,'connection'));
   }
-  p.on('open',()=>{if(valid()&&!started){started=true;fill()}});
-  p.on('error',e=>{if(!valid())return;if(e?.type==='peer-unavailable'){const slot=DIRECTORY_SLOTS.find(id=>String(e.message||'').includes(id));if(slot&&pending.has(slot))pending.get(slot)(null,false)}else end('공개 방 목록에 연결하지 못했어요. 초대 링크는 계속 사용할 수 있어요.')});
-  p.on('disconnected',()=>end('방 목록 연결이 끊겼어요. 새로고침해 주세요.'));
- }catch(e){if(valid())end('방 목록을 불러오지 못했어요. 네트워크를 확인해 주세요.')}
+  p.on('open',()=>{if(valid()&&!started){started=true;clearTimer(signalTimer);overallTimer=later(()=>end('방 목록 조회가 지연되고 있어요. 12초 후 다시 검색합니다. [DIRECTORY_WEBRTC_TIMEOUT]',true),DIRECTORY_TIMING.scan);fill()}});
+  p.on('error',e=>{if(!valid())return;if(e?.type==='peer-unavailable'){const slot=DIRECTORY_SLOTS.find(id=>String(e.message||'').includes(id));if(slot&&scan.pending.has(slot))scan.pending.get(slot)(null,'absent')}else if(e?.type==='browser-incompatible')end('이 브라우저는 기기 간 실시간 연결을 지원하지 않아요. 최신 Chrome 또는 Safari에서 열어 주세요. [DIRECTORY_BROWSER]',true);else if(!started||['network','socket-error','socket-closed','server-error','disconnected','invalid-id','invalid-key'].includes(e?.type))end('방 목록 신호 서버 연결 실패. 12초 후 다시 검색합니다. [DIRECTORY_SIGNAL]',true)});
+  p.on('disconnected',()=>end('방 목록 연결이 끊겼어요. 12초 후 다시 검색합니다. [DIRECTORY_SIGNAL]',true));
+ }catch(e){if(valid())end(scan.peer?'방 목록에 연결하지 못했어요. 12초 후 다시 검색합니다. [DIRECTORY_SIGNAL]':'연결 모듈 또는 신호 서버를 열지 못했어요. 12초 후 다시 검색합니다. [DIRECTORY_LIBRARY]',true)}
 }
 $('refreshRooms').onclick=directoryRefresh;
-$('roomList').onclick=e=>{const b=e.target.closest?.('button[data-room]');if(!b||b.disabled||mode)return;const row=directoryRows.find(r=>r.host===b.dataset.room);if(!row||row.count>=12||row.phase==='playing')return;online('guest',row.host)};
-if(typeof window!=='undefined'){window.addEventListener('pagehide',()=>{directoryScheduleCancel();directoryStopScan();directoryStopHost()});window.addEventListener('pageshow',e=>{if(e.persisted){if(mode==='host'&&state&&$('roomPublic').checked)directoryAdvertise(session);else if(!mode)directorySchedule(300)}});if(typeof document.addEventListener==='function')document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!mode&&!directoryScan)directorySchedule(500)});if(!incoming)directorySchedule(350)}
+$('roomList').onclick=e=>{const b=e.target.closest?.('button[data-room]');if(!b||b.disabled||mode)return;directorySyncRows();const row=directoryRows.find(r=>r.host===b.dataset.room);if(!row||(!row.stale&&(row.count>=12||row.phase==='playing'))){directoryDraw();return}online('guest',row.host)};
+if(typeof window!=='undefined'){
+ window.addEventListener('pagehide',()=>{directoryScheduleCancel();directoryStopScan();directoryStopHost()});
+ const resumeDirectory=()=>{if(document.hidden)return;if(mode==='host'&&directoryHostWanted(session)&&!directoryAd)directoryAdvertise(session);else if(!mode&&!directoryScan&&!incoming)directorySchedule(350)};
+ window.addEventListener('pageshow',e=>{if(e.persisted)resumeDirectory()});
+ window.addEventListener('online',resumeDirectory);
+ if(typeof document.addEventListener==='function')document.addEventListener('visibilitychange',resumeDirectory);
+ if(!incoming)directorySchedule(350)
+}
 if(incoming){$('roomPublic').parentElement?.setAttribute('hidden','');}
 $('create').onclick=()=>online('host');$('join').onclick=()=>online('guest');$('demo').onclick=()=>{directoryStopScan();directoryScheduleCancel();session++;const n=nickname()||'나';mode='demo';me='demo';state=init(n,group(),me,true);show()};$('leave').onclick=()=>{cleanup();location.hash='';location.reload()};$('invite').onclick=async()=>{if(!state||mode==='demo')return;const url=roomURL();$('inviteText').textContent=url;try{await navigator.clipboard.writeText(url);notice('초대 링크를 복사했어요.')}catch(e){notice('아래에 표시된 링크를 직접 복사해 주세요.')}};
 </script></body></html>

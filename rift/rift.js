@@ -146,6 +146,7 @@ function riftMount(){
   riftDispose();riftView={key,canvas,positions:Object.create(null),wave:null,frame:0,last:0};
  }else{riftView.canvas=canvas;riftView.key=key}
  if(!riftView.frame)riftView.frame=requestAnimationFrame(riftFrame);
+ if(typeof riftPairMount==='function')riftPairMount();
 }
 function riftFrame(now){
  const view=riftView;if(!view||state?.game!=='rift'||!view.canvas.isConnected){riftDispose();return}
@@ -157,11 +158,17 @@ function riftFrame(now){
  const ctx=c.getContext('2d');if(!ctx)return;ctx.setTransform(dpr,0,0,dpr,0,0);
  let x=state.extra,preview=state.phase==='idle'||!x?.roster;
  if(preview)x={wave:2,roster:[{id:'p1',name:'',pos:8,hp:3,color:RIFT_COLORS[0]},{id:'p2',name:'',pos:6,hp:3,color:RIFT_COLORS[1]},{id:'p3',name:'',pos:10,hp:3,color:RIFT_COLORS[2]},{id:'p4',name:'',pos:5,hp:3,color:RIFT_COLORS[3]}],stage:'pick'};
+ // Play the cards first; show the race movement only after the exchange.
+ if(!preview&&x.mode==='pair'&&x.stage==='reveal'&&typeof riftPairRaceHeld==='function'&&riftPairRaceHeld()){
+  x={...x,wave:x.moveWave??x.wave,stage:'pick',reveal:[],roster:x.roster.map(p=>{
+   const m=state.extra.reveal.find(r=>r.id===p.id);return m?{...p,pos:m.from,hp:m.oldHp,escaped:false}:p;
+  })};
+ }
  const factor=1-Math.exp(-dt/240);
  for(const p of x.roster){const from=x.reveal?.find(r=>r.id===p.id)?.from??p.pos;if(view.positions[p.id]===undefined)view.positions[p.id]=from;view.positions[p.id]+=(p.pos-view.positions[p.id])*factor}
  if(view.wave===null)view.wave=x.stage==='reveal'?(x.moveWave??x.wave):x.wave;view.wave+=(x.wave-view.wave)*factor;
  riftDraw(ctx,w,h,x,view,now,preview);
- const time=$('riftTime'),bar=$('riftDeadlineBar');if(!preview&&x.stage==='pick'&&time){const left=Math.max(0,x.deadline-Date.now());time.textContent=Math.ceil(left/1000)+'초';if(bar)bar.style.width=(100*left/(x.mode==='pair'?RIFT_PAIR_PICK_MS:RIFT_PICK_MS))+'%'}
+ const time=$('riftTime'),bar=$('riftDeadlineBar');if(!preview&&state.extra?.stage==='pick'&&time){const left=Math.max(0,x.deadline-Date.now());time.textContent=Math.ceil(left/1000)+'초';if(bar)bar.style.width=(100*left/(x.mode==='pair'?RIFT_PAIR_PICK_MS:RIFT_PICK_MS))+'%'}
 }
 function riftDraw(ctx,w,h,x,view,now,preview){
  const count=x.roster.length,small=w<480,margin=small?18:40,ratio=small?.19:.15;

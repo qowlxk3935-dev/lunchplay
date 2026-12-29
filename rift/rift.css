@@ -153,3 +153,54 @@
  .rift-draw-copy small,.rift-draw-copy span{font-size:10px}
 }
 @media(prefers-reduced-motion:reduce){.rift-draw-result.live,.rift-draw-result.live .rift-draw-cards{animation:none}}
+
+/* A stable two-hand table and a real 3D card travelling between measured slots. */
+.rift-exchange-board{position:relative;margin:9px 0 12px;padding:10px 11px 12px;background:radial-gradient(ellipse at 50% 55%,#254a50 0%,#1d3545 45%,#14283c 100%);border:1px solid #416575;border-radius:15px;isolation:isolate}
+.rift-exchange-board .rift-progress{margin:0 0 4px;height:4px}
+.rift-exchange-board .rift-progress-paused{opacity:.45}
+.rift-exchange-board .rift-target-hand,.rift-exchange-board .rift-own-hand{min-height:91px;align-items:center;gap:7px;perspective:none}
+.rift-exchange-board .rift-target-hand>.rift-pair-back,.rift-hand-slot{width:clamp(43px,10vw,64px);height:auto;aspect-ratio:76/106;flex:none}
+.rift-hand-slot{display:flex;position:relative;transition:filter .15s}
+.rift-hand-slot>.rift-pair-face{width:100%;height:100%;transform:none}
+.rift-exchange-board .rift-pair-back{transform:none}
+.rift-exchange-board .rift-pair-back.selected{transform:none;opacity:1}
+.rift-exchange-board[data-exchange=yes] .rift-pair-back{opacity:1;filter:none;cursor:default}
+.rift-exchange-board .rift-own-head{margin-top:3px;padding-top:9px}
+.rift-exchange-stage{position:relative;min-height:145px;margin:7px 0 0;border-top:1px dashed #8db2b733;border-bottom:1px dashed #8db2b733;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:8px 0}
+.rift-stage-status{position:absolute;top:7px;left:2px;right:2px;line-height:1.3;text-align:center;color:#d3eee9;font-size:12px;font-weight:850;min-height:16px;overflow-wrap:anywhere}
+.rift-stage-anchor{position:absolute;left:50%;top:33px;transform:translateX(-50%);width:76px;height:106px;border:1px dashed #82c3c23b;border-radius:9px}
+.rift-away-anchor{position:absolute;left:5px;top:34px;width:35px;height:49px;visibility:hidden;pointer-events:none}
+.rift-exchange-board[data-exchange=no] .rift-exchange-stage{min-height:145px;border-bottom:1px dashed #8db2b733}
+.rift-exchange-board[data-exchange=no] .rift-away-anchor,.rift-exchange-board.has-recent .rift-stage-anchor{display:none}
+.rift-exchange-board[data-exchange=no]:not(.has-recent) .rift-stage-anchor::after{content:"?";position:absolute;inset:0;display:grid;place-items:center;font-size:31px;font-weight:850;color:#b9ddd83b}
+.rift-exchange-board[data-exchange=no]:not(.has-recent) .rift-stage-status{position:absolute;top:7px}
+.rift-exchange-board[data-exchange=no] .rift-stage-status{position:static;font-size:11px;padding:3px 0 5px}
+.rift-exchange-final{position:relative;width:100%;z-index:1;pointer-events:none}
+.rift-exchange-final:empty{display:none}
+.rift-exchange-final .rift-draw-result{margin:0}
+.rift-exchange-board[data-exchange=no] .rift-exchange-final .rift-draw-result{margin:4px 0 0}
+.rift-exchange-settled .rift-stage-anchor,.rift-exchange-settled .rift-stage-status{display:none}
+.rift-no-target{color:#9eb9c6;font-size:12px;padding:16px 8px;border:1px dashed #526d7d;border-radius:9px}
+.rift-flying-card{position:absolute;top:0;left:0;width:76px;height:106px;transform-origin:0 0;pointer-events:none;z-index:12;perspective:650px;will-change:transform,opacity}
+.rift-flight-rotator{position:relative;width:100%;height:100%;transform-style:preserve-3d;will-change:transform}
+.rift-flight-front,.rift-flight-back{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:9px}
+.rift-flight-front{transform:rotateY(180deg)}
+.rift-flying-card .rift-pair-face,.rift-flying-card .rift-pair-back{width:100%;height:100%;transform:none!important;opacity:1!important;padding:8px 5px;border-radius:9px;box-shadow:0 6px 0 #101e31,0 10px 20px #020913c9}
+.rift-flying-card .rift-pair-face strong{font-size:40px}
+.rift-flying-card .rift-pair-face em{font-size:12px}
+.rift-flying-card .rift-pair-face small,.rift-flying-card .rift-pair-back span{font-size:10px}
+.rift-flying-card .rift-pair-back b{font-size:39px}
+.rift-flight-empty{visibility:hidden!important}
+.rift-pair-found .rift-pair-face{outline:2px solid #79ffbe;outline-offset:2px;filter:brightness(1.17);box-shadow:0 0 17px #5cffb1a0}
+.rift-exchanging .rift-pair-public,.rift-exchanging .rift-roster{visibility:hidden}
+.rift-exchange-board .rift-core-note{margin:8px 0 0}
+.rift-exchange-board [hidden]{display:none!important}
+@media(max-width:600px){
+ .rift-exchange-board{padding:8px 7px 10px}
+ .rift-exchange-board .rift-target-hand,.rift-exchange-board .rift-own-hand{min-height:73px;gap:5px}
+ .rift-exchange-board .rift-target-hand>.rift-pair-back,.rift-hand-slot{width:clamp(33px,11vw,51px)}
+ .rift-exchange-stage,.rift-exchange-board[data-exchange=no] .rift-exchange-stage{min-height:145px}
+ .rift-stage-status{font-size:11px}
+ .rift-exchange-board .rift-own-head{padding-top:7px}
+ .rift-exchange-board .rift-hand-slot .rift-pair-face em{font-size:8px}
+}

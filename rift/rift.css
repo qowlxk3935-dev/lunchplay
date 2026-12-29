@@ -75,3 +75,26 @@
 
 .rift-mode-live{display:flex;justify-content:space-between;align-items:center;gap:7px;margin-bottom:8px;font-size:11px;letter-spacing:.08em;color:#95c3d2;font-weight:800}.rift-mode-live b{font-size:12px;color:#d4f8f0;letter-spacing:0}
 .rift-end-actions{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:8px;align-items:stretch;margin-top:8px}.rift-end-actions .btn{margin:0;width:100%;font-size:12px}.rift-end-actions .btn.outline{border-color:#648499;color:#c6e2ef;background:#1b2d41}
+
+/* Random deck: readable power + signal instead of identical numbered cards. */
+.rift-ui{width:100%;max-width:760px;box-sizing:border-box;container-type:inline-size}
+.rift-signals{padding:8px 9px;background:#152a3c;border:1px solid #35546b;border-radius:11px;margin:9px 0 5px}
+.rift-signal-heading{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:6px;font-size:11px;color:#cce3f0}
+.rift-signal-heading span{font-size:10px;color:#96b8ca}
+.rift-signal-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.rift-signal-grid>div{position:relative;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;min-height:32px;padding:4px 2px;border:1px solid color-mix(in srgb,var(--signal),#172b3f 58%);border-radius:6px;background:color-mix(in srgb,var(--signal),#14263a 89%);color:var(--signal)}
+.rift-signal-grid b{font-size:15px}.rift-signal-grid small{font-size:9px;color:#c0d1df;white-space:nowrap}
+.rift-signal-grid .bonus{outline:1px solid #e9fca5;background:color-mix(in srgb,var(--signal),#1e323d 65%);box-shadow:0 0 9px #d8ff9d40}
+.rift-signal-grid em{position:absolute;right:2px;top:-9px;line-height:1;padding:2px 4px;background:#d8f6a2;border-radius:5px;color:#163b39;font-size:9px;font-weight:900;font-style:normal}
+.rift-hand{grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.rift-card.freq-card{height:clamp(86px,15cqw,115px);background:linear-gradient(150deg,#e5f4f9 0%,color-mix(in srgb,var(--signal),#e2f6ff 34%) 28%,color-mix(in srgb,var(--signal),#09263f 42%) 97%);box-shadow:0 4px 0 color-mix(in srgb,var(--signal),#09263f 70%),0 5px 8px #06121c88,inset 0 1px 2px #fff;border-color:color-mix(in srgb,var(--signal),#fff 35%);color:#082637}
+.freq-card small{font-size:clamp(9px,1.6cqw,12px);font-weight:950;white-space:nowrap;letter-spacing:0}
+.freq-card small i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--signal);border:1px solid #17334a}
+.freq-card strong{font-size:clamp(29px,6.5cqw,48px);text-shadow:0 1px #e6faf57c}
+.freq-card em{font-size:clamp(8px,1.6cqw,11px);font-weight:850;font-style:normal;background:#0b3343b0;color:#ecfbfa;border-radius:4px;padding:2px 4px;white-space:nowrap}
+.freq-card.bonus{border:2px solid #e4ff9f;box-shadow:0 4px 0 #527752,0 0 10px #e3ffae65}
+.freq-card.bonus em{background:#deffa7;color:#1c442f}
+.rift-log>div{display:flex;gap:5px;flex-wrap:wrap;padding:6px 0;border-top:1px solid #385065;margin-top:5px}
+.rift-log>div>span{font-size:10px;background:#1c3348;padding:3px 5px;border-radius:4px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.rift-log i{color:var(--signal);font-weight:900;font-style:normal}
+@container(max-width:530px){.rift-hand{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.rift-card.freq-card{height:84px}.freq-card strong{font-size:29px}.rift-signal-grid>div{gap:3px}.rift-signal-grid small{font-size:8px}}

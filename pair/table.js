@@ -81,19 +81,25 @@ function ptFan(cards,own,selectable=false,selected=null){
  '<button type="button" class="pt-slot pt-opponent-card '+(selected===i?'chosen':'')+'" data-back-index="'+i+'" style="'+style+'" '+(selectable?'data-extra="pt-pick" data-value="'+i+'"':'disabled')+' aria-label="상대 카드 '+(i+1)+'번">'+ptBack()+'</button>'}).join('');
 }
 const PT_SEATS={
- 3:[[50,84],[78,22],[22,22]],
- 4:[[50,84],[78,40],[50,13],[22,40]],
- 5:[[50,84],[78,45],[76,14],[24,14],[22,45]],
- 6:[[50,84],[78,45],[76,14],[50,11],[24,14],[22,45]]
+ 3:[[50,84],[76,23],[24,23]],
+ 4:[[50,84],[80,42],[50,18],[20,42]],
+ 5:[[50,84],[82,45],[73,18],[27,18],[18,45]],
+ 6:[[50,84],[83,46],[78,19],[50,15],[22,19],[17,46]]
 };
-function ptArms(){return '<div class="pt-arms" aria-hidden="true"><span class="pt-torso"></span><span class="pt-arm left"><i class="pt-cuff"></i><i class="pt-palm"></i></span><span class="pt-arm right"><i class="pt-cuff"></i><i class="pt-palm"></i></span></div><div class="pt-grips" aria-hidden="true"><span class="pt-grip left"><i></i><i></i><i></i><i></i><b></b></span><span class="pt-grip right"><i></i><i></i><i></i><i></i><b></b></span></div>'}
+// Actual rendered human cutouts on transparent sprites. Cards are between
+// the torso layer and the foreground grip, so the fingers hold their edges.
+function ptArms(own,seat){
+ if(own)return '<div class="pt-pov-hands" aria-hidden="true"><span class="pt-pov left"></span><span class="pt-pov right"></span></div>';
+ const style='--portrait:'+((seat%2)?'100%':'0%');
+ return '<div class="pt-human pt-body" style="'+style+'" aria-hidden="true"></div><div class="pt-human pt-front-grip" style="'+style+'" aria-hidden="true"></div>';
+}
 function ptSeat(p,i,coords,x,priv,ex,pick,done){
  const own=p.id===me,target=x.targets[me]===p.id&&!done&&!own,match=x.reveal.find(r=>r.id===p.id),count=done?x.handCounts[p.id]:!pick&&match?match.beforeCount:x.handCounts[p.id],empty=done?p.empty:!pick&&match?false:p.empty;
  const cards=own&&!done?(ex?ex.before:priv?.hand||[]):count,isTarget=target&&x.pickers.includes(me),selectable=pick&&isTarget&&!state.submitted.includes(me),selected=isTarget?(ex?.drawIndex??priv?.selected):null;
- const cls='pt-seat '+(own?'own ':'')+(isTarget?'target ':'')+(empty?'empty ':'')+(i!==0&&coords[0]>60?'right-seat ':'')+(i!==0&&coords[0]<40?'left-seat ':'')+(done&&p.id===x.loser?'loser':'');
- return '<div class="'+cls+'" data-seat-index="'+p.seat+'" style="--sx:'+coords[0]+'%;--sy:'+coords[1]+'%;--cards:'+Math.max(1,count)+';--shirt:'+PT_SHIRTS[p.seat]+';--skin:'+PT_SKINS[p.seat]+'" aria-label="'+esc(p.name)+'">'+ptArms()+
+ const cls='pt-seat '+(own?'own ':'')+(isTarget?'target ':'')+(selectable?'choose-target ':'')+(empty?'empty ':'')+(i!==0&&coords[0]>60?'right-seat ':'')+(i!==0&&coords[0]<40?'left-seat ':'')+(done&&p.id===x.loser?'loser':'');
+ return '<div class="'+cls+'" data-seat-index="'+p.seat+'" style="--sx:'+coords[0]+'%;--sy:'+coords[1]+'%;--cards:'+Math.max(1,count)+';--shirt:'+PT_SHIRTS[p.seat]+';--skin:'+PT_SKINS[p.seat]+'" aria-label="'+esc(p.name)+'">'+ptArms(own,p.seat)+
   '<div class="pt-fan" '+(own?'id="ptOwnFan"':'')+'>'+ptFan(cards,own,selectable,selected)+'</div>'+
-  '<div class="pt-player-label"><b>'+esc(p.name)+(own&&p.name!=='나'?' · 나':'')+'</b><span class="pt-count">'+(empty?'완료 ✓':count+'장')+'</span></div></div>';
+  '<div class="pt-player-label">'+(selectable?'<i class="pt-target-dot"></i>':'')+'<b>'+esc(p.name)+(own&&p.name!=='나'?' · 나':'')+'</b><span class="pt-count">'+(empty?'완료 ✓':count+'장')+'</span></div></div>';
 }
 function ptLast(last,live=false){if(!last)return '';let [icon,name]=PT_ITEMS[last.card];return '<div class="pt-result-chip '+(last.matched?'matched':last.card===0?'moon':'')+'"><strong>'+icon+'</strong><div><small>'+(live?'뽑은 카드':'최근 뽑기 · '+last.step+'턴')+' · '+name+'</small><b>'+(last.matched?'짝 맞춤 성공!':last.card===0?'외톨이 달을 뽑았어요':'짝 없음')+(last.empty?' · 손패 완료!':'')+'</b></div></div>'}
 function ptRender(host){
@@ -105,12 +111,12 @@ function ptRender(host){
  const status=done?'게임 종료':ex?'카드를 교환합니다':!pick?'다른 참가자들의 카드 교환 중':mine?.empty?'모든 카드를 버렸어요! 관전 중':picking?(locked?'선택 완료 · 기다리는 중':target?.name+'의 카드 한 장을 골라 주세요'):'상대가 내 카드를 뽑는 차례';
  h+='<div class="pt-hud"><div><small>ROUND</small><b>'+x.step+' / '+PT_ROUNDS+'</b></div><div><small>남은 인원</small><b id="ptActiveCount">'+(ex?x.reveal.length:active.length)+' / '+x.roster.length+'</b></div><div><small>선택 시간</small><b id="ptTime">'+(pick?'9초':done?'종료':'교환 중')+'</b></div></div>';
  h+='<div class="pt-status" id="ptStatus" role="status">'+esc(status)+'</div><div class="pt-progress"><i id="ptProgress" style="width:'+(pick?100:0)+'%"></i></div>';
- h+='<div id="ptBoard" class="pt-board '+(ex?'exchanging ':'')+(done?'done':'')+'" data-exchange="'+(ex?'yes':'no')+'" data-step="'+x.step+'" data-players="'+seats.length+'"><div class="pt-felt"></div><div class="pt-center"><div id="ptAnchor" class="pt-anchor"></div><div class="pt-center-label" id="ptCenterLabel">'+(pick?'✦':done?'🌙':'')+'</div><div id="ptCenterResult" class="pt-center-result">'+(done?'<div class="pt-finish"><strong>🌙</strong><b>'+esc(x.roster.find(p=>p.id===x.loser)?.name||'')+'</b><small>외톨이 달 보유 · 패배</small></div>':pick?ptLast(priv?.lastResult):'')+'</div></div>';
+ h+='<div id="ptBoard" class="pt-board '+(ex?'exchanging ':'')+(done?'done':'')+'" data-exchange="'+(ex?'yes':'no')+'" data-step="'+x.step+'" data-round="'+state.round+'" data-players="'+seats.length+'"><div class="pt-felt"></div><div class="pt-center"><div id="ptAnchor" class="pt-anchor"></div><div class="pt-center-label" id="ptCenterLabel">'+(pick?'✦':done?'🌙':'')+'</div><div id="ptCenterResult" class="pt-center-result">'+(done?'<div class="pt-finish"><strong>🌙</strong><b>'+esc(x.roster.find(p=>p.id===x.loser)?.name||'')+'</b><small>외톨이 달 보유 · 패배</small></div>':pick?ptLast(priv?.lastResult):'')+'</div></div>';
  h+=seats.map((p,i)=>ptSeat(p,i,coords[i],x,priv,ex,pick,done)).join('')+'</div>';
  if(done){
   h+='<div class="pt-final-note"><b>'+esc(state.result)+'</b><span>'+(x.reason==='limit'?'16턴 제한으로 달 보유자가 패배했어요.':'모든 다른 참가자가 손패를 비웠어요.')+'</span></div>'+(host?'<button class="btn pt-start" data-action="start">한 판 더 →</button>':'');
  }else{
-  h+='<div class="pt-controls"><span>'+(mine?.empty&&!ex?'✓ 손패 완료':pick?state.submitted.length+' / '+x.pickers.length+'명 선택 완료':'교환 결과를 확인하세요')+'</span>'+(pick&&!mine?.empty?'<button type="button" class="pt-shuffle" data-extra="pt-shuffle" '+(!ptCanShuffle(me)?'disabled':'')+'>↻ 내 카드 섞기</button>':'')+'</div>';
+  h+='<div class="pt-controls"><span>'+(mine?.empty&&!ex?'✓ 손패 완료':pick?state.submitted.length+' / '+x.pickers.length+'명 선택 완료':'교환 결과를 확인하세요')+'</span>'+('<button type="button" class="pt-shuffle" data-extra="pt-shuffle" '+(!pick||mine?.empty||!ptCanShuffle(me)?'disabled':'')+'>↻ 내 카드 섞기</button>')+'</div>';
   if(host)h+='<button class="btn outline" data-action="reset">게임 취소</button>';
  }
  return h+'<details class="pt-rules"><summary>게임 규칙</summary><p>'+ptRule()+'</p></details></div>';

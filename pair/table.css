@@ -108,3 +108,70 @@
  .pt-seat.own{height:125px}.pt-seat.own .pt-fan{min-height:88px}.pt-seat.own .pt-grips{top:70%}
  .pt-seat.own .pt-card{padding:4px 2px}.pt-seat.own .pt-player-label{font-size:12px}
 }
+
+/* Human photo-rendered sprites. This is a first-person view: the foreground
+   hands are layered above the hand fan, opponents are cropped at the neck. */
+html.lp-pair-active,html.lp-pair-active body,html.lp-pair-active #roomGames,html.lp-pair-active #arena{overflow-anchor:none!important;scroll-behavior:auto!important}
+.pt-ui{--person-art:url("people.webp?v=1");background:#262721;border-color:#5e5546}
+.pt-status{height:44px;min-height:44px;max-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;padding:5px 8px}
+.pt-controls{height:45px;min-height:45px;padding:6px 0}
+.pt-board{height:clamp(450px,77cqw,580px);background:radial-gradient(ellipse at 50% 44%,#534f45,#35352f 65%,#242723);border-color:#554e40}
+.pt-board::before{opacity:.12;background:repeating-linear-gradient(90deg,#fff0 0 48px,#05060335 49px 51px)}
+.pt-felt{inset:12% 3.5% 4%;border-radius:43% / 35%;border-width:clamp(10px,2.6cqw,19px);background:radial-gradient(ellipse at 50% 35%,#49846b,#2b604e 55%,#244d3e);border-color:#95643a;box-shadow:0 9px 0 #513823,0 16px 21px #141912a8,inset 0 0 0 2px #152e26,inset 0 4px 30px #0c3927c4}
+.pt-felt::before{inset:5% 4%;border-color:#dce8b521}
+.pt-center{top:48.5%;z-index:2}
+.pt-seat{width:clamp(100px,23cqw,172px);height:clamp(100px,16cqw,125px);--hand-card:clamp(27px,5.8cqw,46px);--hand-overlap:12px;--fan-span:calc(var(--cards)*(var(--hand-card) - var(--hand-overlap)) + var(--hand-overlap))}
+.pt-seat:not(.own) .pt-fan{z-index:3;padding:0;min-height:0;margin-bottom:1px;overflow:visible;max-width:none}
+.pt-seat:not(.own) .pt-slot{width:var(--hand-card);height:calc(var(--hand-card)*1.39);margin-left:calc(-1*var(--hand-overlap))}
+.pt-seat:not(.own) .pt-slot:first-child{margin-left:0}
+.pt-seat:not(.own) .pt-player-label{z-index:7;max-width:100%;margin-top:4px;box-shadow:0 2px 5px #1520188c;background:#202b24e9;border-color:#8b987c}
+.pt-seat:not(.own) .pt-player-label b{max-width:105px}
+.pt-human{position:absolute;left:50%;top:0;width:100%;aspect-ratio:1;transform:translate(-50%,-37%);pointer-events:none;background-image:var(--person-art);background-repeat:no-repeat;background-size:200% 200%;background-position:var(--portrait,0%) 0%}
+.pt-body{z-index:1;filter:drop-shadow(0 5px 6px #0a15109c)}
+.pt-front-grip{z-index:4;clip-path:polygon(0 65%,39% 65%,48% 83%,52% 83%,61% 65%,100% 65%,100% 100%,0 100%)}
+.pt-seat.left-seat .pt-human{transform:translate(-50%,-37%) rotate(-4deg)}
+.pt-seat.right-seat .pt-human{transform:translate(-50%,-37%) rotate(4deg)}
+.pt-seat.empty .pt-human{opacity:.62;filter:saturate(.65)}
+.pt-seat.empty .pt-front-grip{opacity:0}
+.pt-seat.target{z-index:5}
+.pt-seat.target .pt-player-label{background:#684722;border-color:#f5cb70}
+.pt-seat.choose-target .pt-player-label{background:#f5cc78;color:#322610;border:2px solid #fff1bb;font-size:11px;box-shadow:0 0 16px #f3cb6eb0}
+.pt-seat.choose-target .pt-player-label span{color:#503b1c;font-weight:900}
+.pt-target-dot{width:7px;height:7px;border-radius:50%;background:#3c6e38;box-shadow:0 0 0 2px #fff2b9;flex:none}
+.pt-seat.choose-target::before{content:"";position:absolute;z-index:0;pointer-events:none;inset:-15% -8% 0;border-radius:50%;background:radial-gradient(ellipse,#ffd67565,#ffd67515 55%,transparent 75%);filter:blur(3px)}
+.pt-seat.choose-target .pt-fan{z-index:5;isolation:auto}
+.pt-seat.choose-target .pt-front-grip{z-index:6}
+.pt-seat.choose-target .pt-fan::before{content:"";position:absolute;inset:-5px -5px -4px;border:2px solid #ffdf8f;box-shadow:0 0 14px #ffd47b98;border-radius:9px;pointer-events:none}
+.pt-seat.choose-target .pt-opponent-card:not(:disabled){--hand-card:inherit;cursor:pointer}
+.pt-seat.choose-target .pt-opponent-card:not(:disabled) .pt-card.back{border-color:#ffe8ad;box-shadow:0 3px 0 #6f451f,0 0 7px #fbd67460;filter:brightness(1.13)}
+.pt-seat.target:not(.own){--hand-overlap:7px}
+.pt-seat.own{width:96%;height:clamp(130px,20cqw,155px);--hand-overlap:7px;--hand-card:min(clamp(35px,14cqw,78px),calc((100cqw - 40px + (var(--cards) - 1)*var(--hand-overlap))/var(--cards)));--pov-size:clamp(100px,26cqw,170px);top:var(--sy);z-index:8;justify-content:flex-start}
+.pt-seat.own .pt-fan{min-height:0;height:calc(var(--hand-card)*1.39 + 5px);padding:0;max-width:100%;margin:0}
+.pt-seat.own .pt-slot{width:var(--hand-card);height:calc(var(--hand-card)*1.39);margin-left:calc(-1*var(--hand-overlap))}
+.pt-seat.own .pt-slot:first-child{margin-left:0}
+.pt-seat.own .pt-player-label{position:absolute;bottom:5px;z-index:8;margin:0;border-color:#e1c493;background:#292822ed}
+.pt-pov-hands{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:visible}
+.pt-pov{position:absolute;width:var(--pov-size);aspect-ratio:1;background-image:var(--person-art);background-size:200% 200%;background-repeat:no-repeat;top:calc(var(--hand-card)*1.39 - var(--pov-size)*.18 - 7px);filter:drop-shadow(0 5px 3px #18211b75)}
+.pt-pov.left{background-position:0% 100%;left:calc(50% - var(--fan-span)/2 - var(--pov-size)*.80 + 12px)}
+.pt-pov.right{background-position:100% 100%;right:calc(50% - var(--fan-span)/2 - var(--pov-size)*.80 + 12px)}
+.pt-seat.own.empty .pt-pov.left{left:10%;transform:rotate(-10deg)}.pt-seat.own.empty .pt-pov.right{right:10%;transform:rotate(10deg)}
+.pt-seat.own.empty .pt-pov{top:20px;opacity:.9}
+.pt-seat.own .pt-card{box-shadow:0 3px 0 #94744a,0 5px 9px #2921148c}
+@container(max-width:440px){
+ .pt-board{height:450px}
+ .pt-seat:not(.own){width:clamp(82px,26cqw,110px);height:88px;--hand-card:clamp(24px,7.6cqw,30px);--hand-overlap:10px}
+ .pt-seat.target:not(.own){--hand-card:clamp(26px,8.7cqw,34px);--hand-overlap:6px}
+ .pt-seat:not(.own) .pt-player-label b{max-width:67px}
+ .pt-seat.choose-target .pt-player-label{font-size:10px}
+ .pt-human{transform:translate(-50%,-25%)}
+ .pt-seat.left-seat .pt-human{transform:translate(-50%,-25%) rotate(-3deg)}
+ .pt-seat.right-seat .pt-human{transform:translate(-50%,-25%) rotate(3deg)}
+ .pt-seat.own{height:115px;--hand-card:min(clamp(33px,14cqw,61px),calc((100cqw - 28px + (var(--cards) - 1)*var(--hand-overlap))/var(--cards)));--pov-size:clamp(91px,30cqw,126px)}
+ .pt-seat.own .pt-player-label{bottom:2px}
+ .pt-seat.own .pt-card.face strong{font-size:clamp(21px,7.8cqw,32px)}
+ .pt-board[data-players="6"] .pt-seat:not(.own):not(.target){--hand-card:clamp(23px,7cqw,29px);--hand-overlap:10px}
+}
+/* Attach the portrait's hands to the fan's bottom edge at every scale. */
+.pt-human{top:auto;bottom:5px;transform:translateX(-50%)}
+.pt-seat.left-seat .pt-human{transform:translateX(-50%) rotate(-3deg)}
+.pt-seat.right-seat .pt-human{transform:translateX(-50%) rotate(3deg)}

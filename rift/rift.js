@@ -2,6 +2,21 @@
    Host owns all hands and selections; public snapshots contain only revealed moves. */
 const RIFT_ROUNDS=8,RIFT_PICK_MS=14000,RIFT_REVEAL_MS=2500;
 const RIFT_COLORS=['#4ce4d1','#ff8d64','#b3a0ff','#fbd66b','#71baff','#f176bc'];
+// 48 distinct cards: 8 power ratings × 6 frequencies. Numeric IDs remain
+// private until a move is revealed. Two cards per power band keep deals fair.
+const RIFT_CHANNELS=['A','B','C','D','E','F'];
+const RIFT_SIGNAL_COLORS=['#42c7b3','#f6a76d','#b894ed','#edce62','#81bbff','#ed81aa'];
+function riftCard(id){return {id,power:2+Math.floor((id-1)/6),channel:(id-1)%6}}
+function riftDeal(ids){
+ const hands=Object.fromEntries(ids.map(id=>[id,[]]));
+ for(let tier=0;tier<4;tier++){
+  const pool=partyShuffle(Array.from({length:12},(_,j)=>tier*12+j+1));
+  ids.forEach((id,i)=>hands[id].push(...pool.slice(i*2,i*2+2)));
+ }
+ for(const id of ids)hands[id].sort((a,b)=>a-b);return hands;
+}
+function riftBonuses(){const a=partyShuffle([0,1,2,3,4,5]),b=partyShuffle([0,1,2,3,4,5].filter(i=>i!==a[5]));return a.concat(b.slice(0,2))}
+function riftMove(card,bonus,overlap){const c=riftCard(card);return overlap?Math.max(1,Math.floor(c.power/2)):c.power+(c.channel===bonus?2:0)}
 const RIFT_BOT_NAMES=['루미','코코','픽스','보라','제로'];
 function riftBotRoster(){
  if(mode!=='host')return [];
@@ -12,9 +27,8 @@ function riftStart(){
  const roster=state.players.map(p=>({...p,bot:mode==='demo'&&p.id.startsWith('bot')})).concat(riftBotRoster());
  if(roster.length<2){notice('참가자가 2명 이상 필요해요.');return}
  clearExtra();notice('');state.round++;state.phase='playing';state.result='';state.history=[];state.submitted=[];
- state.extra={mode:'boost',stage:'pick',step:0,wave:0,speed:0,deadline:0,roster:roster.map((p,i)=>({id:p.id,name:p.name,bot:!!p.bot,color:RIFT_COLORS[i],pos:3,hp:3,eliminated:0})),reveal:[],moveWave:0};
- extraSecret={hands:Object.create(null),choices:Object.create(null),speeds:[2,2+random(2),3,3+random(2),4,4+random(2),5,5+random(2)]};
- roster.forEach(p=>extraSecret.hands[p.id]=Array.from({length:8},(_,i)=>i+1));
+ state.extra={mode:'boost',stage:'pick',step:0,wave:0,speed:0,deadline:0,roster:roster.map((p,i)=>({id:p.id,name:p.name,bot:!!p.bot,color:RIFT_COLORS[i],pos:3,hp:3,eliminated:0})),reveal:[],moveWave:0,bonus:0,lastSignals:Array(6).fill(0),log:[]};
+ extraSecret={hands:riftDeal(roster.map(p=>p.id)),choices:Object.create(null),bonuses:riftBonuses(),speeds:[2,3,3+random(2),4,4+random(2),5,6,6+random(2)]};
  riftOpenTurn();
 }
 function riftActive(x=state.extra){return x.roster.filter(p=>p.hp>0)}
@@ -22,18 +36,22 @@ function riftPrivate(id){return {hand:(extraSecret?.hands[id]||[]).slice(),selec
 function riftBotChoice(p){
  const x=state.extra,hand=extraSecret.hands[p.id]||[],need=x.wave+x.speed-p.pos+1;
  if(!hand.length)return null;
- const active=riftActive(x),risky=need>=4||p.hp===1;
- // Prefer just enough thrust when safe, but vary priorities and save scarce high cards.
+ const active=riftActive(x),urgency=Math.max(0,need),remaining=RIFT_ROUNDS-x.step;
+ // Estimate congestion from public last-turn signals and the current bonus.
+ // Bots do not inspect other participants' hands or current selections.
  const ranked=hand.map(n=>{
-  const safety=n>=need?3:-3*(need-n);
-  const interference=active.length>3&&n===Math.max(1,Math.min(8,x.speed))?1.3:0;
-  return {n,score:safety-(risky?-.34:.48)*n-interference+(random(100)/100)*2.8+(n/2>=need?1.0:0)}
+  const c=riftCard(n),boost=c.channel===x.bonus,traffic=Math.min(.78,Math.max(.10,1-Math.pow(5/6,active.length-1)+(boost?.14:0)+(x.lastSignals[c.channel]||0)*.045));
+  const clear=riftMove(n,x.bonus,false),jam=riftMove(n,x.bonus,true);
+  const loss=(clear<urgency?1-traffic:0)+(jam<urgency?traffic:0);
+  const expected=clear*(1-traffic)+jam*traffic;
+  const conserve=remaining>1&&p.pos-x.wave>=x.speed+2?.72*c.power:remaining>1?.19*c.power:0;
+  return {n,score:expected*.8-loss*(p.hp===1?19:9)-conserve+(random(100)/100)*2.7};
  }).sort((a,b)=>b.score-a.score);
- return ranked[random(5)===0&&ranked.length>1?1:0].n;
+ return ranked[random(6)===0&&ranked.length>1?1:0].n;
 }
 function riftOpenTurn(){
  const x=state.extra,q=extraSecret;
- x.step++;x.stage='pick';x.speed=q.speeds[x.step-1];x.deadline=Date.now()+RIFT_PICK_MS;x.reveal=[];state.submitted=[];q.choices=Object.create(null);
+ x.step++;x.stage='pick';x.speed=q.speeds[x.step-1];x.bonus=q.bonuses[x.step-1];x.deadline=Date.now()+RIFT_PICK_MS;x.reveal=[];state.submitted=[];q.choices=Object.create(null);
  broadcast();
  // Independent timer slots are owned by the existing host round lifecycle.
  extraLater(()=>{
@@ -61,16 +79,17 @@ function riftTryResolve(){
  if(x.stage!=='pick'||!active.every(p=>Object.hasOwn(q.choices,p.id)))return false;
  if(extraTimer!==null)clearTimeout(extraTimer);if(extraBotTimer!==null)clearTimeout(extraBotTimer);extraTimer=extraBotTimer=null;
  const counts=Object.create(null);
- active.forEach(p=>{const n=q.choices[p.id];counts[n]=(counts[n]||0)+1});
+ active.forEach(p=>{const n=riftCard(q.choices[p.id]).channel;counts[n]=(counts[n]||0)+1});
  x.moveWave=x.wave;x.wave+=x.speed;x.stage='reveal';x.deadline=0;
  x.reveal=active.map(p=>{
-  const card=q.choices[p.id],overlap=counts[card]>1,move=overlap?Math.max(1,Math.floor(card/2)):card,from=p.pos,oldHp=p.hp;
+  const card=q.choices[p.id],{power,channel}=riftCard(card),overlap=counts[channel]>1,bonus=!overlap&&channel===x.bonus,move=riftMove(card,x.bonus,overlap),from=p.pos,oldHp=p.hp;
   q.hands[p.id]=q.hands[p.id].filter(n=>n!==card);
   p.pos+=move;
   const hit=p.pos<=x.wave;
   if(hit){p.hp--;p.pos=x.wave+1;if(p.hp===0)p.eliminated=x.step}
-  return {id:p.id,card,move,from,to:p.pos,overlap,hit,oldHp,hp:p.hp};
+  return {id:p.id,card,power,channel,bonus,move,from,to:p.pos,overlap,hit,oldHp,hp:p.hp};
  });
+ x.lastSignals=RIFT_CHANNELS.map((_,i)=>counts[i]||0);x.log.push({step:x.step,moves:x.reveal.map(({id,card,power,channel,bonus,move,overlap})=>({id,card,power,channel,bonus,move,overlap}))});
  broadcast();
  extraLater(()=>{
   const living=riftActive(x);
@@ -84,33 +103,45 @@ function riftTryResolve(){
 }
 function riftRank(x){return x.roster.slice().sort((a,b)=>b.hp-a.hp||b.eliminated-a.eliminated||b.pos-a.pos||x.roster.indexOf(a)-x.roster.indexOf(b))}
 function riftClick(t,v){if(t==='rift-pick')partySend(t,{step:state.extra.step,card:Number(v)})}
-function riftRuleText(){return '1~8 부스터를 한 번씩 사용해 전진합니다. 같은 숫자는 간섭으로 이동량이 절반(내림, 최소 1)이 됩니다. 매 턴 예고된 붕괴선이 전진합니다. 붕괴선에 닿으면 실드가 1 감소하고 안전 지점으로 복귀하며, 실드가 0이면 탈락합니다. 8턴 후 실드가 많은 사람, 동률이면 앞선 사람이 승리합니다.'}
+function riftRuleText(){return '출력 2~9와 주파수 A~F로 구성된 48종 카드 중 매 판 무작위로 8장을 받습니다. 출력대별 2장씩 균형 있게 배분됩니다. 매 턴 한 장을 비밀 선택하고, 동일 주파수를 선택하면 모두 출력이 절반(내림, 최소 1)으로 감소합니다. 예고된 보너스 주파수를 혼자 선택하면 +2칸! 사용한 카드는 소모됩니다. 붕괴선에 닿으면 실드가 1 감소하고 안전 지점으로 복귀하며, 실드가 0이면 탈락합니다. 8턴 후 실드가 많은 사람, 동률이면 앞선 사람이 승리합니다.'}
+function riftCardHTML(n,selected,locked,bonus){
+ const c=riftCard(n),boost=c.channel===bonus;
+ return '<button class="rift-card freq-card '+(selected===n?'selected ':'')+(boost?'bonus':'')+'" style="--signal:'+RIFT_SIGNAL_COLORS[c.channel]+'" type="button" data-extra="rift-pick" data-value="'+n+'" '+(locked?'disabled':'')+' aria-label="주파수 '+RIFT_CHANNELS[c.channel]+', 출력 '+c.power+(boost?', 단독 보너스 2칸':'')+'"><small><i></i> '+RIFT_CHANNELS[c.channel]+' 채널</small><strong>'+c.power+'</strong><em>'+(boost?'단독 +2':'출력')+'</em></button>';
+}
+function riftSignals(x){
+ return '<div class="rift-signals"><div class="rift-signal-heading"><b>신호 주파수</b><span>'+(x.stage==='pick'?'직전 턴 사용 인원':'이번 턴 사용 인원')+'</span></div><div class="rift-signal-grid">'+RIFT_CHANNELS.map((label,i)=>'<div style="--signal:'+RIFT_SIGNAL_COLORS[i]+'" class="'+(i===x.bonus?'bonus':'')+'"><b>'+label+'</b><small>'+((x.lastSignals||[])[i]||0)+'명</small>'+(i===x.bonus?'<em>+2</em>':'')+'</div>').join('')+'</div></div>';
+}
+function riftLog(x){
+ if(!x.log?.length)return '';
+ return '<details class="rift-rules rift-log"><summary>이전 턴의 사용 카드 ('+x.log.length+'턴)</summary>'+x.log.slice().reverse().map(r=>'<div><b>'+r.step+'턴</b> '+r.moves.map(m=>'<span style="--signal:'+RIFT_SIGNAL_COLORS[m.channel]+'"><i>'+RIFT_CHANNELS[m.channel]+'</i> '+m.power+' · '+esc(x.roster.find(p=>p.id===m.id)?.name||'')+'</span>').join('')+'</div>').join('')+'</details>';
+}
 function riftRender(host){
  const idle=state.phase==='idle',done=state.phase==='done',x=state.extra;
  let h='<h2>리프트 러시 <span class="rift-title-eng">RIFT RUSH</span></h2><div class="rift-ui">';
  if(idle){
-  return h+'<div class="rift-intro"><div class="rift-intro-copy"><span class="rift-tag">BOOST RACE</span><h3>붕괴선보다<br>한 발 앞서라.</h3><p>부스터를 아껴 쓰고 친구들과 속도 경쟁을 펼쳐보세요.</p><div class="rift-intro-meta"><span>2–6명</span><span>8턴</span><span>약 2분</span></div></div><div class="rift-window"><canvas id="riftCanvas" aria-label="리프트 러시 입체 트랙 미리보기"></canvas></div></div><div class="rift-quick-rule"><b>같은 숫자? 속도 절반.</b><span>붕괴선에 닿으면 실드 −1. 부족한 인원은 자동으로 봇이 참여합니다.</span></div>'+(host?'<button class="btn rift-start" data-action="start">출발하기 →</button>':'<div class="note">방장이 시작하기를 기다려요.</div>')+'</div>';
+  return h+'<div class="rift-intro"><div class="rift-intro-copy"><span class="rift-tag">BOOST RACE</span><h3>붕괴선보다<br>한 발 앞서라.</h3><p>매 판 달라지는 8장의 부스터. 출력과 주파수를 읽고 돌파하세요.</p><div class="rift-intro-meta"><span>2–6명</span><span>8턴</span><span>약 2분</span></div></div><div class="rift-window"><canvas id="riftCanvas" aria-label="리프트 러시 입체 트랙 미리보기"></canvas></div></div><div class="rift-quick-rule"><b>같은 주파수? 속도 절반.</b><span>48종 카드 중 무작위 8장. 매 턴 보너스 채널 단독 사용 시 +2칸. 붕괴선에 닿으면 실드 −1.</span></div>'+(host?'<button class="btn rift-start" data-action="start">출발하기 →</button>':'<div class="note">방장이 시작하기를 기다려요.</div>')+'</div>';
  }
  if(!x?.roster)return h+'</div>';
  const mine=x.roster.find(p=>p.id===me),alive=riftActive(x),priv=done?null:host?riftPrivate(me):state.private,hand=priv?.hand||[],locked=state.submitted.includes(me),pick=x.stage==='pick',rank=riftRank(x);
- h+='<div class="rift-mode-live"><span>BOOST RACE</span><b>부스터 레이스</b></div><div class="rift-top"><div><span class="rift-kicker">TURN</span><strong>'+x.step+'<small> / '+RIFT_ROUNDS+'</small></strong></div><div class="rift-speed"><span class="rift-kicker">붕괴선 이동</span><strong>+'+x.speed+' <small>칸</small></strong></div><div><span class="rift-kicker">생존</span><strong>'+alive.length+' <small>/ '+x.roster.length+'</small></strong></div><div class="rift-timing"><span class="rift-kicker">'+(pick?'선택 시간':'상태')+'</span><strong id="riftTime">'+(pick?'14초':done?'종료':'이동 중')+'</strong></div></div>';
+ h+='<div class="rift-mode-live"><span>BOOST RACE</span><b>랜덤 부스터 · 주파수 경쟁</b></div><div class="rift-top"><div><span class="rift-kicker">TURN</span><strong>'+x.step+'<small> / '+RIFT_ROUNDS+'</small></strong></div><div class="rift-speed"><span class="rift-kicker">붕괴선 이동</span><strong>+'+x.speed+' <small>칸</small></strong></div><div><span class="rift-kicker">생존</span><strong>'+alive.length+' <small>/ '+x.roster.length+'</small></strong></div><div class="rift-timing"><span class="rift-kicker">'+(pick?'선택 시간':'상태')+'</span><strong id="riftTime">'+(pick?'14초':done?'종료':'이동 중')+'</strong></div></div>';
  h+='<div class="rift-window"><canvas id="riftCanvas" role="img" aria-label="각 참가자의 위치와 다가오는 붕괴선"></canvas><div class="rift-maplegend"><i></i> 붕괴선 <i class="safe"></i> 안전 구간</div>'+(done?'<div class="rift-finish"><b>🏆 '+esc(state.result)+'</b><span>최종 결과</span></div>':'')+'</div>';
  h+='<div class="rift-roster">'+rank.map((p,i)=>{
   const r=x.reveal.find(m=>m.id===p.id),ready=state.submitted.includes(p.id);
-  return '<div class="rift-person '+(p.id===me?'mine ':'')+(p.hp===0?'out':'')+'" style="--rc:'+p.color+'"><span class="rift-rank">'+(rank.findIndex(a=>a.hp===p.hp&&a.eliminated===p.eliminated&&a.pos===p.pos)+1)+'</span><i class="rift-avatar"></i><span class="rift-playername">'+esc(p.name)+(p.id===me?' <em>나</em>':'')+'<small>'+(p.hp===0?'탈락':p.pos+'칸')+'</small></span><span class="rift-hearts" aria-label="실드 '+p.hp+'개">'+[0,1,2].map(i=>'<i class="'+(i<p.hp?'on':'')+'"></i>').join('')+'</span><span class="rift-status '+(r?.hit?'hit':r?.overlap?'jam':'')+'">'+(r?(r.hit?'⚠ −1':r.overlap?'간섭 +'+r.move:'+'+r.move):p.hp===0?'OUT':ready?'✓':'…')+'</span></div>'
+  return '<div class="rift-person '+(p.id===me?'mine ':'')+(p.hp===0?'out':'')+'" style="--rc:'+p.color+'"><span class="rift-rank">'+(rank.findIndex(a=>a.hp===p.hp&&a.eliminated===p.eliminated&&a.pos===p.pos)+1)+'</span><i class="rift-avatar"></i><span class="rift-playername">'+esc(p.name)+(p.id===me?' <em>나</em>':'')+'<small>'+(p.hp===0?'탈락':p.pos+'칸')+'</small></span><span class="rift-hearts" aria-label="실드 '+p.hp+'개">'+[0,1,2].map(i=>'<i class="'+(i<p.hp?'on':'')+'"></i>').join('')+'</span><span class="rift-status '+(r?.hit?'hit':r?.overlap?'jam':'')+'">'+(r?(r.hit?'⚠ −1':r.overlap?'간섭 +'+r.move:r.bonus?'보너스 +'+r.move:'+'+r.move):p.hp===0?'OUT':ready?'✓':'…')+'</span></div>'
  }).join('')+'</div>';
  if(!done){
+  h+=riftSignals(x);
   if(pick){
    const waiting=alive.filter(p=>state.submitted.includes(p.id)).length;
    h+='<div class="rift-progress"><i id="riftDeadlineBar"></i></div><div class="rift-choose-head"><b>'+(mine?.hp===0?'관전 중':locked?'선택 완료!':'부스터 카드 선택')+'</b><span>'+waiting+' / '+alive.length+'명 완료</span></div>';
-   if(mine?.hp>0)h+='<div class="rift-hand" aria-label="남은 부스터 카드">'+hand.map(n=>'<button class="rift-card '+(priv?.selected===n?'selected':'')+'" type="button" data-extra="rift-pick" data-value="'+n+'" '+(locked?'disabled':'')+' aria-label="'+n+'칸 부스터"><small>BOOST</small><strong>'+n+'</strong><span>'+Array.from({length:n},()=>'<i></i>').join('')+'</span></button>').join('')+'</div><p class="rift-hint">'+(locked?'다른 참가자를 기다리는 중…':'다른 사람과 숫자가 겹치면 이동량이 반으로 줄어요. 시간 초과 시 자동 선택.')+'</p>';
+   if(mine?.hp>0)h+='<div class="rift-hand" aria-label="남은 랜덤 부스터 카드">'+hand.map(n=>riftCardHTML(n,priv?.selected,locked,x.bonus)).join('')+'</div><p class="rift-hint">'+(locked?'다른 참가자를 기다리는 중…':'붕괴선까지 '+Math.max(0,mine.pos-x.wave)+'칸 · 이번 턴 최소 '+Math.max(0,x.wave+x.speed-mine.pos+1)+'칸 이동 필요. 같은 채널은 출력 절반, '+RIFT_CHANNELS[x.bonus]+' 채널 단독 사용은 +2칸.')+'</p>';
    else h+='<p class="rift-hint">실드가 모두 소진됐어요. 경기를 관전할 수 있습니다.</p>';
   } else {
-   h+='<div class="rift-choose-head"><b>부스터 공개!</b><span>다음 턴 준비 중</span></div><div class="rift-reveal">'+x.reveal.map(r=>{const p=x.roster.find(a=>a.id===r.id);return '<div style="--rc:'+p.color+'" class="'+(r.hit?'hit':r.overlap?'jam':'')+'"><small>'+esc(p.name)+'</small><b>'+r.card+' <span>→ +'+r.move+'</span></b><em>'+(r.hit?'실드 −1':r.overlap?'신호 간섭':'정상 가속')+'</em></div>'}).join('')+'</div>';
+   h+='<div class="rift-choose-head"><b>부스터 공개!</b><span>다음 턴 준비 중</span></div><div class="rift-reveal">'+x.reveal.map(r=>{const p=x.roster.find(a=>a.id===r.id);return '<div style="--rc:'+p.color+'" class="'+(r.hit?'hit':r.overlap?'jam':'')+'"><small>'+esc(p.name)+'</small><b>'+RIFT_CHANNELS[r.channel]+'·'+r.power+' <span>→ +'+r.move+'</span></b><em>'+(r.hit?'실드 −1':r.overlap?'신호 간섭':r.bonus?'보너스 +2':'정상 가속')+'</em></div>'}).join('')+'</div>';
   }
  }else h+='<div class="rift-result"><b>'+esc(state.result)+'</b><span>실드 → 생존 턴 → 거리 순으로 최종 순위 결정</span></div>'+(host?'<div class="rift-end-actions"><button class="btn rift-start" data-action="start">다시 출발하기 →</button><button class="btn outline" data-action="reset">게임 선택</button></div>':'<div class="note">방장이 다음 게임을 시작할 수 있어요.</div>');
  if(host&&!done)h+='<button type="button" class="rift-cancel" data-action="reset">경기 취소</button>';
- h+='<details class="rift-rules"><summary>게임 규칙</summary><p>'+riftRuleText()+'</p></details></div>';
+ h+=riftLog(x);h+='<details class="rift-rules"><summary>게임 규칙</summary><p>'+riftRuleText()+'</p></details></div>';
  return h;
 }
 

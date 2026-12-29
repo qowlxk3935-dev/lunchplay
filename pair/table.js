@@ -93,7 +93,7 @@ function ptSeat(p,i,coords,x,priv,ex,pick,done){
  const cls='pt-seat '+(own?'own ':'')+(isTarget?'target ':'')+(empty?'empty ':'')+(i!==0&&coords[0]>60?'right-seat ':'')+(i!==0&&coords[0]<40?'left-seat ':'')+(done&&p.id===x.loser?'loser':'');
  return '<div class="'+cls+'" data-seat-index="'+p.seat+'" style="--sx:'+coords[0]+'%;--sy:'+coords[1]+'%;--cards:'+Math.max(1,count)+';--shirt:'+PT_SHIRTS[p.seat]+';--skin:'+PT_SKINS[p.seat]+'" aria-label="'+esc(p.name)+'">'+ptArms()+
   '<div class="pt-fan" '+(own?'id="ptOwnFan"':'')+'>'+ptFan(cards,own,selectable,selected)+'</div>'+
-  '<div class="pt-player-label"><b>'+esc(p.name)+(own?' · 나':'')+'</b><span class="pt-count">'+(empty?'완료 ✓':count+'장')+'</span></div></div>';
+  '<div class="pt-player-label"><b>'+esc(p.name)+(own&&p.name!=='나'?' · 나':'')+'</b><span class="pt-count">'+(empty?'완료 ✓':count+'장')+'</span></div></div>';
 }
 function ptLast(last,live=false){if(!last)return '';let [icon,name]=PT_ITEMS[last.card];return '<div class="pt-result-chip '+(last.matched?'matched':last.card===0?'moon':'')+'"><strong>'+icon+'</strong><div><small>'+(live?'뽑은 카드':'최근 뽑기 · '+last.step+'턴')+' · '+name+'</small><b>'+(last.matched?'짝 맞춤 성공!':last.card===0?'외톨이 달을 뽑았어요':'짝 없음')+(last.empty?' · 손패 완료!':'')+'</b></div></div>'}
 function ptRender(host){

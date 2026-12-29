@@ -87,3 +87,24 @@
 .pt-seat.own .pt-arm.right{right:max(0px,calc(50% - var(--fan-span)/2 - 25px))}
 .pt-seat.empty .pt-grips{left:24%;right:24%}
 @media(max-width:600px){.pt-seat{--hand-card:27px;--hand-overlap:8px}.pt-seat.target{--hand-card:31px;--hand-overlap:6px}.pt-seat.own{--hand-card:clamp(37px,11.6vw,51px);--hand-overlap:7px}}
+/* The hub centers children in a flex column; give the table a deliberate
+   full width and use its own container rather than the browser viewport. */
+.pt-ui{width:100%;max-width:760px;box-sizing:border-box;container-type:inline-size}
+.pt-board{width:100%;box-sizing:border-box;height:clamp(440px,76cqw,565px)}
+.pt-seat{width:clamp(87px,22cqw,154px);--hand-card:clamp(25px,6.1cqw,38px)}
+.pt-seat:not(.own) .pt-slot{width:var(--hand-card);height:calc(var(--hand-card)*1.39);margin-left:calc(-1*var(--hand-overlap))}
+.pt-seat:not(.own) .pt-slot:first-child{margin-left:0}
+.pt-seat.own{width:94%;--hand-card:clamp(34px,15cqw,73px);--hand-overlap:7px}
+.pt-seat.own .pt-slot{width:var(--hand-card);height:calc(var(--hand-card)*1.39)}
+.pt-seat.own .pt-card.face strong{font-size:clamp(23px,8cqw,39px)}
+.pt-seat.own .pt-card em{font-size:clamp(8px,2.8cqw,11px)}
+.pt-seat.own .pt-grips{top:68%}
+.pt-center{width:clamp(119px,30cqw,205px)}
+@container (max-width:420px){
+ .pt-board{height:460px}
+ .pt-seat:not(.own){height:99px;--hand-card:clamp(24px,8cqw,28px);--hand-overlap:8px}
+ .pt-seat.target:not(.own){--hand-card:clamp(27px,9cqw,31px);--hand-overlap:6px}
+ .pt-board[data-players="6"] .pt-seat:not(.own):not(.target){--hand-card:clamp(21px,7cqw,25px);--hand-overlap:10px}
+ .pt-seat.own{height:125px}.pt-seat.own .pt-fan{min-height:88px}.pt-seat.own .pt-grips{top:70%}
+ .pt-seat.own .pt-card{padding:4px 2px}.pt-seat.own .pt-player-label{font-size:12px}
+}

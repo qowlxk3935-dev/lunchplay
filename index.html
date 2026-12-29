@@ -316,7 +316,62 @@ button.tact-number:not(:disabled):hover{transform:translateY(-3px);border-color:
 .pulse-cover .cover-target{border-radius:10%;background:linear-gradient(145deg,#fffdf3,#e5d5ae);border:2px solid #a69a73;box-shadow:0 6px 0 #7e7457,0 8px 14px #29453450;top:19%;left:35%;width:30%;aspect-ratio:.73;transform:rotate(-3deg)}
 .pulse-cover .cover-target b{color:#475e43;font-family:Georgia,serif}.pulse-cover .cover-target span{color:#88794f}
 @media(max-width:760px){.pulse-stage{grid-template-columns:minmax(97px,115px) minmax(0,1fr);gap:12px;padding:8px}.pulse-round-help b{font-size:14px}.pulse-round-help small{font-size:10px}.pulse-point-card strong{font-size:44px}.point-corner{font-size:12px}.point-emblem{width:21px;height:21px;font-size:13px}.pulse-point-card small{font-size:10px}.pulse-point-card span{font-size:9px}.tact-ui .tact-number strong{font-size:clamp(24px,6vw,34px)}.tact-ui .tact-number small,.tact-ui .tact-number span{font-size:9px}.tact-ui .tact-play-cards .tact-number strong{font-size:25px}}
-</style></head><body><header><div class="brand"><span class="brand-mark" aria-hidden="true">✦</span> lunch<b>play.</b></div><div class="top-right"><span class="top-live"><i></i> PARTY &amp; SOLO</span></div></header><main><section class="hero"><div class="hero-copy"><div class="eyebrow"><span></span> LUNCH BREAK ARCADE</div><h1>오늘도 같이,<br><em>한 판 어때?</em></h1><p>친구와 함께, 또는 혼자서. 언제든 한 판 즐겨요.</p><div class="hero-stats"><span><b>28</b> GAMES</span><span><b>12</b> MAX PLAYERS</span><span><b>FREE</b> TO PLAY</span></div></div><div class="hero-art" aria-hidden="true"><svg viewBox="0 0 440 320" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="hcard" x2="1" y2="1"><stop stop-color="#fff1c0"/><stop offset="1" stop-color="#ffad66"/></linearGradient><linearGradient id="hdice" x2=".7" y2="1"><stop stop-color="#e9f9ff"/><stop offset="1" stop-color="#a1c2ff"/></linearGradient><linearGradient id="hgreen" x2="1" y2="1"><stop stop-color="#b8fb8c"/><stop offset="1" stop-color="#4fd6aa"/></linearGradient></defs><ellipse cx="235" cy="266" rx="170" ry="31" fill="#171b46" opacity=".35"/><g fill="none" stroke="#d4caff" opacity=".38"><ellipse cx="225" cy="164" rx="190" ry="106" transform="rotate(-19 225 164)"/><ellipse cx="225" cy="164" rx="176" ry="126" transform="rotate(32 225 164)" stroke-dasharray="4 9"/></g><g transform="translate(85 80) rotate(-22 65 85)"><rect x="0" y="12" width="130" height="164" rx="19" fill="#a75174"/><rect width="130" height="164" rx="19" fill="url(#hcard)" stroke="#fff4d9" stroke-width="3"/><path d="M19 19h92v126H19z" stroke="#c16d62" opacity=".35" fill="none" stroke-width="2"/><text x="65" y="105" font-family="system-ui" font-weight="900" font-size="75" text-anchor="middle" fill="#9d3b66">7</text><path d="m65 121 12 12-12 12-12-12Z" fill="#9d3b66"/></g><g transform="translate(227 53) rotate(20 70 83)"><rect x="0" y="10" width="140" height="164" rx="20" fill="#317f83"/><rect width="140" height="164" rx="20" fill="url(#hgreen)" stroke="#e0ffcd" stroke-width="3"/><path d="M43 72h54M70 45v54" stroke="#1b665c" stroke-width="13" stroke-linecap="round"/><circle cx="106" cy="120" r="9" fill="#1b665c"/><circle cx="88" cy="139" r="9" fill="#1b665c"/></g><g transform="translate(167 166) rotate(-10 51 51)"><rect y="12" width="104" height="104" rx="24" fill="#5365b6"/><rect width="104" height="104" rx="24" fill="url(#hdice)" stroke="#fff" stroke-width="3"/><g fill="#42518e"><circle cx="26" cy="26" r="8"/><circle cx="78" cy="26" r="8"/><circle cx="52" cy="52" r="8"/><circle cx="26" cy="78" r="8"/><circle cx="78" cy="78" r="8"/></g></g><g fill="#ffe8a0"><path d="M50 50l4 12 12 4-12 4-4 12-4-12-12-4 12-4z"/><path d="M383 183l5 15 15 5-15 5-5 15-5-15-15-5 15-5z"/><path d="M352 34l3 9 9 3-9 3-3 9-3-9-9-3 9-3z"/></g><circle cx="49" cy="232" r="6" fill="#a9ecca"/><circle cx="403" cy="97" r="5" fill="#ffd6f5"/></svg></div></section>
+@font-face{font-family:Shift;src:url("race/title.woff2") format("woff2");font-display:swap}
+.race-feature{
+  padding:clamp(32px,4.1vw,56px);min-height:min(35vw,418px);display:flex;align-items:center;
+  background:linear-gradient(90deg,#080825a6,transparent 60%),url("race/neon-shift.webp") center/cover;
+  border:1px solid #555388;border-radius:25px;box-shadow:0 20px 48px #02031b44;
+}
+.race-feature h1{
+  font:normal clamp(42px,5.15vw,69px)/1 Shift,sans-serif;letter-spacing:-.065em;transform:skew(-11deg);
+  color:white;margin:16px 0 10px -3px;text-shadow:0 4px 18px #100d46;
+}
+.race-feature h1 span{color:#62f9ff}
+.race-feature p{font-size:clamp(13px,1.26vw,16px);color:#e6e6ff;margin:0;text-shadow:0 2px 6px #030728}
+.race-meta{display:flex;align-items:center;gap:10px;color:#beebff;font-size:13px;font-weight:750}
+.race-meta i{width:1px;height:12px;background:#bebee078}
+.race-meta:before{content:"";width:20px;height:15px;transform:skew(-12deg);background:repeating-conic-gradient(#65fbff 0 25%,transparent 0 50%) 0/10px 10px}
+.race-links{display:flex;gap:10px;margin-top:28px}
+.race-links a,header .jump{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;text-decoration:none;
+  font-size:15px;letter-spacing:-.3px;font-weight:800;color:#fff;padding:13px 22px;
+  background:#121735bb;border:1px solid #adbaff69;border-radius:11px;transition:transform .15s,background .15s;
+}
+.race-links a:first-child{background:#66f6ff;color:#07142f;border-color:transparent;box-shadow:0 3px 22px #19edff25}
+.race-links a:hover,header .jump:hover{transform:translateY(-2px);filter:brightness(1.17)}
+header .jump{padding:9px 15px;font-size:13px;background:#37385d;color:#eeefff;border-color:#7870a899}
+body:has(#room:not([hidden])) :is(.race-feature,.jump),body.invited .race-feature{display:none}
+@media(max-width:760px){
+  .race-feature{padding:24px;min-height:285px;background-position:58% center;border-radius:19px}
+  .race-feature h1{font-size:6.7vw}.race-meta{font-size:11px}
+  .race-links{margin-top:20px}.race-links a{font-size:13px;padding:11px 16px}
+}
+@media(max-width:570px){
+  .race-feature{min-height:0;display:block;padding:0 19px 21px;
+    background:linear-gradient(0deg,#10112f 0%,#10112f 33%,transparent 66%),url("race/neon-shift.webp") 88% top/auto 59% no-repeat,#10112f}
+  .race-feature:before{content:"";display:block;height:44vw}
+  .race-feature h1{font-size:clamp(29px,9.55vw,49px);margin:11px 0 7px}
+  .race-feature p{font-size:12px}.race-links a{flex:1;padding:12px 4px}
+}
+</style></head><body>
+<header>
+  <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span> lunch<b>play.</b></div>
+  <div class="top-right"><span class="top-live"><i></i> PARTY &amp; SOLO</span>
+    <a class="jump" href="#entry" onclick="event.preventDefault();document.getElementById('entry').scrollIntoView({behavior:'smooth'})">게임방 입장 ↓</a>
+  </div>
+</header>
+<main>
+<section class="race-feature">
+  <div>
+    <div class="race-meta">오픈월드 레이싱 <i></i> 1–8인</div>
+    <h1>NEON <span>SHIFT</span></h1>
+    <p>네온이 빛나는 밤, 팀원들과 도심을 질주하세요.</p>
+    <div class="race-links">
+      <a href="race.html"><svg width="15" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1L15 8L3 15Z" fill="currentColor"/></svg>바로 달리기</a>
+      <a href="race.html?team"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 6 0 0 1 14 0v2M19 8v8m-4-4h8"/></svg>팀원 초대</a>
+    </div>
+  </div>
+</section>
 <section id="solo" class="section solo-library"><div class="library-heading"><div><div class="section-kicker">SOLO / PLAY ANYTIME</div><h2>혼자 즐기는 미니게임</h2></div><span class="library-count">3 GAMES</span></div><div class="solo-grid">
 <a class="solo-tile pup" href="save-pup.html"><div class="solo-art"><svg viewBox="0 0 240 145" aria-hidden="true"><rect x="0" y="0" width="240" height="145" rx="15" fill="#cde9c6"/><path d="M0 129H240V145H0Z" fill="#a5754c"/><path d="M69 129V70Q69 43 120 43Q171 43 171 70V129" fill="none" stroke="#355855" stroke-width="6" stroke-linecap="round"/><g fill="#a45c35"><ellipse cx="99" cy="94" rx="12" ry="20"/><ellipse cx="141" cy="94" rx="12" ry="20"/></g><circle cx="120" cy="105" r="24" fill="#f2bc72" stroke="#8b5437" stroke-width="2"/><ellipse cx="120" cy="114" rx="14" ry="9" fill="#ffe5b7"/><g fill="#342a28"><circle cx="111" cy="100" r="3.5"/><circle cx="129" cy="100" r="3.5"/><ellipse cx="120" cy="108" rx="4" ry="3"/></g><g fill="#ffcf4e" stroke="#634d32" stroke-width="2"><ellipse cx="40" cy="46" rx="10" ry="7"/><ellipse cx="195" cy="74" rx="10" ry="7"/><ellipse cx="184" cy="27" rx="10" ry="7"/></g><g stroke="#634d32" stroke-width="3"><path d="M37 40v12m6-12v12M192 68v12m6-12v12M181 21v12m6-12v12"/></g></svg></div><div class="solo-info"><small>DRAW PUZZLE · 30 STAGES</small><strong>멍멍이 구하기</strong><span>선을 그려 꿀벌 공격을 막아요.</span><b>바로 플레이 ↗</b></div></a>
 <a class="solo-tile survival" href="solo-rpg.html?mode=survival"><div class="solo-art"><svg viewBox="0 0 240 145" aria-hidden="true"><rect width="240" height="145" rx="15" fill="#35594d"/><g fill="#76ce8b" stroke="#26443c" stroke-width="2"><circle cx="43" cy="35" r="16"/><circle cx="190" cy="42" r="18"/><circle cx="55" cy="115" r="20"/></g><circle cx="193" cy="113" r="23" fill="#bc8de1" stroke="#513a68" stroke-width="2"/><g fill="#26364c"><path d="M36 31h4v6h-4zm10 0h4v6h-4zm146 5h4v6h-4zm-12 0h4v6h-4zm-129 73h4v6h-4zm10 0h4v6h-4zm127-3h5v7h-5zm-14 0h5v7h-5z"/></g><g transform="translate(120 75)"><circle r="29" fill="#293d4a" opacity=".6"/><rect x="-17" y="-25" width="34" height="40" rx="7" fill="#9cc5e1"/><rect x="-12" y="-16" width="24" height="17" rx="4" fill="#e8c38c"/><path d="M18 15l17-38" stroke="#f5dfa5" stroke-width="6"/><path d="M18 3l16 7" stroke="#b58d52" stroke-width="5"/></g><g fill="#8cf4e5"><path d="M84 56l5 7-5 7-5-7zM157 91l5 7-5 7-5-7zM145 27l5 7-5 7-5-7z"/></g><path d="M120 37A39 39 0 0 1 154 94" fill="none" stroke="#e8f4ff" stroke-width="4" stroke-dasharray="13 6"/></svg></div><div class="solo-info"><small>ACTION RPG · 3 MIN</small><strong>미니 서바이벌 RPG</strong><span>자동 공격, 레벨업, 보스전.</span><b>바로 플레이 ↗</b></div></a>
@@ -354,7 +409,7 @@ let mode='', peer=null, upstream=null, connections=new Map(), me='', state=null,
 const token=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),n=>n.toString(16).padStart(2,'0')).join('');
 const random=n=>{const a=new Uint32Array(1), limit=4294967296-4294967296%n;do{crypto.getRandomValues(a)}while(a[0]>=limit);return a[0]%n};
 const hash=new URLSearchParams(location.hash.slice(1)), incoming=hash.get('room'); if(hash.get('group'))$('group').value=hash.get('group').slice(0,28);else if(location.hash&&!incoming){try{$('group').value=decodeURIComponent(location.hash.slice(1)).slice(0,28)}catch(e){}}
-if(incoming){$('join').classList.remove('hidden');$('create').classList.add('hidden');$('group').readOnly=true;$('entryNotice').textContent='초대 링크를 받았어요. 닉네임을 입력하고 입장하세요.'}
+if(incoming){document.body.classList.add('invited');$('join').classList.remove('hidden');$('create').classList.add('hidden');$('group').readOnly=true;$('entryNotice').textContent='초대 링크를 받았어요. 닉네임을 입력하고 입장하세요.'}
 
 const arcadeThemes={
  draw:['#ffcf7b','#a84765','#513350','LUCK','<rect x="42" y="36" width="103" height="76" rx="12" fill="#fff0c1" stroke="#693953" stroke-width="3" transform="rotate(-12 94 74)"/><rect x="74" y="42" width="103" height="76" rx="12" fill="#ff8d90" stroke="#693953" stroke-width="3" transform="rotate(13 125 80)"/><path d="M125 52l9 17 19 3-14 14 3 19-17-9-17 9 3-19-14-14 19-3z" fill="#fff4c9" stroke="#693953" stroke-width="2"/>'],

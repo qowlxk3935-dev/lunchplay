@@ -2,6 +2,11 @@
  * Cards and selections remain host-private. All exchanges in a turn resolve atomically.
  */
 const RIFT_PAIR_ROUNDS=12,RIFT_PAIR_PICK_MS=9000,RIFT_PAIR_REVEAL_MS=2400;
+const RIFT_PAIR_ITEMS=[
+ {icon:'◆',name:'리프트 코어'}, {icon:'👓',name:'안경'}, {icon:'📕',name:'책'},
+ {icon:'🥬',name:'양배추'}, {icon:'☕',name:'컵'}, {icon:'☂️',name:'우산'},
+ {icon:'🔑',name:'열쇠'}, {icon:'⏰',name:'알람시계'}
+];
 function riftPairActive(x=state.extra){return x.roster.filter(p=>p.hp>0&&!p.escaped)}
 function riftPairDeal(ids){
  // Two random rings give each racer four distinct numeric cards; every value occurs
@@ -27,7 +32,7 @@ function riftPairStart(){
  state.extra={mode:'pair',stage:'pick',step:0,wave:0,moveWave:0,speed:0,deadline:0,
   roster:roster.map((p,i)=>({id:p.id,name:p.name,bot:!!p.bot,color:RIFT_COLORS[i],pos:3,hp:3,escaped:false,escapeTurn:0,eliminated:0})),
   handCounts:{},pickers:[],targets:{},shuffled:[],reveal:[],duelNext:null,loser:null,lossReason:'',coreHolder:null};
- extraSecret={hands:riftPairDeal(roster.map(p=>p.id)),choices:Object.create(null),lastIncoming:Object.create(null),
+ extraSecret={hands:riftPairDeal(roster.map(p=>p.id)),choices:Object.create(null),lastIncoming:Object.create(null),lastResult:Object.create(null),
   speeds:roster.length>=6?[1,1,1,1,1,2,2,2,2,3,3,3]:roster.length===5?[1,1,1,1,2,2,2,2,3,3,3,3]:[1,1,1,2,2,2,2,3,3,3,3,4]};
  riftPairCounts();riftPairOpen();
 }
@@ -36,7 +41,7 @@ function riftPairCounts(){
  x.handCounts=Object.fromEntries(x.roster.map(p=>[p.id,q.hands[p.id].length]));
 }
 function riftPairPrivate(id){
- const q=extraSecret;return {hand:(q?.hands[id]||[]).slice(),selected:q?.choices[id]??null,incoming:q?.lastIncoming[id]??null};
+ const q=extraSecret;return {hand:(q?.hands[id]||[]).slice(),selected:q?.choices[id]??null,incoming:q?.lastIncoming[id]??null,lastResult:q?.lastResult?.[id]?{...q.lastResult[id]}:null};
 }
 function riftPairOpen(){
  const x=state.extra,q=extraSecret,active=riftPairActive(x),ids=active.map(p=>p.id);
@@ -105,7 +110,12 @@ function riftPairResolve(){
   if(hit){p.hp--;p.pos=x.wave+1;if(p.hp===0)p.eliminated=x.step}
   // Only the already discarded pair is public. Core / non-matching card identities
   // and every unrevealed hand remain private until the match has ended.
-  return {id:p.id,from,to:p.pos,rawTo,move,hit,oldHp,hp:p.hp,matched:duplicate?draw:null,escaped:p.escaped,drawn:Object.hasOwn(incoming,p.id)};
+  const drawn=Object.hasOwn(incoming,p.id);
+  if(drawn) {
+   q.lastResult ||= Object.create(null);
+   q.lastResult[p.id]={step:x.step,card:draw,matched:duplicate,move,hit,escaped:p.escaped};
+  }
+  return {id:p.id,from,to:p.pos,rawTo,move,hit,oldHp,hp:p.hp,matched:duplicate?draw:null,escaped:p.escaped,drawn};
  });
  riftPairCounts();broadcast();
  extraLater(()=>{
@@ -131,11 +141,22 @@ function riftPairRank(x){
   (a.escaped&&b.escaped?a.escapeTurn-b.escapeTurn:b.hp-a.hp||x.handCounts[a.id]-x.handCounts[b.id]||b.pos-a.pos));
 }
 function riftPairRuleText(){
- return '각자 숫자 카드 4장(한 명은 리프트 코어도 1장)을 가지고 시작합니다. 다음 참가자의 뒷면 카드 한 장을 골라 동시에 교환합니다. 뽑은 카드와 가진 카드의 숫자가 같으면 두 장을 버리고 4칸 전진, 짝이 없으면 1칸 전진합니다. 코어는 짝이 없습니다. 카드를 모두 비우면 안전하게 탈출합니다. 마지막 두 명은 번갈아 한 장씩 뽑습니다. 붕괴선에 닿으면 실드가 1개 감소하고, 실드 0이 되거나 마지막까지 카드가 남은 사람이 패배합니다. 최대 12턴, 제한 시간 종료 시 자동 선택. 12턴 이후에도 여러 명 남으면 실드가 적은 사람 → 카드가 많은 사람 → 거리가 짧은 사람 → 코어 보유자 순으로 패배합니다. 완전히 같으면 무작위 결정합니다.';
+ return '각자 사물 카드 4장(한 명은 리프트 코어도 1장)을 가지고 시작합니다. 다음 참가자의 뒷면 카드 한 장을 골라 동시에 교환합니다. 뽑은 카드와 남은 카드의 사물이 같으면 두 장을 버리고 4칸 전진, 짝이 없으면 1칸 전진합니다. 코어는 짝이 없습니다. 카드를 모두 비우면 안전하게 탈출합니다. 마지막 두 명은 번갈아 한 장씩 뽑습니다. 붕괴선에 닿으면 실드가 1개 감소하고, 실드 0이 되거나 마지막까지 카드가 남은 사람이 패배합니다. 최대 12턴, 제한 시간 종료 시 자동 선택. 12턴 이후에도 여러 명 남으면 실드가 적은 사람 → 카드가 많은 사람 → 거리가 짧은 사람 → 코어 보유자 순으로 패배합니다. 완전히 같으면 무작위 결정합니다.';
 }
 function riftPairCard(n){
+ const item=RIFT_PAIR_ITEMS[n];
  return n===0?'<span class="rift-pair-face core" aria-label="짝 없는 리프트 코어"><small>CORE</small><strong>◆</strong><em>짝 없음</em></span>':
- '<span class="rift-pair-face" data-pair-num="'+n+'" aria-label="숫자 '+n+'"><small>PAIR</small><strong>'+n+'</strong><em>◇ ◇</em></span>';
+ '<span class="rift-pair-face" data-pair-num="'+n+'" aria-label="'+item.name+' 카드"><small>PAIR</small><strong>'+item.icon+'</strong><em>'+item.name+'</em></span>';
+}
+function riftPairPersonal(result,live){
+ if(!result||!RIFT_PAIR_ITEMS[result.card])return '';
+ const item=RIFT_PAIR_ITEMS[result.card],matched=result.matched,core=result.card===0;
+ const title=matched?'짝 맞춤 성공!':core?'코어 획득 · 짝 없음':'짝 없음';
+ const detail=matched?'같은 사물 두 장을 버렸어요.':core?'짝이 없는 리프트 코어예요.':'같은 사물이 없어 카드를 보관해요.';
+ return '<section class="rift-draw-result '+(matched?'success':core?'core-draw':'miss')+(live?' live':' compact')+'" role="status" aria-label="'+(live?'이번 턴':'최근')+' 뽑기 결과">'+
+  '<div class="rift-draw-cards">'+riftPairCard(result.card)+(matched?riftPairCard(result.card):'')+'</div>'+
+  '<div class="rift-draw-copy"><small>'+ (live?'내가 뽑은 카드':'최근 뽑기 · '+result.step+'턴')+' · '+item.name+'</small><b>'+ (matched?'✓ ':core?'◆ ':'× ')+title+'</b><span>'+detail+(result.hit?' · 실드 −1':'')+(result.escaped?' · 탈출 성공!':'')+'</span></div>'+
+  '<div class="rift-draw-move">+'+result.move+'<small>칸</small></div></section>';
 }
 function riftPairRender(host){
  const done=state.phase==='done',x=state.extra,active=riftPairActive(x),pick=x.stage==='pick',priv=done?null:host?riftPairPrivate(me):state.private,
@@ -144,6 +165,8 @@ function riftPairRender(host){
  let h='<h2>리프트 러시 <span class="rift-title-eng">PAIR SURVIVAL</span></h2><div class="rift-ui rift-pair-ui">';
  h+='<div class="rift-mode-live"><span>PAIR SURVIVAL</span><b>'+(done?'경기 종료':active.length===2?'최종 2인 · 번갈아 뽑기':'동시 카드 교환')+'</b></div>';
  h+='<div class="rift-top"><div><span class="rift-kicker">TURN</span><strong>'+x.step+'<small> / '+RIFT_PAIR_ROUNDS+'</small></strong></div><div class="rift-speed"><span class="rift-kicker">붕괴선 이동</span><strong>+'+x.speed+' <small>칸</small></strong></div><div><span class="rift-kicker">남은 인원</span><strong>'+active.length+' <small>/ '+x.roster.length+'</small></strong></div><div><span class="rift-kicker">'+(pick?'선택 시간':'상태')+'</span><strong id="riftTime">'+(pick?'9초':done?'종료':'이동 중')+'</strong></div></div>';
+ const last=priv?.lastResult;
+ if(!done&&last)h+=riftPairPersonal(last,!pick&&last.step===x.step);
  h+='<div class="rift-window"><canvas id="riftCanvas" role="img" aria-label="호버카 위치와 붕괴선"></canvas><div class="rift-maplegend"><i></i> 붕괴선 <i class="safe"></i> 안전 구간</div>'+(done?'<div class="rift-finish rift-loss"><b>⚠ '+esc(state.result)+'</b><span>페어 서바이벌 종료</span></div>':'')+'</div>';
  h+='<div class="rift-roster">'+rank.map((p,i)=>{
   const m=x.reveal.find(r=>r.id===p.id),status=p.id===x.loser?'패배':p.escaped?'탈출 ✓':p.hp===0?'실드 0':m?.hit?'⚠ −1':m?.matched?'짝 +4':m?'+'+m.move:state.submitted.includes(p.id)?'✓':'…';
@@ -162,9 +185,8 @@ function riftPairRender(host){
   }else{
    h+='<div class="rift-choose-head"><b>카드 교환 결과</b><span>다음 턴 준비 중</span></div><div class="rift-reveal rift-pair-reveal">'+x.reveal.map(m=>{
     const p=x.roster.find(a=>a.id===m.id),label=m.escaped?'탈출 성공':m.hit?'실드 −1':m.matched?'짝 맞춤 성공':m.drawn?'짝 없음':'카드 내줌';
-    return '<div style="--rc:'+p.color+'" class="'+(m.hit?'hit':m.escaped?'escaped':m.matched?'matched':'')+'"><small>'+esc(p.name)+'</small><b>'+(m.matched?'<span class="rift-pair-token">'+m.matched+'</span><span class="rift-pair-token twin">'+m.matched+'</span>':'<span class="rift-pair-token mystery">?</span>')+' <span>+ '+m.move+'칸</span></b><em>'+label+'</em></div>'
+    return '<div style="--rc:'+p.color+'" class="'+(m.hit?'hit':m.escaped?'escaped':m.matched?'matched':'')+'"><small>'+esc(p.name)+'</small><b>'+(m.matched?'<span class="rift-pair-token">'+RIFT_PAIR_ITEMS[m.matched].icon+'</span><span class="rift-pair-token twin">'+RIFT_PAIR_ITEMS[m.matched].icon+'</span>':'<span class="rift-pair-token mystery">?</span>')+' <span>+ '+m.move+'칸</span></b><em>'+label+'</em></div>'
    }).join('')+'</div>';
-   if(priv?.incoming!==null&&priv?.incoming!==undefined)h+='<div class="rift-personal-draw">내가 뽑은 카드: <strong>'+(priv.incoming===0?'◆ 리프트 코어':priv.incoming)+'</strong></div>';
   }
   if(mine&&!mine.escaped&&mine.hp>0){
    h+='<div class="rift-choose-head rift-own-head"><b>내 카드 <span>'+hand.length+'장</span></b>'+(pick?'<button type="button" class="rift-shuffle" data-extra="rift-pair-shuffle" data-value="" '+(!riftPairCanShuffle(me)?'disabled':'')+'>↻ 카드 섞기</button>':'')+'</div><div class="rift-own-hand" aria-label="내 카드">'+hand.map(riftPairCard).join('')+'</div>';

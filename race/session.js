@@ -10,7 +10,30 @@ import {
   drive,
   distance,
   angleDelta,
+  keys,
+  heading,
+  clamp,
+  SPAWN,
 } from './world.js';
+
+const rivals = ['루나', '제로', '카이', '노바', '아라', '레오', '솔'];
+
+// Aim ahead along the current street, braking before the next corner.
+// Bots submit the same controls as players and use the same physics.
+function botInput({ car, next, index }, gates) {
+  const gate = gates[next];
+  const previous = gates[next - 1] || SPAWN;
+  const lane = ((index % 4) - 1.5) * 2.1;
+  const target = previous.x === gate.x
+    ? { x: gate.x + lane, z: car.z + clamp(gate.z - car.z, -22, 22) }
+    : { x: car.x + clamp(gate.x - car.x, -22, 22), z: gate.z + lane };
+  const error = angleDelta(heading(car, target), car.a + car.steer * 0.12);
+  const turn = Math.abs(error) < 0.08 ? 0 : error > 0 ? keys.right : keys.left;
+  const corner = distance(car, gate) < 45 || Math.abs(error) > 0.27;
+  const speed = corner ? 19 : 26 + ((index * 5) % 7) * 2.5;
+  const pedal = car.speed < speed ? keys.gas : car.speed > speed + 1 ? keys.reverse : 0;
+  return turn | pedal;
+}
 
 const HOST = 'host';
 const now = () => performance.now() / 1000;
@@ -135,7 +158,7 @@ export class Session {
   }
 
   broadcast() {
-    if (!this.host || this.drivers.length === 1) return;
+    if (!this.host || !this.net || this.drivers.length === 1) return;
     this.lastFrame = now();
     this.net.broadcast(
       {
@@ -143,8 +166,9 @@ export class Session {
         round: this.round,
         course: this.courseId,
         elapsed: this.elapsed,
-        drivers: this.drivers.map(({ id, name, index, car, next, finish, reset, buttons }) => ({
+        drivers: this.drivers.map(({ id, name, index, car, next, finish, reset, buttons, bot }) => ({
           id,
+          bot,
           name,
           index,
           car,
@@ -155,7 +179,7 @@ export class Session {
         })),
         results: this.results,
       },
-      this.drivers.slice(1).map((p) => p.id)
+      this.drivers.filter((p) => p.id !== HOST && !p.bot).map((p) => p.id)
     );
   }
 
@@ -198,8 +222,16 @@ export class Session {
     if (newResults) this.event('results');
   }
 
-  setCourse(id) {
+  setCourse(id, botCount = this.drivers.filter((p) => p.bot).length) {
     if (!this.host) return;
+    this.drivers = this.drivers.filter((p) => !p.bot);
+    if (id !== FREE) {
+      const slots = Array.from({ length: MAX_PLAYERS }, (_, i) => i)
+        .filter((i) => !this.drivers.some((p) => p.index === i));
+      for (const slot of slots.slice(0, botCount)) {
+        this.drivers.push({ ...driver('bot-' + slot, rivals[slot - 1] + ' (봇)', slot), bot: true });
+      }
+    }
     this.courseId = id;
     this.results = null;
     this.round++;
@@ -256,7 +288,8 @@ export class Session {
       dt -= step;
       for (const p of this.drivers) {
         if (p.finish) continue;
-        if (this.host && time - p.lastSeen > 0.75) p.buttons = 0;
+        if (this.host && p.bot) p.buttons = botInput(p, this.course.gates);
+        else if (this.host && time - p.lastSeen > 0.75) p.buttons = 0;
         const hit = drive(p.car, p === me ? this.buttons : p.buttons, step);
         if (p === me && hit) this.event('impact');
         if (!this.host || !this.course) continue;

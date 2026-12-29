@@ -10,6 +10,7 @@ import {
   keys,
   PAINT,
   FREE,
+  MAX_PLAYERS,
   RACE_SECONDS,
   angleDelta,
   SPAWN,
@@ -223,13 +224,23 @@ function options() {
   if ($('standings')) $('standings').onclick = results;
   if ($('stop')) $('stop').onclick = () => session.setCourse(FREE);
 }
-function chooseCourse() {
+function chooseCourse(count = 0) {
+  const seats = MAX_PLAYERS - session.drivers.length;
   openPanel(
     'courses',
-    session.drivers.length > 1 ? '팀 레이스' : '타임 어택',
+    '레이스 설정',
     `
-    <p>출발 후 3분 안에 표시된 게이트를 순서대로 통과하세요. ${session.drivers.length > 1 ? '코스를 선택하면 전원이 출발선에 모여요.' : '혼자 달리며 최고 기록에 도전하세요.'}</p>`
+    <label class="row">상대 봇
+      <select id="bots" class="glass" ${seats ? '' : 'disabled'}></select>
+    </label>
+    <p>코스를 선택하면 출발해요. 3분 안에 게이트를 순서대로 통과하세요.</p>`
   );
+  const bots = $('bots');
+  for (let i = 0; i <= seats; i++) {
+    const solo = session.drivers.length === 1;
+    bots.add(new Option(i ? i + '대' : solo ? '없음 · 타임 어택' : '없음 · 팀원만', i));
+  }
+  bots.value = Math.min(count, seats);
   courses.forEach((course, id) => {
     const button = document.createElement('button');
     button.className = 'option';
@@ -239,7 +250,7 @@ function chooseCourse() {
       ${record ? '<small>개인 최고 ' + formatTime(record) + '</small>' : ''}</span>
       <svg><use href="#arrow"/></svg>`;
     drawMap(button.querySelector('canvas'), course);
-    button.onclick = () => session.setCourse(id);
+    button.onclick = () => session.setCourse(id, Number(bots.value));
     content.append(button);
   });
 }
@@ -288,6 +299,7 @@ function handleEvent(event, message) {
   }
   if (event === 'roster') {
     if (modal === 'team') teamPanel();
+    else if (modal === 'courses') chooseCourse(Number($('bots').value));
     else if (message) notify(message);
   }
   if (event === 'leave') {
@@ -334,7 +346,7 @@ function updateHud() {
     : session.host
       ? '자유 주행'
       : '자유 주행 · 방장 대기';
-  $('partyText').textContent = session.room ? '팀원 ' + drivers.length + '/8' : '팀원 초대';
+  $('partyText').textContent = session.room ? '팀원 ' + drivers.filter((d) => !d.bot).length + '/8' : '팀원 초대';
   $('team').disabled = !!course && !session.room;
   $('start').hidden = !session.results && (!session.host || !!course);
   const action = session.results ? '결과 보기' : '레이스 시작';

@@ -798,3 +798,11 @@ dialog::backdrop {
     top: 38%;
   }
 }
+#bots {
+  padding: 9px 12px;
+  min-width: 150px;
+  border-radius: 9px;
+  font: inherit;
+  font-weight: 700;
+  color: var(--cyan);
+}

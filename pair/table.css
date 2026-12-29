@@ -111,3 +111,29 @@ html.lp-pair-active,html.lp-pair-active body,html.lp-pair-active #roomGames,html
 }
 @media(max-width:760px){#roomGames>#arena[data-game=pairtable][data-phase=playing],#roomGames>#arena[data-game=pairtable][data-phase=done]{padding:5px}.pt-ui{padding:5px;border-radius:11px}}
 @media(prefers-reduced-motion:reduce){.pt-progress i,.pt-slot{transition:none}}
+
+/* Original illustrated vegetable friends and the one masked-wolf joker.
+   The art is shared by hand cards, the 3D flip, results and library cover. */
+.pt-card.face{gap:3px;padding:7px 4px 6px}
+.pt-card.face small,.pt-card.face em{flex:none}
+.pt-art{display:block;object-fit:contain;object-position:center;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.pt-card.face .pt-art{width:100%;height:0;min-height:0;flex:1 1 0;filter:drop-shadow(0 2px 1px #534d332b)}
+.pt-card.face[data-object="1"]{background:radial-gradient(ellipse at 50% 42%,#f5f9dc,#d8e7ae);border-color:#efefc7;color:#395528}
+.pt-card.face[data-object="2"]{background:radial-gradient(ellipse at 50% 42%,#fff2dc,#e7c2ce);border-color:#f7ddc9;color:#633a4b}
+.pt-card.face[data-object="3"]{background:radial-gradient(ellipse at 50% 42%,#f3fae2,#bfdccb);border-color:#dff1d0;color:#315a42}
+.pt-card.face[data-object="4"]{background:radial-gradient(ellipse at 50% 42%,#fff3d5,#efd19b);border-color:#fff0c7;color:#78532e}
+.pt-card.face[data-object="5"]{background:radial-gradient(ellipse at 50% 42%,#f5e9f7,#d3bedf);border-color:#e9dbf2;color:#583c68}
+.pt-card.face[data-object="6"]{background:radial-gradient(ellipse at 50% 42%,#f0f8db,#c3d5a7);border-color:#e4efc8;color:#345a30}
+.pt-card.face[data-object="7"]{background:radial-gradient(ellipse at 50% 42%,#fff3de,#f1c0af);border-color:#ffdcd0;color:#833c35}
+.pt-card.face.joker{background:radial-gradient(ellipse at 50% 43%,#9e879d 0%,#6b526f 58%,#44354f 100%);color:#fff1d8;border-color:#e1bbdf;box-shadow:0 3px 0 #392941,0 6px 12px #1e2c2588}
+.pt-card.face.joker small{color:#ffe2aa;letter-spacing:.17em}
+.pt-mini-art{width:52px;height:52px;flex:0 0 52px;filter:drop-shadow(0 2px 2px #132a22a0)}
+.pt-result-chip.joker{background:#4f3d62;border-color:#d9bce9}
+.pt-finish-art{width:52px;height:52px;filter:drop-shadow(0 2px 3px #20182e88)}
+.pt-cover-art i{overflow:hidden;padding:2px}
+.pt-cover-art i .pt-art{width:100%;height:100%}
+@container(max-width:500px){
+ .pt-seat.own .pt-card.face{padding:5px 2px 4px;gap:2px}
+ .pt-mini-art{width:44px;height:44px;flex-basis:44px}
+ .pt-finish-art{width:44px;height:44px}
+}

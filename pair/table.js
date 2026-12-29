@@ -1,6 +1,6 @@
 /* Pair Table — original simultaneous drawing and matching, played around a table.
    Only the host stores hands. Each guest receives only their own cards and exchange. */
-const PT_ITEMS=[['🌙','외톨이 달'],['👓','안경'],['📕','책'],['🥬','양배추'],['☕','컵'],['☂️','우산'],['🔑','열쇠'],['⏰','알람시계']];
+const PT_ITEMS=[['wolf','도둑 늑대'],['cabbage','양배추'],['sweet-potato','고구마'],['cucumber','오이'],['carrot','당근'],['eggplant','가지'],['broccoli','브로콜리'],['pepper','파프리카']];
 const PT_ROUNDS=16,PT_PICK_MS=12000,PT_REVEAL_MS=4700;
 const PT_BOTS=['루미','코코','픽스','보라','제로'];
 function ptActive(x=state.extra){return x.roster.filter(p=>!p.empty)}
@@ -13,7 +13,10 @@ function ptDeal(ids){
  }}
  h[ids[random(ids.length)]].push(0);ids.forEach(id=>h[id]=partyShuffle(h[id]));return h;
 }
-function ptStart(){
+// Warm the eight original character assets before the first animation.
+let ptArtCache=null;
+function ptPreload(){if(ptArtCache||typeof Image==='undefined')return;ptArtCache=PT_ITEMS.map(([key])=>{const i=new Image();i.src='pair/art/'+key+'.webp?v=1';return i})}
+function ptStart(){ptPreload();
  if(state.players.length>6){notice('페어 테이블은 최대 6명까지 참여할 수 있어요.');return}
  const people=state.players.map(p=>({...p,bot:mode==='demo'&&p.id.startsWith('bot')}));
  if(mode==='host')for(let i=0;i<Math.max(0,3-state.players.length);i++)people.push({id:'pt-bot-'+i,name:PT_BOTS[i]+' (봇)',bot:true});
@@ -67,10 +70,11 @@ function ptResolve(){
   return {id,matched:matched?draw:null,drawn:draw!==null,empty:p.empty,beforeCount:e.before.length,count:q.hands[id].length};
  });
  ptCounts();broadcast();
- extraLater(()=>{const remaining=ptActive(x);if(remaining.length===1||x.step>=PT_ROUNDS){const loser=x.roster.find(p=>q.hands[p.id].includes(0));x.loser=loser.id;x.reason=remaining.length===1?'last':'limit';x.stage='finish';partyEnd(loser.name+' · 외톨이 달 보유!');return}ptOpen()},PT_REVEAL_MS);return true;
+ extraLater(()=>{const remaining=ptActive(x);if(remaining.length===1||x.step>=PT_ROUNDS){const loser=x.roster.find(p=>q.hands[p.id].includes(0));x.loser=loser.id;x.reason=remaining.length===1?'last':'limit';x.stage='finish';partyEnd(loser.name+' · 도둑 늑대 보유!');return}ptOpen()},PT_REVEAL_MS);return true;
 }
-function ptRule(){return '각자 사물 카드 4장, 한 사람에게는 짝이 없는 외톨이 달 카드가 추가로 주어집니다. 다음 참가자의 카드 한 장을 동시에 뽑아요. 내 손에 같은 사물이 있으면 두 장을 버립니다. 손패를 모두 비우면 성공! 마지막 두 명은 번갈아 뽑고 마지막으로 달 카드를 가진 사람이 패배합니다. 턴마다 12초 선택 시간이 주어지며, 최대 16턴 후에도 남은 사람이 여럿이면 외톨이 달 보유자가 패배합니다. 상대가 선택하기 전에 내 손패를 한 번 섞을 수 있어요.'}
-function ptFace(n){const [icon,name]=PT_ITEMS[n];return '<span class="pt-card face '+(n===0?'moon':'')+'" data-object="'+n+'" aria-label="'+name+' 카드"><small>'+(n===0?'MOON':'PAIR')+'</small><strong>'+icon+'</strong><em>'+name+'</em></span>'}
+function ptRule(){return '각자 채소 카드 4장, 한 사람에게는 짝이 없는 도둑 늑대 카드가 추가로 주어집니다. 다음 참가자의 카드 한 장을 동시에 뽑아요. 내 손에 같은 채소가 있으면 두 장을 버립니다. 손패를 모두 비우면 성공! 마지막 두 명은 번갈아 뽑고 마지막으로 늑대 카드를 가진 사람이 패배합니다. 턴마다 12초 선택 시간이 주어지며, 최대 16턴 후에도 남은 사람이 여럿이면 도둑 늑대 보유자가 패배합니다. 상대가 선택하기 전에 내 손패를 한 번 섞을 수 있어요.'}
+function ptArt(n,cls=''){const [key,name]=PT_ITEMS[n];return '<img class="pt-art '+cls+'" src="pair/art/'+key+'.webp?v=1" alt="'+name+'" draggable="false">'}
+function ptFace(n){const [,name]=PT_ITEMS[n];return '<span class="pt-card face '+(n===0?'joker':'')+'" data-object="'+n+'" aria-label="'+name+' 카드"><small>'+(n===0?'JOKER':'PAIR')+'</small>'+ptArt(n)+'<em>'+name+'</em></span>'}
 function ptBack(){return '<span class="pt-card back" aria-hidden="true"><i>✦</i><small>PAIR</small></span>'}
 function ptFan(cards,own,selectable=false,selected=null){
  const a=Array.isArray(cards)?cards:Array.from({length:cards},()=>null);
@@ -86,11 +90,11 @@ function ptSeat(p,layout,x,priv,ex,pick,done){
  return '<div class="'+cls+'" data-seat-index="'+p.seat+'" style="--cards:'+Math.max(1,count)+'" aria-label="'+esc(p.name)+'">'+label+
   '<div class="pt-fan" '+(own?'id="ptOwnFan"':'')+'>'+ptFan(cards,own&&!done,selectable,selected)+'</div></div>';
 }
-function ptLast(last,live=false){if(!last)return '';let [icon,name]=PT_ITEMS[last.card];return '<div class="pt-result-chip '+(last.matched?'matched':last.card===0?'moon':'')+'"><strong>'+icon+'</strong><div><small>'+(live?'뽑은 카드':'최근 뽑기 · '+last.step+'턴')+' · '+name+'</small><b>'+(last.matched?'짝 맞춤 성공!':last.card===0?'외톨이 달을 뽑았어요':'짝 없음')+(last.empty?' · 손패 완료!':'')+'</b></div></div>'}
+function ptLast(last,live=false){if(!last)return '';let [,name]=PT_ITEMS[last.card];return '<div class="pt-result-chip '+(last.matched?'matched':last.card===0?'joker':'')+'">'+ptArt(last.card,'pt-mini-art')+'<div><small>'+(live?'뽑은 카드':'최근 뽑기 · '+last.step+'턴')+' · '+name+'</small><b>'+(last.matched?'짝 맞춤 성공!':last.card===0?'도둑 늑대를 뽑았어요':'짝 없음')+(last.empty?' · 손패 완료!':'')+'</b></div></div>'}
 function ptRender(host){
  const idle=state.phase==='idle',done=state.phase==='done',x=state.extra;
- let h='<h2>🌙 페어 테이블 <span class="pt-title-en">PAIR TABLE</span></h2><div class="pt-ui">';
- if(idle)return h+'<div class="pt-intro"><div class="pt-intro-felt"><span class="pt-intro-cards">'+ptFace(1)+ptFace(1)+ptFace(0)+'</span></div><div><h3>마지막 달 카드를 피하세요</h3><p>사물 카드를 뽑고 짝을 버리는 테이블 게임. 카드가 없는 사람이 먼저 성공합니다.</p><small>3–6명 · 봇 지원 · 약 2~5분</small></div></div>'+(host?'<button class="btn pt-start" data-action="start">테이블에 앉기 →</button>':'<div class="note">방장이 게임을 시작합니다.</div>')+'</div>';
+ let h='<h2>🥬 페어 테이블 <span class="pt-title-en">PAIR TABLE</span></h2><div class="pt-ui">';
+ if(idle){ptPreload();return h+'<div class="pt-intro"><div class="pt-intro-felt"><span class="pt-intro-cards">'+ptFace(1)+ptFace(1)+ptFace(0)+'</span></div><div><h3>도둑 늑대를 피하세요</h3><p>채소 카드를 뽑고 짝을 버리는 테이블 게임. 카드가 없는 사람이 먼저 성공합니다.</p><small>3–6명 · 봇 지원 · 약 2~5분</small></div></div>'+(host?'<button class="btn pt-start" data-action="start">테이블에 앉기 →</button>':'<div class="note">방장이 게임을 시작합니다.</div>')+'</div>';}
  if(!x?.roster)return h+'</div>';
  const priv=done?null:host?ptPrivate(me):state.private,pick=x.stage==='pick',ex=!pick&&priv?.exchange?.step===x.step?priv.exchange:null,mine=x.roster.find(p=>p.id===me),picking=x.pickers.includes(me),locked=state.submitted.includes(me),target=x.roster.find(p=>p.id===x.targets[me]),active=ptActive(x),self=x.roster.findIndex(p=>p.id===me),seats=x.roster.slice(Math.max(0,self)).concat(x.roster.slice(0,Math.max(0,self))),opponents=seats.filter(p=>p.id!==me),focus=target||opponents.find(p=>x.targets[p.id]===me)||opponents.find(p=>p.id===x.loser)||opponents.find(p=>!p.empty)||opponents[0];
  const status=done?'게임 종료':ex?'카드를 교환합니다':!pick?'다른 참가자들의 카드 교환 중':mine?.empty?'모든 카드를 버렸어요! 관전 중':picking?(locked?'선택 완료 · 기다리는 중':target?.name+'의 카드 한 장을 골라 주세요'):'상대가 내 카드를 뽑는 차례';
@@ -99,10 +103,10 @@ function ptRender(host){
  h+='<div id="ptBoard" class="pt-board '+(ex?'exchanging ':'')+(done?'done':'')+'" data-exchange="'+(ex?'yes':'no')+'" data-step="'+x.step+'" data-round="'+state.round+'" data-players="'+seats.length+'"><div class="pt-felt" aria-hidden="true"></div>';
  h+='<div class="pt-opponents" aria-label="다른 참가자" style="--opponents:'+Math.max(1,opponents.length-1)+'">'+opponents.filter(p=>p.id!==focus?.id).map(p=>ptSeat(p,'compact',x,priv,ex,pick,done)).join('')+'</div>';
  h+='<div class="pt-target-stage">'+(focus?ptSeat(focus,'focus',x,priv,ex,pick,done):'')+'</div>';
- h+='<div class="pt-center"><div id="ptAnchor" class="pt-anchor"></div><div class="pt-center-label" id="ptCenterLabel">'+(pick?'✦':done?'🌙':'')+'</div><div id="ptCenterResult" class="pt-center-result">'+(done?'<div class="pt-finish"><strong>🌙</strong><b>'+esc(x.roster.find(p=>p.id===x.loser)?.name||'')+'</b><small>외톨이 달 보유 · 패배</small></div>':pick?ptLast(priv?.lastResult):'')+'</div></div>';
+ h+='<div class="pt-center"><div id="ptAnchor" class="pt-anchor"></div><div class="pt-center-label" id="ptCenterLabel">'+(pick?'✦':done?'🐺':'')+'</div><div id="ptCenterResult" class="pt-center-result">'+(done?'<div class="pt-finish">'+ptArt(0,'pt-finish-art')+'<b>'+esc(x.roster.find(p=>p.id===x.loser)?.name||'')+'</b><small>도둑 늑대 보유 · 패배</small></div>':pick?ptLast(priv?.lastResult):'')+'</div></div>';
  h+='<div class="pt-own-dock">'+(mine?ptSeat(mine,'own',x,priv,ex,pick,done):'')+'</div></div>';
  if(done){
-  h+='<div class="pt-final-note"><b>'+esc(state.result)+'</b><span>'+(x.reason==='limit'?'16턴 제한으로 달 보유자가 패배했어요.':'모든 다른 참가자가 손패를 비웠어요.')+'</span></div>'+(host?'<button class="btn pt-start" data-action="start">한 판 더 →</button>':'');
+  h+='<div class="pt-final-note"><b>'+esc(state.result)+'</b><span>'+(x.reason==='limit'?'16턴 제한으로 늑대 보유자가 패배했어요.':'모든 다른 참가자가 손패를 비웠어요.')+'</span></div>'+(host?'<button class="btn pt-start" data-action="start">한 판 더 →</button>':'');
  }else{
   h+='<div class="pt-controls"><span>'+(mine?.empty&&!ex?'✓ 손패 완료':pick?state.submitted.length+' / '+x.pickers.length+'명 선택 완료':'교환 결과를 확인하세요')+'</span>'+('<button type="button" class="pt-shuffle" data-extra="pt-shuffle" '+(!pick||mine?.empty||!ptCanShuffle(me)?'disabled':'')+'>↻ 내 카드 섞기</button>')+'</div>';
   if(host)h+='<button class="btn outline" data-action="reset">게임 취소</button>';
@@ -132,7 +136,7 @@ function ptMount(){
   x.roster.forEach(p=>{const s=seat(p.id);if(!s)return;if(p.id!==me)s.querySelector('.pt-fan').innerHTML=ptFan(x.handCounts[p.id],false);s.style.setProperty('--cards',Math.max(1,x.handCounts[p.id]));s.classList.toggle('empty',p.empty);s.querySelector('.pt-count').textContent=p.empty?'완료 ✓':x.handCounts[p.id]+'장'});
   root.classList.remove('exchanging');root.classList.add('settled');motion.settled=true;
   final.innerHTML=ex.incoming!==null?ptLast(priv.lastResult,true):'<div class="pt-result-chip"><div><small>'+esc(recipientName)+'에게 전달</small><b>'+(priv.hand.length?'카드를 내줬어요':'손패 완료!')+'</b></div></div>';
-  status.textContent=ex.matched?'✓ 짝이 맞아 두 장을 버렸어요!':ex.incoming===0?'외톨이 달을 받았어요.':ex.incoming!==null?'뽑은 카드를 내 손에 넣었어요.':'카드를 전달했어요.';
+  status.textContent=ex.matched?'✓ 짝이 맞아 두 장을 버렸어요!':ex.incoming===0?'도둑 늑대를 받았어요.':ex.incoming!==null?'뽑은 카드를 내 손에 넣었어요.':'카드를 전달했어요.';
   const count=document.getElementById('ptActiveCount');if(count)count.textContent=ptActive(x).length+' / '+x.roster.length;
  };
  const pause=ms=>new Promise(r=>setTimeout(r,ms));

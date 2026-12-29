@@ -1,0 +1,74 @@
+/* Rift Rush: compact 2D card HUD + illuminated isometric arena. */
+#arena[data-game="rift"]{--arena-accent:#287f91;--arena-light:#c6f5ed}
+#arena[data-game="rift"]>h2{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rift-title-eng{font-size:11px;font-weight:900;letter-spacing:.16em;color:#427786}
+.rift-ui{background:#101e30;color:#e7f6ff;border-radius:22px;padding:14px;overflow:hidden;border:1px solid #345167;box-shadow:0 10px 28px #071a2b32;text-align:left}
+.rift-intro{position:relative;border-radius:16px;overflow:hidden;background:linear-gradient(145deg,#1c4052,#0c192b)}
+.rift-intro-copy{position:absolute;z-index:1;top:18px;left:18px;pointer-events:none;text-shadow:0 2px 12px #061320}
+.rift-tag,.rift-kicker{font-size:10px;letter-spacing:.1em;font-weight:850;color:#9ec6d6;display:block}
+.rift-intro-copy h3{font-size:clamp(24px,4.5vw,42px);line-height:1.16;margin:8px 0;color:#f1fbff;font-weight:900}
+.rift-intro-copy p{font-size:12px;color:#c6dce9;max-width:210px;margin:4px 0 10px}
+.rift-intro-meta{display:flex;gap:6px;flex-wrap:wrap}
+.rift-intro-meta span{background:#173b4bd9;border:1px solid #64bac16b;border-radius:20px;padding:4px 8px;font-size:11px;color:#bffaf4;font-weight:750}
+.rift-window{position:relative;overflow:hidden;background:#0c1828;border-radius:14px;border:1px solid #2d475c}
+.rift-window canvas{display:block;width:100%;height:clamp(220px,34vw,350px);touch-action:none}
+.rift-intro .rift-window canvas{height:clamp(245px,40vw,360px)}
+.rift-intro .rift-window{border:0}
+.rift-quick-rule{display:flex;flex-direction:column;gap:4px;padding:13px 2px;color:#b0cbdc;font-size:12px}
+.rift-quick-rule b{font-size:15px;color:#6af3d7}
+.rift-start.btn{width:100%;margin-top:6px;background:linear-gradient(120deg,#48d2c6,#66a7e3);border:0;color:#0b2330;font-weight:900}
+.rift-top{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.rift-top>div{background:#182c40;border:1px solid #2e4960;border-radius:11px;padding:9px 8px;min-width:0}
+.rift-top strong{display:block;font-size:clamp(15px,2.7vw,25px);line-height:1.3;color:#eaf8fb;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rift-top strong small{font-size:11px;color:#9bb9c9;font-weight:750}
+.rift-top .rift-speed{background:#482c37;border-color:#945144}
+.rift-speed .rift-kicker,.rift-speed strong{color:#ffb590}
+.rift-maplegend{position:absolute;top:7px;right:8px;display:flex;gap:5px;align-items:center;font-size:10px;color:#bfd4e3;background:#081322bd;padding:5px 8px;border-radius:20px;pointer-events:none}
+.rift-maplegend i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff775a}
+.rift-maplegend .safe{background:#4ce4d1;margin-left:4px}
+.rift-roster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:10px 0}
+.rift-person{min-width:0;display:flex;align-items:center;gap:6px;padding:7px 7px;background:#182b3d;border:1px solid #294256;border-radius:9px;font-size:11px;color:#d9ecf5}
+.rift-person.mine{border-color:#64cfbe;background:#173e43}
+.rift-person.out{opacity:.5}
+.rift-rank{font-weight:850;width:11px;color:#9dbaca;text-align:center;flex:none}
+.rift-avatar{width:9px;height:16px;border-radius:3px;background:var(--rc);box-shadow:inset 0 2px 1px #fff8,0 2px 0 #0006;flex:none;transform:skewY(-12deg)}
+.rift-playername{min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:800}
+.rift-playername small{display:block;color:#a8c3d1;font-size:9px;font-weight:650}
+.rift-playername em{font-style:normal;color:#65e4c9;font-size:9px}
+.rift-hearts{display:flex;gap:2px;flex:none}
+.rift-hearts i{width:6px;height:10px;border-radius:2px;background:#30465e;transform:skewY(-10deg)}
+.rift-hearts i.on{background:#67e1c7;box-shadow:0 0 5px #67e1c744}
+.rift-status{font-weight:900;color:#7ee5cd;white-space:nowrap;font-size:10px;flex:none}
+.rift-status.hit{color:#ff9670}.rift-status.jam{color:#f2cd71}
+.rift-progress{height:5px;overflow:hidden;border-radius:10px;background:#2b4357;margin:10px 0}
+.rift-progress i{display:block;background:linear-gradient(90deg,#66b7ef,#67e9d1);height:100%;width:100%;transition:width .1s linear}
+.rift-choose-head{display:flex;justify-content:space-between;gap:6px;align-items:baseline;padding:5px 1px 7px}
+.rift-choose-head b{font-size:15px;color:#f3faff}.rift-choose-head span{font-size:11px;color:#a6c6d7}
+.rift-hand{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;perspective:500px;margin:4px 0 9px}
+.rift-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:3px;min-width:0;padding:8px 2px 6px;height:clamp(76px,11vw,117px);border-radius:9px;border:1px solid #9bdfed;background:linear-gradient(145deg,#d6fcfc 0%,#8bc8da 31%,#36849f 70%,#184863 100%);color:#083044;box-shadow:0 4px 0 #13354e,0 7px 8px #06121c88,inset 0 1px 2px #fff;transform:rotateX(5deg);transition:transform .16s ease,filter .16s;cursor:pointer;text-align:center;touch-action:manipulation}
+.rift-card small{font-size:clamp(6px,1.2vw,9px);font-weight:900;letter-spacing:.07em}
+.rift-card strong{font-size:clamp(27px,5vw,45px);line-height:1;font-weight:950}
+.rift-card span{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;width:66%;justify-content:center;min-height:12px}
+.rift-card span i{height:3px;border-radius:2px;background:#dffcff;box-shadow:0 0 2px #fff}
+.rift-card:not(:disabled):hover,.rift-card:not(:disabled):focus-visible{transform:translateY(-5px) rotateX(0);filter:brightness(1.15);outline:2px solid #96ffdf;outline-offset:2px}
+.rift-card:disabled:not(.selected){opacity:.45;cursor:default}
+.rift-card.selected{transform:translateY(-3px);border:2px solid #e7ffb5;box-shadow:0 4px 0 #4b9a76,0 0 15px #91f7cf}
+.rift-hint{margin:6px 0 3px;font-size:11px;line-height:1.5;color:#a8c8d9}
+.rift-reveal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.rift-reveal>div{padding:7px;background:#173248;border:1px solid var(--rc);border-radius:8px;min-width:0}
+.rift-reveal small,.rift-reveal em{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;font-style:normal;color:#c1d4df}
+.rift-reveal b{font-size:20px;color:var(--rc)}.rift-reveal b span{font-size:13px;color:#e8f1f5}
+.rift-reveal .hit{background:#462b35}.rift-reveal .hit em{color:#ffa18a}
+.rift-reveal .jam em{color:#fbd79a}
+.rift-finish{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0716248c;backdrop-filter:blur(2px);gap:4px;text-align:center;padding:15px}
+.rift-finish b{font-size:clamp(19px,4vw,31px);color:#e2ffde}.rift-finish span{color:#b1d5e2;font-size:12px}
+.rift-result{padding:12px;background:#244450;border-radius:12px;color:#c9f6eb;display:flex;flex-direction:column;gap:4px}.rift-result span{font-size:11px;color:#b5d0d9}
+.rift-rules{border-top:1px solid #324a5c;margin-top:12px;padding-top:9px;color:#aec8d6;font-size:12px;line-height:1.5}.rift-rules summary{cursor:pointer;font-weight:800;color:#d2e9ee}
+@media(max-width:600px){.rift-ui{padding:9px;border-radius:14px}.rift-top{gap:4px}.rift-top>div{padding:7px 5px}.rift-kicker{font-size:9px;letter-spacing:0}.rift-top strong small{font-size:9px}.rift-roster{gap:4px}.rift-person{gap:4px;padding:6px 4px}.rift-playername{font-size:10px}.rift-hearts i{width:5px}.rift-status{font-size:9px}.rift-hand{gap:4px}.rift-card{border-radius:6px}.rift-card strong{font-size:26px}.rift-card small{font-size:6px}.rift-window canvas{height:245px}.rift-intro-copy{top:12px;left:12px}.rift-maplegend{font-size:9px}.rift-reveal{gap:4px}}
+@media(max-width:350px){.rift-roster{grid-template-columns:1fr}.rift-hand{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.rift-card,.rift-progress i{transition:none}}
+
+.rift-cancel{display:block;margin:12px 0 0 auto;padding:5px 8px;border:1px solid #496477;border-radius:7px;background:transparent;color:#aac7d7;font-weight:750;font-size:11px;cursor:pointer}
+
+.rift-intro{display:grid;grid-template-columns:minmax(150px,.8fr) minmax(0,1.5fr);align-items:center}.rift-intro-copy{position:relative;top:auto;left:auto;padding:18px;z-index:1}.rift-intro .rift-window canvas{height:245px}.rift-intro .rift-window{margin:8px 8px 8px 0}.rift-intro-copy h3{font-size:clamp(23px,3vw,36px)}
+@media(max-width:600px){.rift-intro{grid-template-columns:1fr}.rift-intro-copy{padding:13px 13px 4px}.rift-intro-copy h3{font-size:25px}.rift-intro-copy p{max-width:none}.rift-intro .rift-window{margin:4px 8px 8px}.rift-intro .rift-window canvas{height:205px}}

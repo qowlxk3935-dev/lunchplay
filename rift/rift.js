@@ -8,7 +8,6 @@ function riftBotRoster(){
  return Array.from({length:Math.max(0,4-state.players.length)},(_,i)=>({id:'rift-bot-'+i,name:RIFT_BOT_NAMES[i]+' (봇)',bot:true}));
 }
 function riftStart(){
- if(state.extra?.mode==='pair'){riftPairStart();return}
  if(state.players.length>6){notice('리프트 러시는 최대 6명까지 참여할 수 있어요.');return}
  const roster=state.players.map(p=>({...p,bot:mode==='demo'&&p.id.startsWith('bot')})).concat(riftBotRoster());
  if(roster.length<2){notice('참가자가 2명 이상 필요해요.');return}
@@ -19,7 +18,7 @@ function riftStart(){
  riftOpenTurn();
 }
 function riftActive(x=state.extra){return x.roster.filter(p=>p.hp>0)}
-function riftPrivate(id){if(state.extra?.mode==='pair')return riftPairPrivate(id);return {hand:(extraSecret?.hands[id]||[]).slice(),selected:extraSecret?.choices[id]??null}}
+function riftPrivate(id){return {hand:(extraSecret?.hands[id]||[]).slice(),selected:extraSecret?.choices[id]??null}}
 function riftBotChoice(p){
  const x=state.extra,hand=extraSecret.hands[p.id]||[],need=x.wave+x.speed-p.pos+1;
  if(!hand.length)return null;
@@ -52,7 +51,7 @@ function riftRecord(id,card){
  q.choices[id]=card;state.submitted.push(id);return true;
 }
 function riftAction(id,t,v){
- const x=state.extra;if(x.mode==='pair'){riftPairAction(id,t,v);return}
+ const x=state.extra;
  if(t!=='rift-pick'||x.stage!=='pick'||!v||v.step!==x.step||!Number.isInteger(v.card)||!riftActive(x).some(p=>p.id===id))return;
  if(!riftRecord(id,v.card))return;
  if(!riftTryResolve())broadcast();
@@ -84,31 +83,13 @@ function riftTryResolve(){
  return true;
 }
 function riftRank(x){return x.roster.slice().sort((a,b)=>b.hp-a.hp||b.eliminated-a.eliminated||b.pos-a.pos||x.roster.indexOf(a)-x.roster.indexOf(b))}
-function riftSelectMode(value){
- if(mode==='guest'||state?.game!=='rift'||state.phase!=='idle'||!['boost','pair'].includes(value))return;
- state.extra={mode:value,stage:'idle'};broadcast();
-}
-function riftClick(t,v){
- if(t==='rift-mode'){riftSelectMode(v);return}
- if(state.extra?.mode==='pair'){
-  if(t==='rift-pair-pick')partySend(t,{step:state.extra.step,index:Number(v)});
-  if(t==='rift-pair-shuffle')partySend(t,{step:state.extra.step});
-  return;
- }
- if(t==='rift-pick')partySend(t,{step:state.extra.step,card:Number(v)});
-}
-function riftModeChooser(host,selected){
- const modes=[['boost','부스터 레이스','8턴 · 같은 숫자를 피하고 전진','↗'],['pair','페어 서바이벌','12턴 · 짝을 맞추고 탈출','◇']];
- return '<div class="rift-mode-heading"><b>플레이 모드</b><span>'+(host?'게임 방식을 선택하세요.':'방장이 모드를 선택합니다.')+'</span></div><div class="rift-mode-chooser">'+modes.map(([id,name,desc,icon])=>'<button type="button" class="rift-mode-choice '+(selected===id?'selected':'')+'" data-extra="rift-mode" data-value="'+id+'" aria-pressed="'+(selected===id)+'" '+(host?'':'disabled')+'><span class="rift-mode-icon">'+icon+'</span><span><strong>'+name+'</strong><small>'+desc+'</small></span><i>'+ (selected===id?'✓':'')+'</i></button>').join('')+'</div>';
-}
+function riftClick(t,v){if(t==='rift-pick')partySend(t,{step:state.extra.step,card:Number(v)})}
 function riftRuleText(){return '1~8 부스터를 한 번씩 사용해 전진합니다. 같은 숫자는 간섭으로 이동량이 절반(내림, 최소 1)이 됩니다. 매 턴 예고된 붕괴선이 전진합니다. 붕괴선에 닿으면 실드가 1 감소하고 안전 지점으로 복귀하며, 실드가 0이면 탈락합니다. 8턴 후 실드가 많은 사람, 동률이면 앞선 사람이 승리합니다.'}
 function riftRender(host){
  const idle=state.phase==='idle',done=state.phase==='done',x=state.extra;
- if(!idle&&x?.mode==='pair')return riftPairRender(host);
  let h='<h2>리프트 러시 <span class="rift-title-eng">RIFT RUSH</span></h2><div class="rift-ui">';
  if(idle){
-  const selected=x?.mode==='pair'?'pair':'boost',pair=selected==='pair';
-  return h+riftModeChooser(host,selected)+'<div class="rift-intro"><div class="rift-intro-copy"><span class="rift-tag">'+(pair?'PAIR SURVIVAL':'BOOST RACE')+'</span><h3>'+(pair?'카드를 비워<br>탈출하라.':'붕괴선보다<br>한 발 앞서라.')+'</h3><p>'+(pair?'상대 카드를 뽑아 짝을 만들면 호버카가 전진합니다.':'부스터를 아껴 쓰고 친구들과 속도 경쟁을 펼쳐보세요.')+'</p><div class="rift-intro-meta"><span>'+(pair?'3–6명':'2–6명')+'</span><span>'+(pair?'최대 12턴':'8턴')+'</span><span>약 2분</span></div></div><div class="rift-window"><canvas id="riftCanvas" aria-label="리프트 러시 입체 트랙 미리보기"></canvas></div></div><div class="rift-quick-rule"><b>'+(pair?'짝 맞추기 성공? 4칸 전진!':'같은 숫자? 속도 절반.')+'</b><span>'+(pair?'짝이 없는 리프트 코어를 피해서 카드 모두 없애기. 붕괴선에 닿으면 실드 −1.':'붕괴선에 닿으면 실드 −1. 부족한 인원은 자동으로 봇이 참여합니다.')+'</span></div>'+(host?'<button class="btn rift-start" data-action="start">출발하기 →</button>':'<div class="note">방장이 시작하기를 기다려요.</div>')+'</div>';
+  return h+'<div class="rift-intro"><div class="rift-intro-copy"><span class="rift-tag">BOOST RACE</span><h3>붕괴선보다<br>한 발 앞서라.</h3><p>부스터를 아껴 쓰고 친구들과 속도 경쟁을 펼쳐보세요.</p><div class="rift-intro-meta"><span>2–6명</span><span>8턴</span><span>약 2분</span></div></div><div class="rift-window"><canvas id="riftCanvas" aria-label="리프트 러시 입체 트랙 미리보기"></canvas></div></div><div class="rift-quick-rule"><b>같은 숫자? 속도 절반.</b><span>붕괴선에 닿으면 실드 −1. 부족한 인원은 자동으로 봇이 참여합니다.</span></div>'+(host?'<button class="btn rift-start" data-action="start">출발하기 →</button>':'<div class="note">방장이 시작하기를 기다려요.</div>')+'</div>';
  }
  if(!x?.roster)return h+'</div>';
  const mine=x.roster.find(p=>p.id===me),alive=riftActive(x),priv=done?null:host?riftPrivate(me):state.private,hand=priv?.hand||[],locked=state.submitted.includes(me),pick=x.stage==='pick',rank=riftRank(x);
@@ -127,7 +108,7 @@ function riftRender(host){
   } else {
    h+='<div class="rift-choose-head"><b>부스터 공개!</b><span>다음 턴 준비 중</span></div><div class="rift-reveal">'+x.reveal.map(r=>{const p=x.roster.find(a=>a.id===r.id);return '<div style="--rc:'+p.color+'" class="'+(r.hit?'hit':r.overlap?'jam':'')+'"><small>'+esc(p.name)+'</small><b>'+r.card+' <span>→ +'+r.move+'</span></b><em>'+(r.hit?'실드 −1':r.overlap?'신호 간섭':'정상 가속')+'</em></div>'}).join('')+'</div>';
   }
- }else h+='<div class="rift-result"><b>'+esc(state.result)+'</b><span>실드 → 생존 턴 → 거리 순으로 최종 순위 결정</span></div>'+(host?'<div class="rift-end-actions"><button class="btn rift-start" data-action="start">같은 모드 다시 하기 →</button><button class="btn outline" data-action="reset">모드 변경</button></div>':'<div class="note">방장이 다음 게임을 시작할 수 있어요.</div>');
+ }else h+='<div class="rift-result"><b>'+esc(state.result)+'</b><span>실드 → 생존 턴 → 거리 순으로 최종 순위 결정</span></div>'+(host?'<div class="rift-end-actions"><button class="btn rift-start" data-action="start">다시 출발하기 →</button><button class="btn outline" data-action="reset">게임 선택</button></div>':'<div class="note">방장이 다음 게임을 시작할 수 있어요.</div>');
  if(host&&!done)h+='<button type="button" class="rift-cancel" data-action="reset">경기 취소</button>';
  h+='<details class="rift-rules"><summary>게임 규칙</summary><p>'+riftRuleText()+'</p></details></div>';
  return h;
@@ -146,7 +127,6 @@ function riftMount(){
   riftDispose();riftView={key,canvas,positions:Object.create(null),wave:null,frame:0,last:0};
  }else{riftView.canvas=canvas;riftView.key=key}
  if(!riftView.frame)riftView.frame=requestAnimationFrame(riftFrame);
- if(typeof riftPairMount==='function')riftPairMount();
 }
 function riftFrame(now){
  const view=riftView;if(!view||state?.game!=='rift'||!view.canvas.isConnected){riftDispose();return}
@@ -158,17 +138,11 @@ function riftFrame(now){
  const ctx=c.getContext('2d');if(!ctx)return;ctx.setTransform(dpr,0,0,dpr,0,0);
  let x=state.extra,preview=state.phase==='idle'||!x?.roster;
  if(preview)x={wave:2,roster:[{id:'p1',name:'',pos:8,hp:3,color:RIFT_COLORS[0]},{id:'p2',name:'',pos:6,hp:3,color:RIFT_COLORS[1]},{id:'p3',name:'',pos:10,hp:3,color:RIFT_COLORS[2]},{id:'p4',name:'',pos:5,hp:3,color:RIFT_COLORS[3]}],stage:'pick'};
- // Play the cards first; show the race movement only after the exchange.
- if(!preview&&x.mode==='pair'&&x.stage==='reveal'&&typeof riftPairRaceHeld==='function'&&riftPairRaceHeld()){
-  x={...x,wave:x.moveWave??x.wave,stage:'pick',reveal:[],roster:x.roster.map(p=>{
-   const m=state.extra.reveal.find(r=>r.id===p.id);return m?{...p,pos:m.from,hp:m.oldHp,escaped:false}:p;
-  })};
- }
  const factor=1-Math.exp(-dt/240);
  for(const p of x.roster){const from=x.reveal?.find(r=>r.id===p.id)?.from??p.pos;if(view.positions[p.id]===undefined)view.positions[p.id]=from;view.positions[p.id]+=(p.pos-view.positions[p.id])*factor}
  if(view.wave===null)view.wave=x.stage==='reveal'?(x.moveWave??x.wave):x.wave;view.wave+=(x.wave-view.wave)*factor;
  riftDraw(ctx,w,h,x,view,now,preview);
- const time=$('riftTime'),bar=$('riftDeadlineBar');if(!preview&&state.extra?.stage==='pick'&&time){const left=Math.max(0,x.deadline-Date.now());time.textContent=Math.ceil(left/1000)+'초';if(bar)bar.style.width=(100*left/(x.mode==='pair'?RIFT_PAIR_PICK_MS:RIFT_PICK_MS))+'%'}
+ const time=$('riftTime'),bar=$('riftDeadlineBar');if(!preview&&state.extra?.stage==='pick'&&time){const left=Math.max(0,x.deadline-Date.now());time.textContent=Math.ceil(left/1000)+'초';if(bar)bar.style.width=(100*left/RIFT_PICK_MS)+'%'}
 }
 function riftDraw(ctx,w,h,x,view,now,preview){
  const count=x.roster.length,small=w<480,margin=small?18:40,ratio=small?.19:.15;

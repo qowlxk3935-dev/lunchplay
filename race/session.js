@@ -55,6 +55,8 @@ export class Session {
     this.guestId = null;
     this.drivers = [driver(HOST, name, 0)];
     this.courseId = FREE;
+    this.period = 0;
+    this.weather = 0;
     this.round = 0;
     this.room = '';
     this.status = '';
@@ -165,6 +167,8 @@ export class Session {
         type: 'frame',
         round: this.round,
         course: this.courseId,
+        period: this.period,
+        weather: this.weather,
         elapsed: this.elapsed,
         drivers: this.drivers.map(({ id, name, index, car, next, finish, reset, buttons, bot }) => ({
           id,
@@ -199,6 +203,8 @@ export class Session {
     this.id = this.guestId;
     this.round = data.round;
     this.courseId = data.course;
+    this.period = [1, 2].includes(data.period) ? data.period : 0;
+    this.weather = [1, 2].includes(data.weather) ? data.weather : 0;
     this.startAt = now() - data.elapsed;
     this.results = data.results;
     this.drivers = data.drivers.map((p) => {

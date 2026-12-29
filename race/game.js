@@ -226,15 +226,32 @@ function options() {
 }
 function chooseCourse(count = 0) {
   const seats = MAX_PLAYERS - session.drivers.length;
+  const period = $('period')?.value ?? session.period;
+  const weather = $('weather')?.value ?? session.weather;
   openPanel(
     'courses',
     '레이스 설정',
     `
+    <div class="conditions">
+      <label>시간대<select id="period" class="glass">
+        <option value="1">낮</option><option value="0">석양</option><option value="2">밤</option>
+      </select></label>
+      <label>날씨<select id="weather" class="glass">
+        <option value="0">맑음</option><option value="1">비</option><option value="2">눈</option>
+      </select></label>
+    </div>
     <label class="row">상대 봇
       <select id="bots" class="glass" ${seats ? '' : 'disabled'}></select>
     </label>
     <p>코스를 선택하면 출발해요. 3분 안에 게이트를 순서대로 통과하세요.</p>`
   );
+  $('period').value = period;
+  $('weather').value = weather;
+  function startDrive(id) {
+    session.period = Number($('period').value);
+    session.weather = Number($('weather').value);
+    session.setCourse(id, Number(bots.value));
+  }
   const bots = $('bots');
   for (let i = 0; i <= seats; i++) {
     const solo = session.drivers.length === 1;
@@ -250,9 +267,14 @@ function chooseCourse(count = 0) {
       ${record ? '<small>개인 최고 ' + formatTime(record) + '</small>' : ''}</span>
       <svg><use href="#arrow"/></svg>`;
     drawMap(button.querySelector('canvas'), course);
-    button.onclick = () => session.setCourse(id, Number(bots.value));
+    button.onclick = () => startDrive(id);
     content.append(button);
   });
+  const cruise = document.createElement('button');
+  cruise.className = 'glass';
+  cruise.textContent = '이 날씨로 자유 주행';
+  cruise.onclick = () => startDrive(FREE);
+  content.append(cruise);
 }
 function cityMap() {
   openPanel(
@@ -408,7 +430,7 @@ function gameLoop(t) {
   const { car } = session.me;
   audio.update(car.speed, car.boost, car.drift && Math.abs(car.steer) > 0.25);
   updateHud();
-  const drawn = scene.draw(session.drivers, session.me, session.course, dt, t / 1000, snap);
+  const drawn = scene.draw(session.drivers, session.me, session.course, dt, t / 1000, snap, session.period, session.weather);
   snap = false;
   if (!drawn) {
     frames = 0;

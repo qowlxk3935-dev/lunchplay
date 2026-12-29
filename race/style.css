@@ -798,9 +798,18 @@ dialog::backdrop {
     top: 38%;
   }
 }
-#bots {
+.conditions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.conditions select {
+  display: block;
+  margin-top: 5px;
+  width: 100%;
+}
+#bots, .conditions select {
   padding: 9px 12px;
-  min-width: 150px;
   border-radius: 9px;
   font: inherit;
   font-weight: 700;

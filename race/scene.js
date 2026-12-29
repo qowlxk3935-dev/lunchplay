@@ -1,6 +1,7 @@
 import * as THREE from './three.module.js';
 import { createCar } from './car.js';
 import { sky, asphalt } from './road.js';
+import { atmosphere } from './weather.js';
 import { buildCity } from './city.js';
 import { PAINT, angleDelta, blocks, clamp, distance, heading } from './world.js';
 
@@ -43,10 +44,10 @@ function gateModel() {
 }
 
 // Soft glow from the bright lights, sampled from progressively smaller mip levels.
-function postProcess(texture) {
+function postProcess(texture, period) {
   const pass = new THREE.Scene();
   const material = new THREE.ShaderMaterial({
-    uniforms: { image: { value: texture }, nitro: { value: 0 } },
+    uniforms: { period, image: { value: texture }, nitro: { value: 0 } },
     vertexShader: `
       varying vec2 vUv;
       void main() {
@@ -55,7 +56,7 @@ function postProcess(texture) {
       }`,
     fragmentShader: `
       uniform sampler2D image;
-      uniform float nitro;
+      uniform float nitro, period;
       varying vec2 vUv;
       vec3 glow(float level){
         vec3 c=texture2D(image,vUv,level).rgb;
@@ -64,7 +65,7 @@ function postProcess(texture) {
       void main(){
         vec2 p=vUv-.5;
         vec3 c=texture2D(image,vUv).rgb;
-        c+=.28*glow(2.)+.37*glow(4.)+.39*glow(5.);
+        c+=(period==1. ? .36 : 1.)*(.28*glow(2.)+.37*glow(4.)+.39*glow(5.));
         c/=1.+c*.25;
         c+=nitro*length(p)*vec3(.0,.064,.14);
         c*=1.07-.95*dot(p,p);
@@ -86,16 +87,17 @@ export function createScene(canvas, labels) {
     generateMipmaps: true,
     minFilter: THREE.LinearMipMapLinearFilter,
   });
-  const { pass, material } = postProcess(base.texture);
+  const climate = atmosphere(scene);
+  const { pass, material } = postProcess(base.texture, climate.uniforms.period);
   const screenCam = new THREE.Camera();
-  const road = asphalt(mirror.texture),
-    dome = sky();
-  scene.fog = new THREE.FogExp2('#76428b', 0.0056);
+  const road = asphalt(mirror.texture, climate.uniforms),
+    dome = sky(climate.uniforms);
   scene.add(dome, road);
   let previousFrame = '';
   const animateCity = buildCity(scene, () => {
     previousFrame = '';
   });
+  climate.illuminate(scene);
   const gate = gateModel();
   scene.add(gate);
   const vehicles = new Map();
@@ -125,7 +127,11 @@ export function createScene(canvas, labels) {
     const { id, name, car, index } = driver;
     let model = vehicles.get(id);
     if (!model) {
-      if (!cache.has(index)) cache.set(index, createCar(PAINT[index]));
+      if (!cache.has(index)) {
+        const vehicle = createCar(PAINT[index]);
+        climate.illuminate(vehicle);
+        cache.set(index, vehicle);
+      }
       const mesh = cache.get(index);
       const tag = document.createElement('div');
       tag.className = 'nametag';
@@ -184,11 +190,12 @@ export function createScene(canvas, labels) {
     mirrorCam.rotation.set(pitch, -camAngle, 0, 'YXZ');
     mirrorCam.projectionMatrix.copy(camera.projectionMatrix);
   }
-  function draw(players, me, course, dt, time, snap) {
+  function draw(players, me, course, dt, time, snap, period = 0, weather = 0) {
     const resized = canvas.clientWidth !== width || canvas.clientHeight !== height;
     if (resized) resize();
     // Keep the last composited frame while parked away from the train.
     const parked =
+      weather === 0 &&
       players.length === 1 &&
       !me.car.speed &&
       Math.abs(me.car.slip) < 0.001 &&
@@ -196,9 +203,10 @@ export function createScene(canvas, labels) {
       dolly < 0.01 &&
       me.car.z > -50 &&
       me.car.z < 160;
-    const key = parked ? [me.car.x, me.car.z, me.car.a, view, me.next, me.car.brake].join() : '';
+    const key = parked ? [period, me.car.x, me.car.z, me.car.a, view, me.next, me.car.brake].join() : '';
     if (parked && key === previousFrame && !snap && !resized) return;
     previousFrame = key;
+    climate.update(period, weather, time, me.car);
     follow(me.car, dt, snap);
     animateCity(time, camera.position);
     const target = course?.gates[me.next];
@@ -219,10 +227,12 @@ export function createScene(canvas, labels) {
       }
     }
     for (const p of players) drawVehicle(p, p === me, dt);
+    climate.particles.visible = false;
     road.visible = false;
     dome.position.copy(mirrorCam.position);
     renderer.setRenderTarget(mirror);
     renderer.render(scene, mirrorCam);
+    climate.particles.visible = weather !== 0;
     road.visible = true;
     dome.position.copy(camera.position);
     renderer.setRenderTarget(base);

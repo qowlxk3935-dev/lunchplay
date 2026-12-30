@@ -10,10 +10,10 @@ function marbleLiteScene(T,key){
  const deckColors=['#243650','#272d4d','#243a4b'];const world=[];
  const v=(x,y,z)=>[x,y,z],surface=(z,u,dy=0)=>{const x=mCenter(z)+u*mWidth(z);return v(x,mFloor(x,z)+dy,z)};
  function addDeck(start,end,k){
-  const n=Math.ceil((end-start)/1.5),color=accents[k%12];
+  const n=Math.ceil((end-start)/2.25),color=accents[k%12];
   for(let j=0;j<n;j++){
    const z=start+(end-start)*j/n,z2=start+(end-start)*(j+1)/n-(j===n-1&&end<M_ENTRY?.001:0),parts=[];
-   for(let i=0;i<4;i++){const a=-1+i*.5,b=a+.5;parts.push({type:'poly',pts:[surface(z,a),surface(z2,a),surface(z2,b),surface(z,b)],fill:i%2?deckColors[k%3]:['#2b3c57','#2c3254','#2a4152'][k%3]})}
+   for(let i=0;i<2;i++){const a=-1+i,b=a+1;parts.push({type:'poly',pts:[surface(z,a),surface(z2,a),surface(z2,b),surface(z,b)],fill:i%2?deckColors[k%3]:['#2b3c57','#2c3254','#2a4152'][k%3]})}
    for(const side of [-1,1]){parts.push({type:'poly',pts:[surface(z,side),surface(z2,side),surface(z2,side,-.5),surface(z,side,-.5)],fill:'#101c32'});parts.push({type:'line',pts:[surface(z,side,.4),surface(z2,side,.4)],color:side<0?color:'#fa48ad',width:.12,glow:true});parts.push({type:'line',pts:[surface(z,side*.94,.045),surface(z2,side*.94,.045)],color,width:.045,glow:true})}
    if(j%2===0&&k!==2&&k!==5)parts.push({type:'line',pts:[surface(z,0,.04),surface((z+z2)*.5,0,.04)],color:'#7b9db2',width:.07});
    world.push({z:(z+z2)*.5,parts})
@@ -23,8 +23,8 @@ function marbleLiteScene(T,key){
  addDeck(M_LOWER,M_END,0);
  const bowl=[],rings=[.93,1.5,2.7,4.1,5.4,6.8,8.2,9.4,M_BOWL_R];
  function orbit(r,a,dy=0){return v(M_BOWL_X+Math.cos(a)*r,mBowlY(r)+dy,M_BOWL_Z+Math.sin(a)*r)}
- for(let i=0;i<rings.length-1;i++)for(let j=0;j<40;j++){
-  const a=j*Math.PI*2/40,b=(j+1)*Math.PI*2/40,r=rings[i],s=rings[i+1];
+ for(let i=0;i<rings.length-1;i++)for(let j=0;j<24;j++){
+  const a=j*Math.PI*2/24,b=(j+1)*Math.PI*2/24,r=rings[i],s=rings[i+1];
   bowl.push({type:'poly',pts:[orbit(r,a),orbit(s,a),orbit(s,b),orbit(r,b)],fill:i%2?'#342a56':'#3f315e'});
   if(j%1===0)bowl.push({type:'line',pts:[orbit(s,a,.06),orbit(s,b,.06)],color:i%2?'#a77afa':'#e451b7',width:i===rings.length-2?.16:.035,glow:true})
  }
@@ -40,20 +40,28 @@ function marbleLiteScene(T,key){
  function path(ps,close=false){ctx.beginPath();ctx.moveTo(ps[0].x,ps[0].y);for(let i=1;i<ps.length;i++)ctx.lineTo(ps[i].x,ps[i].y);if(close)ctx.closePath()}
  function apparent(d,size){return H*.5/Math.tan(camera.fov*Math.PI/360)*size/Math.max(.3,d)}
  function line(ps,color,width,glow=false){if(!ps||ps.length<2)return;path(ps);ctx.lineCap='round';ctx.lineJoin='round';if(glow){ctx.strokeStyle=color+'35';ctx.lineWidth=width*3.8;ctx.stroke()}ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()}
- function paint(){
-  projected.sort((a,b)=>b.d-a.d);for(const p of projected){
-   if(p.type==='poly'){path(p.ps,true);ctx.fillStyle=p.fill;ctx.fill()}
-   else if(p.type==='line')line(p.ps,p.color,Math.max(.8,apparent(p.d,p.width)),p.glow)
+ function paint(batch=false){
+  if(!batch){projected.sort((a,b)=>b.d-a.d);for(const p of projected){
+   if(p.type==='poly'){path(p.ps,true);ctx.fillStyle=p.fill;ctx.fill()}else line(p.ps,p.color,Math.max(.8,apparent(p.d,p.width)),p.glow)
+  }}else{
+   // One Canvas fill per material and one stroke per color/width band.
+   const fillGroups=new Map(),lineGroups=new Map();
+   for(const p of projected){if(p.type==='poly'){if(!fillGroups.has(p.fill))fillGroups.set(p.fill,[]);fillGroups.get(p.fill).push(p.ps)}
+    else{const width=Math.max(.65,Math.min(12,Math.round(apparent(p.d,p.width)*2)/2)),key=p.color+':'+width+':'+p.glow;if(!lineGroups.has(key))lineGroups.set(key,{color:p.color,width,glow:p.glow,paths:[]});lineGroups.get(key).paths.push(p.ps)}}
+   function append(ps,closed){ctx.moveTo(ps[0].x,ps[0].y);for(let i=1;i<ps.length;i++)ctx.lineTo(ps[i].x,ps[i].y);if(closed)ctx.closePath()}
+   for(const [fill,paths] of fillGroups){ctx.beginPath();for(const ps of paths)append(ps,true);ctx.fillStyle=fill;ctx.fill()}
+   ctx.lineJoin='round';ctx.lineCap='round';
+   for(const g of lineGroups.values()){ctx.beginPath();for(const ps of g.paths)append(ps,false);if(g.glow){ctx.strokeStyle=g.color+'38';ctx.lineWidth=g.width*3;ctx.stroke()}ctx.strokeStyle=g.color;ctx.lineWidth=g.width;ctx.stroke()}
   }projected.length=0
  }
  function drawCity(){
   for(const b of city){const {x,z,w,d,h,y}=b,xx=x-w/2,X=x+w/2,zz=z-d/2,Z=z+d/2,Y=y+h;
-   if(view.mode!=='overview'&&Math.abs(z-look.z)>100)continue;const center=project([x,y+h*.5,z]);if(!center||center.x<-W*.3||center.x>W*1.3||center.y<-H*.5||center.y>H*1.7)continue;
+   if(view.mode!=='overview'&&Math.abs(z-look.z)>(c.level>=2?42:75))continue;const center=project([x,y+h*.5,z]);if(!center||center.x<-W*.3||center.x>W*1.3||center.y<-H*.5||center.y>H*1.7)continue;
    const base=[v(xx,y,zz),v(X,y,zz),v(X,y,Z),v(xx,y,Z)],top=[v(xx,Y,zz),v(X,Y,zz),v(X,Y,Z),v(xx,Y,Z)];
    for(let i=0;i<4;i++){const j=(i+1)%4;enqueue({type:'poly',pts:[base[i],base[j],top[j],top[i]],fill:i%2?b.dark:'#101932'});enqueue({type:'line',pts:[top[i],top[j]],color:b.lit,width:.07})}
    enqueue({type:'poly',pts:top,fill:'#202a47'});
-   const side=x<0?X:xx;for(let yy=y+2;yy<Y-.5;yy+=2.5)for(let k=0;k<3;k++){const z0=zz+.7+k*d*.28;enqueue({type:'line',pts:[v(side,yy,z0),v(side,yy,z0+d*.14)],color:b.lit,width:.22},-.01)}
-  }paint()
+   const side=x<0?X:xx;for(let yy=y+3;yy<Y-.5;yy+=4)enqueue({type:'line',pts:[v(side,yy,zz+.85),v(side,yy,Z-.85)],color:b.lit,width:.14},-.01)
+  }paint(true)
  }
  function ballPaint(p,o){
   const center=project([o.x,o.y,o.z]);if(!center||center.x<-40||center.x>W+40||center.y<-40||center.y>H+40)return;
@@ -71,32 +79,33 @@ function marbleLiteScene(T,key){
   ctx.fillStyle='#252e47';ctx.strokeStyle=color;ctx.lineWidth=Math.max(1,r*.12);ctx.beginPath();ctx.ellipse(top.x,top.y,r,r*.38,0,0,Math.PI*2);ctx.fill();ctx.stroke()
  }
  function gatePaint(z,label){const xc=mCenter(z),y=mBase(z),w=mWidth(z)+.15,ps=[project([xc-w,y,z]),project([xc-w,y+3.9,z]),project([xc+w,y+3.9,z]),project([xc+w,y,z])];if(ps.some(p=>!p))return;line(ps,'#54e9ea',Math.max(1,apparent(ps[1].d,.23)),true);const p=project([xc,y+3.9,z]);if(p){ctx.font='italic 900 '+Math.max(9,apparent(p.d,.67))+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillStyle='#e7ffff';ctx.fillText(label,p.x,p.y-2)}}
- function resize(now){if(!c.resize&&now-lastSize<300)return;lastSize=now;const el=canvas.parentElement;if(!el)return;const w=Math.max(1,el.clientWidth),h=Math.max(1,el.clientHeight),ratio=view.quality==='high'?Math.min(devicePixelRatio||1,1.4):view.quality==='fast'?.85:Math.min(devicePixelRatio||1,1.1);if(w!==W||h!==H||scale!==ratio||c.resize){W=w;H=h;scale=ratio;canvas.width=Math.max(2,Math.round(w*scale));canvas.height=Math.max(2,Math.round(h*scale));ctx.setTransform(scale,0,0,scale,0,0);camera.aspect=w/h;camera.fov=camera.aspect<.85?56:49;camera.updateProjectionMatrix();c.resize=false}}
+ function resize(now){if(!c.resize&&now-lastSize<300)return;lastSize=now;const el=canvas.parentElement;if(!el)return;const w=Math.max(1,el.clientWidth),h=Math.max(1,el.clientHeight),ratio=view.quality==='high'?Math.min(devicePixelRatio||1,1.05):view.quality==='fast'?.58:c.level>=2?.48:c.level===1?.62:.82;if(w!==W||h!==H||scale!==ratio||c.resize){W=w;H=h;scale=ratio;canvas.width=Math.max(2,Math.round(w*scale));canvas.height=Math.max(2,Math.round(h*scale));ctx.setTransform(scale,0,0,scale,0,0);camera.aspect=w/h;camera.fov=camera.aspect<.85?56:49;camera.updateProjectionMatrix();c.resize=false}}
  const fingers=new Map();let pinch=null;const distance=()=>{const a=[...fingers.values()];return a.length===2?Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y):null};
  canvas.addEventListener('pointerdown',e=>{fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});pinch=distance();try{canvas.setPointerCapture(e.pointerId)}catch(_){}});
  canvas.addEventListener('pointermove',e=>{const old=fingers.get(e.pointerId);if(!old)return;fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});const d=distance();if(d!==null&&pinch>0)view.zoom=M_clamp(view.zoom*pinch/Math.max(1,d),.5,2.5);else if(fingers.size===1)view.angle+=(e.clientX-old.x)*.008;pinch=d});
  for(const ev of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(ev,e=>{fingers.delete(e.pointerId);pinch=distance()});canvas.addEventListener('wheel',e=>{e.preventDefault();view.zoom=M_clamp(view.zoom*(e.deltaY>0?1.09:.92),.5,2.5)},{passive:false});
  function draw(now){
   if(c.stopped)return;c.raf=requestAnimationFrame(draw);if(view.ctx!==c||view.mode==='map'||!canvas.isConnected||document.hidden)return;
-  const x=state?.extra;if(state?.game!=='horse'||!x?.lanes)return;const realGap=c.lastRAF?now-c.lastRAF:16.7;c.lastRAF=now;c.ema=c.ema?c.ema*.94+realGap*.06:realGap;if(c.lastFrame&&now-c.lastFrame<14)return;const dt=Math.min(.13,(now-(c.lastFrame||now-16.7))/1000);c.lastFrame=now;resize(now);
+  const x=state?.extra;if(state?.game!=='horse'||!x?.lanes)return;const realGap=c.lastRAF?now-c.lastRAF:16.7;c.lastRAF=now;c.ema=c.ema?c.ema*.94+realGap*.06:realGap;if(c.lastFrame&&now-c.lastFrame<14)return;const wallDt=Math.max(.001,(now-(c.lastFrame||now-16.7))/1000),dt=Math.min(.18,wallDt);c.lastFrame=now;if(!c.perfAt)c.perfAt=now;if(view.quality==='auto'&&now-c.perfAt>1000){if(c.ema>38&&c.level<2){c.level++;c.resize=true}c.perfAt=now}resize(now);
   const frame=mFrame(view.samples,now,mode==='guest'?145:112);if(!frame)return;
   const {a,b,t,time}=frame;
   for(let i=0;i<b.lanes.length;i++){const p=b.lanes[i];if(p.color===null)continue;let o=visuals.get(p.id);if(!o){o={x:p.x,y:p.y,z:p.z,spin:0,trail:[],last:0,speed:0,rank:p.rank};visuals.set(p.id,o)}
    const r=mVisualPosition(a.lanes[i],p,t,pos,frame,i),rank=t<.5?a.lanes[i]?.rank:p.rank;if(rank){r.x=mCenter(M_END)+(rank-(b.lanes.length+1)/2)*.76;r.z=M_END-.35;r.y=mFloor(r.x,r.z)+M_R}
-   const d=Math.hypot(r.x-o.x,r.y-o.y,r.z-o.z),cut=d>3.4||o.rank!==rank;o.speed=cut?0:o.speed+(d/Math.max(.001,dt)-o.speed)*(1-Math.exp(-dt*10));if(cut||rank||x.stage!=='race')o.trail.length=0;else if(now-o.last>32&&d>.015){o.trail.unshift({x:o.x,y:o.y,z:o.z,at:now});o.last=now;if(o.trail.length>13)o.trail.pop()}
+   const d=Math.hypot(r.x-o.x,r.y-o.y,r.z-o.z),cut=d>3.4||o.rank!==rank;o.speed=cut?0:o.speed+(d/wallDt-o.speed)*(1-Math.exp(-dt*10));if(cut||rank||x.stage!=='race')o.trail.length=0;else if(now-o.last>32&&d>.015){o.trail.unshift({x:o.x,y:o.y,z:o.z,at:now});o.last=now;if(o.trail.length>13)o.trail.pop()}
    while(o.trail.length&&now-o.trail.at(-1).at>430)o.trail.pop();o.spin+=cut?0:d/M_R;o.x=r.x;o.y=r.y;o.z=r.z;o.rank=rank;o.phase=(t<.5?a.lanes[i]:p)?.funnel??p.funnel;
   }
   const sorted=marbleSorted(x),live=sorted.find(p=>p.rank===null)||sorted[0];let focus=view.mode==='mine'?x.lanes.find(p=>p.id===me)||live:live;if(view.mode==='auto'){const others=sorted.filter(p=>p.rank===null);focus=others[Math.floor(time/7)%Math.min(3,others.length)]||sorted[0]}if(!focus)return;
   const o=visuals.get(focus.id)||focus,overview=view.mode==='overview',zone=mCameraZone(o.phase??focus.funnel,o.y,overview,x.lanes.every(p=>p.rank!==null||p.funnel===3)),plan=mCameraPlan(zone,o,view.angle,view.zoom),desired=new T.Vector3(...plan.eye),target=new T.Vector3(...plan.target);
   if(c.zone!==zone||c.mode!==view.mode||!c.focusId){camPos.copy(desired);look.copy(target)}const ease=1-Math.exp(-dt*8.3);camPos.lerp(desired,ease);look.lerp(target,ease);camera.position.copy(camPos);camera.lookAt(look);camera.updateMatrixWorld(true);c.zone=zone;c.mode=view.mode;c.focusId=focus.id;
   const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#070b20');sky.addColorStop(.45,'#15172f');sky.addColorStop(1,'#080d1d');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
-  drawCity();const range=overview?300:45*Math.max(1,view.zoom),low=Math.min(o.z,camPos.z,look.z)-range,high=Math.max(o.z,camPos.z,look.z)+range;
+  drawCity();const range=overview?300:32*Math.max(1,view.zoom),low=Math.min(o.z,camPos.z,look.z)-range,high=Math.max(o.z,camPos.z,look.z)+range;
   for(const obj of world)if(obj.z>=low&&obj.z<=high){if(zone==='lower'&&obj.z<M_ENTRY&&obj.z>M_ENTRY-10)continue;for(const part of obj.parts)enqueue(part)}
-  if(zone!=='lower'&&zone!=='overview-cutaway'&&high>M_ENTRY-3&&low<M_BOWL_Z+12)for(const part of bowl)enqueue(part);
+  paint(true);
+  if(zone!=='lower'&&zone!=='overview-cutaway'&&high>M_ENTRY-3&&low<M_BOWL_Z+12){for(const part of bowl)enqueue(part);paint(true)}
   if(high>M_LUCK&&low<M_END)for(const part of laneParts)enqueue(part,-.025);
   for(const z0 of [.85,M_END-.86])if(z0>=low&&z0<=high)for(let i=0;i<10;i++)for(let j=0;j<2;j++){const z=z0+j*.55,zt=z+.55,u=-.9+i*.18,w=u+.18;enqueue({type:'poly',pts:[surface(z,u,.045),surface(zt,u,.045),surface(zt,w,.045),surface(z,w,.045)],fill:(i+j)%2?'#121b2d':'#daffff'},-.05)}
   for(let z=110;z<126;z+=2.4)if(z>=low&&z<=high){const p=surface(z,0,.06),l=surface(z-.65,-.24,.06),r=surface(z-.65,.24,.06);enqueue({type:'line',pts:[l,p,r],color:'#5dffa7',width:.10,glow:true},-.02)}
-  paint();
+  paint(true);
   const obs=pegs.filter(p=>p.z>=low&&p.z<=high).map(p=>({p,d:project([p.x,mFloor(p.x,p.z)+p.h,p.z])?.d??-1})).sort((a,b)=>b.d-a.d);for(const {p} of obs)obstaclePaint(p);
   for(const b of mBars)if(b.z>=low&&b.z<=high){const p=mBarPose(b,time),y=mBase(b.z)+.55,ux=Math.cos(p.a)*b.len,uz=Math.sin(p.a)*b.len,ends=[project([p.x-ux,y,p.z-uz]),project([p.x+ux,y,p.z+uz])];if(ends.every(Boolean))line(ends,'#ff61b7',Math.max(2,apparent((ends[0].d+ends[1].d)/2,.38)),true)}
   for(const [z,off,col] of [[170,2.1,'#bd8fff'],[177,-1.7,'#55f7f1']])if(z>=low&&z<=high){const x=mCenter(z)+off,y=mFloor(x,z)+1.25,ps=[];for(let i=0;i<=40;i++){const a=i*2*Math.PI/40,pp=project([x+1.3*Math.cos(a),y+1.3*Math.sin(a),z]);if(pp)ps.push(pp)}line(ps,col,Math.max(2,apparent(project([x,y,z])?.d||30,.13)),true)}

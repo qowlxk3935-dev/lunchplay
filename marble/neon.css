@@ -46,3 +46,31 @@
 .marble-neon .marble-podium{background:radial-gradient(ellipse at 50% 15%,#344669,#121b32 80%);border:1px solid #425877}
 .marble-neon .marble-luck-legend{color:#c3dbea;font-size:10px}
 @media(max-width:710px){.marble-neon{padding:7px;gap:8px}.marble-neon .marble-dashboard{grid-template-columns:minmax(0,1fr)}.marble-neon .marble-viewport{height:clamp(355px,59vh,515px)}.marble-neon .marble-track-hud{top:6px;left:6px;right:6px}.marble-neon .marble-track-hud>div{padding:5px 8px}.marble-neon #marbleSpeed{font-size:16px}.marble-neon #marbleTracking{font-size:12px}.marble-neon .marble-view-controls button,.marble-neon .marble-quality button{font-size:11px;padding:6px 8px;min-height:35px}.marble-neon .marble-standing>div{font-size:10px;padding:5px 4px}.marble-neon .marble-choice i{width:35px;height:35px}.marble-neon .marble-choice{min-height:80px;padding:8px 4px}}
+
+/* Final results live inside the original race canvas, not after the dashboard. */
+.marble-results-overlay{position:absolute;inset:0;z-index:8;display:grid;place-items:center;padding:clamp(8px,3.1%,22px);background:radial-gradient(ellipse at center,#060c1ccc 0%,#060b1b8c 75%);overflow:hidden;box-sizing:border-box;animation:marble-results-in .28s ease-out both}
+.marble-results-panel{display:flex;flex-direction:column;min-height:0;max-height:100%;width:min(100%,486px);padding:clamp(10px,2.5%,19px);box-sizing:border-box;background:linear-gradient(155deg,#112b42f7,#121a30f7 53%,#251a39f7);border:1px solid #6bf1e0;border-radius:13px;box-shadow:0 0 0 3px #32e9dc20,0 0 32px #28e8d82e,0 18px 44px #0008;color:#e7faff;text-align:left;gap:9px}
+.marble-results-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none}
+.marble-results-kicker{font-size:9px;color:#69eadc;font-weight:900;letter-spacing:.15em}
+.marble-results-panel h3{font-size:clamp(22px,4vw,31px);line-height:1.15;color:#eafcff;margin:2px 0 0;font-weight:950;letter-spacing:-.045em}
+.marble-results-winner{display:flex;flex-direction:column;align-items:flex-end;gap:3px;min-width:0;max-width:55%;color:#f4d88d}
+.marble-results-winner span{font-size:10px;font-weight:850;white-space:nowrap}
+.marble-results-winner b{font-size:clamp(13px,2.8vw,17px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;text-shadow:0 0 14px #e6b8493b}
+.marble-results-list{display:grid;gap:4px;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#527b91 #122137;padding:1px 2px 1px 1px;touch-action:pan-y}
+.marble-result-row{display:grid;grid-template-columns:32px 18px minmax(0,1fr) auto;align-items:center;gap:9px;min-height:31px;padding:3px 9px;border:1px solid #2e455d;border-radius:6px;background:#0d192bdb;font-size:13px;box-sizing:border-box}
+.marble-result-row.place-1{border-color:#e9be59;background:linear-gradient(100deg,#594122,#1c2b3d);color:#fff5d8}
+.marble-result-row.place-2{border-color:#8cabc3;background:#26364b}
+.marble-result-row.place-3{border-color:#b37d64;background:#332b3b}
+.marble-result-row.mine{box-shadow:inset 0 0 0 1px #53f6df}
+.marble-result-place{font-size:16px;font-weight:950;color:#a2c3d9;font-style:italic;font-variant-numeric:tabular-nums}
+.marble-result-row.place-1 .marble-result-place{color:#ffdc79}.marble-result-row.place-2 .marble-result-place{color:#d7f1ff}.marble-result-row.place-3 .marble-result-place{color:#ffc5a2}
+.marble-result-ball{display:block;width:17px;height:17px;border-radius:50%;background:radial-gradient(circle at 30% 20%,white 0%,var(--ball) 30%,var(--ball) 46%,#10192e 100%);box-shadow:0 0 8px var(--ball);border:1px solid #d9f9ff77;box-sizing:border-box}
+.marble-result-name{min-width:0;word-break:break-word;font-weight:800;line-height:1.2}
+.marble-result-name small{font-size:9px;color:#80f9e6;white-space:nowrap}
+.marble-result-row time{font-size:12px;font-weight:850;color:#c6deec;font-variant-numeric:tabular-nums;white-space:nowrap}
+.marble-result-row time small{font-size:10px;color:#8da9bf}
+.marble-results-replay{flex:none;padding:8px 12px;min-height:35px;border:1px solid #91ffec;border-radius:7px;background:linear-gradient(110deg,#64f9de,#45badc);color:#092333;font-size:13px;font-weight:950;cursor:pointer}
+.marble-results-replay:hover{filter:brightness(1.1)}
+@keyframes marble-results-in{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
+@media(max-width:520px){.marble-results-panel{padding:10px;gap:6px}.marble-results-list{gap:2px}.marble-result-row{grid-template-columns:25px 15px minmax(0,1fr) auto;gap:6px;min-height:25px;padding:2px 5px;font-size:11px}.marble-result-place{font-size:13px}.marble-result-ball{width:14px;height:14px}.marble-result-row time{font-size:11px}.marble-results-replay{min-height:32px;padding:5px}}
+@media(prefers-reduced-motion:reduce){.marble-results-overlay{animation:none}}

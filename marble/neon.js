@@ -18,7 +18,7 @@ function marbleNeonScene(T,key){
  const mesh=(geo,m,x=0,y=0,z=0,parent=scene)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);parent.add(o);return o};
  const box=(w,h,d,m,x,y,z,parent=scene)=>mesh(new T.BoxGeometry(w,h,d),m,x,y,z,parent);
  const tube=(pts,r,m,segments=Math.max(8,pts.length*2),parent=scene)=>mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),segments,r,6,false),m,0,0,0,parent);
- const accents=[0x42f5ed,0x52adff,0x9c80ff,0xff4cad,0xffac65,0x8d7dff,0x6affac,0x42d8ff,0x64b7ff,0xd57bff,0xff649c,0x44f5e3],accentMats=accents.map(glow);
+ const accents=[0x42f5ed,0x52adff,0x9c80ff,0xff4cad,0xffac65,0x8d7dff,0x6affac,0x42d8ff,0x64b7ff,0xd57bff,0xff649c,0x44f5e3,0x53f8bc,0xfe8c50],accentMats=accents.map(glow);
  const cyan=glow(0x49f8f1),pink=glow(0xff429e),white=glow(0xdafaff),violet=glow(0xab7aff),amber=glow(0xffb45a);
  const steel=mat(0x16203b,.29,.68),sideSteel=mat(0x202b46,.43,.55),black=mat(0x0a0f22,.48,.42),rail=mat(0x3b4d70,.23,.72),pegBody=mat(0x253249,.25,.62);
  const deckMats=[mat(0x253450,.38,.53),mat(0x292840,.39,.55),mat(0x203746,.36,.52)];
@@ -39,7 +39,7 @@ function marbleNeonScene(T,key){
  const city=new T.Group();scene.add(city);
  let seed=193877;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
  const buildings=[],windows=[],caps=[],columns=[];
- for(const side of [-1,1])for(let row=0;row<2;row++)for(let z=-32;z<286;z+=12+rand()*8){
+ for(const side of [-1,1])for(let row=0;row<2;row++)for(let z=-32;z<M_END+34;z+=12+rand()*8){
   const x=side*(28+row*27+rand()*11),w=5.2+rand()*6.2,d=5.5+rand()*7,h=4+rand()*(row?27:14);
   buildings.push({x,y:-4.8+h/2,z,w,h,d,color:[0x101b37,0x172541,0x1b203a,0x20253f][Math.floor(rand()*4)]});
   caps.push({x,y:-4.8+h+.035,z,w:w*.9,h:.11,d:d*.87,color:rand()>.73?0xb54a9a:0x327795});
@@ -70,7 +70,7 @@ function marbleNeonScene(T,key){
   }
   const sg=new T.BufferGeometry();sg.setAttribute('position',new T.Float32BufferAttribute(skirt,3));sg.setIndex(si);sg.computeVertexNormals();mesh(sg,sideSteel);
  }
- for(let k=0;k<12;k++){
+ for(let k=0;k<M_UPPER;k++){
   const start=k*M_LEN,end=(k+1)*M_LEN;deck(start,end,deckMats[k%3],accentMats[k]);
   const z=start+8.7,h=mBase(z);
   for(const side of [-1,1]){const x=mCenter(z)+side*(mWidth(z)-1.1);box(.85,h+4.7,.85,black,x,(h-4.7)/2,z);box(.085,h+4,.105,accentMats[k],x+side*.45,(h-4.8)/2,z+.12)}
@@ -90,7 +90,7 @@ function marbleNeonScene(T,key){
   const cv=document.createElement('canvas');cv.width=512;cv.height=100;const ctx=cv.getContext('2d');ctx.fillStyle='#11172b';ctx.fillRect(0,0,512,100);ctx.strokeStyle='#35e8f5';ctx.lineWidth=5;ctx.strokeRect(5,5,502,90);ctx.fillStyle='#eaffff';ctx.font='italic 900 60px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,256,52);
   const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;const m=new T.MeshBasicMaterial({map:tex,side:T.DoubleSide,toneMapped:false});mesh(new T.PlaneGeometry(4.85,.95),m,xc,base+height+.04,z-.376,group);const back=mesh(new T.PlaneGeometry(4.85,.95),m,xc,base+height+.04,z+.376,group);back.rotation.y=Math.PI;
  }
- gate(.45,'START',cyan);gate(M_END+.12,'FINISH',cyan);
+ gate(.45,'START',cyan);gate(216.3,'SLIDE',accentMats[12]);gate(234.3,'S-CURVE',accentMats[13]);gate(M_END+.12,'FINISH',cyan);
  const bowlObjects=[],bowlMat=mat(0x352d59,.23,.52);
  const profile=Array.from({length:23},(_,i)=>{const r=.92+(M_BOWL_R-.92)*i/22;return new T.Vector2(r,mBowlY(r)-M_RIM_Y)});
  bowlObjects.push(mesh(new T.LatheGeometry(profile,80),bowlMat,M_BOWL_X,M_RIM_Y,M_BOWL_Z));
@@ -100,7 +100,7 @@ function marbleNeonScene(T,key){
  const rimWall=mesh(new T.CylinderGeometry(M_BOWL_R+.08,M_BOWL_R+.08,.65,64,1,true),mat(0x8d6abf,.25,.15,{transparent:true,opacity:.24,depthWrite:false}),M_BOWL_X,M_RIM_Y+.27,M_BOWL_Z);bowlObjects.push(rimWall);
  const bowlOuter=mesh(new T.TorusGeometry(M_BOWL_R,.29,8,80),steel,M_BOWL_X,M_RIM_Y-.18,M_BOWL_Z);bowlOuter.rotation.x=Math.PI/2;bowlObjects.push(bowlOuter);
  deck(M_LOWER,M_END,deckMats[0],cyan,48);
- for(const z of [229,239,249])for(const side of [-1,1]){const h=mBase(z),x=mCenter(z)+side*3.9;box(.64,h+4.7,.67,black,x,(h-4.7)/2,z)}
+ for(const z of [M_LOWER+4,M_LOWER+14,M_LOWER+24])for(const side of [-1,1]){const h=mBase(z),x=mCenter(z)+side*3.9;box(.64,h+4.7,.67,black,x,(h-4.7)/2,z)}
  // Three colored luck lanes (the lane geometry still follows mLuckX).
  const luckMats=mLuckLanes.map(l=>mat(l.color,.39,.42,{emissive:l.color,emissiveIntensity:.11}));
  const luckGlow=mLuckLanes.map(l=>glow(l.color));
@@ -114,11 +114,22 @@ function marbleNeonScene(T,key){
  }
  for(let i=0;i<4;i++){const z=M_LUCK-1.5+i*.4;box(8.5,.035,.22,violet,mCenter(z),mFloor(mCenter(z),z)+.045,z)}
  // Physical bumpers have illuminated rims and reflective metallic sides.
- for(const p of mPegs){const h=p.kind==='divider'?1.15:1.0,y=mFloor(p.x,p.z),m=p.kind==='divider'?violet:amber;
+ for(const p of mPegs){const h=p.kind==='divider'?1.15:1.0,y=mFloor(p.x,p.z),m=p.kind==='divider'?violet:p.kind==='chicane'?accentMats[13]:amber;
   mesh(new T.CylinderGeometry(p.r,p.r*.96,h,20),pegBody,p.x,y+h*.5,p.z);
   mesh(new T.CylinderGeometry(p.r*.9,p.r*.94,.09,20),steel,p.x,y+h,p.z);
   for(const height of [.18,h-.035]){const ring=mesh(new T.TorusGeometry(p.r*.98,.055,6,20),m,p.x,y+height,p.z);ring.rotation.x=Math.PI/2}
  }
+ // The moving bumpers slide along illuminated rails. Collision positions
+ // are evaluated from the same clock and pose function in both viewers.
+ const sliders=mSliders.map(o=>{
+  const group=new T.Group(),x=mCenter(o.z),y=mFloor(x,o.z);scene.add(group);
+  box(o.amp*2+o.r*2,.10,.42,steel,x,y+.055,o.z);
+  for(const dz of [-.17,.17])box(o.amp*2+o.r*2,.035,.045,accentMats[12],x,y+.12,o.z+dz);
+  mesh(new T.CylinderGeometry(o.r,o.r*.91,1.28,24),pegBody,0,.64,0,group);
+  mesh(new T.CylinderGeometry(o.r*.9,o.r*.91,.14,24),steel,0,1.28,0,group);
+  for(const yy of [.22,.78,1.31]){const ring=mesh(new T.TorusGeometry(o.r*.94,.065,6,24),accentMats[12],0,yy,0,group);ring.rotation.x=Math.PI/2}
+  group.position.set(x,y,o.z);return {o,group}
+ });
  const bars=mBars.map(b=>{const obj=new T.Group();scene.add(obj);obj.position.set(mCenter(b.z),mBase(b.z)+.55,b.z);
   box(2*b.len,.45,.48,steel,0,0,0,obj);box(2*b.len,.09,.49,pink,0,.21,0,obj);
   for(const side of [-1,1])mesh(new T.SphereGeometry(.26,14,10),amber,side*b.len,0,0,obj);
@@ -210,6 +221,7 @@ function marbleNeonScene(T,key){
     obj.shadow.position.set(pos.x,floorY+.027,pos.z);obj.shadow.scale.setScalar(phase===2?0:Math.max(.55,1-Math.max(0,pos.y-floorY-M_R)*.12));
     updateTrail(obj,pos,now,cut||!!visualRank,x.stage==='race'&&q.trails);obj.phase=phase;
    }
+   for(const {o,group} of sliders){const p=mSliderPose(o,time);group.position.x=p.x;group.position.y=mFloor(p.x,p.z)}
    for(const {b,obj} of bars){const p=mBarPose(b,time);obj.position.x=p.x;obj.rotation.y=-p.a}
    const sorted=marbleSorted(x),live=sorted.find(p=>p.rank===null)||sorted[0];let focus=v.mode==='mine'?x.lanes.find(p=>p.id===me)||live:live;
    if(v.mode==='auto'){const o=sorted.filter(p=>p.rank===null);focus=o.length?o[Math.floor(time/7)%Math.min(o.length,3)]:sorted[0]}

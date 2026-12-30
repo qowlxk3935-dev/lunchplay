@@ -6,11 +6,11 @@ function marbleLiteScene(T,key){
  canvas.className='marble-webgl';canvas.setAttribute('aria-label','네온 구슬 레이스 경량 입체 화면');
  const camera=new T.PerspectiveCamera(49,1,.18,650),camPos=new T.Vector3(),look=new T.Vector3(),point=new T.Vector3(),pos=new T.Vector3();
  const c={key,resize:true,level:0,perfAt:0,lastFrame:0,lastRAF:0,ema:0,width:0,height:0,ratio:1,zone:null,mode:null,focusId:null,renderer:{domElement:canvas,setAnimationLoop(){c.stopped=true;cancelAnimationFrame(c.raf)},dispose(){c.stopped=true;cancelAnimationFrame(c.raf)}},scene:{traverse(){}},stopped:false};
- const accents=['#40e9e4','#59abfa','#b09aff','#fc5aad','#ffae73','#9e81f7','#55f4af','#5ee4ff','#83a9ff','#d98bff','#fd75b3','#53dddb'];
+ const accents=['#40e9e4','#59abfa','#b09aff','#fc5aad','#ffae73','#9e81f7','#55f4af','#5ee4ff','#83a9ff','#d98bff','#fd75b3','#53dddb','#60f5b9','#ff975e'];
  const deckColors=['#243650','#272d4d','#243a4b'];const world=[];
  const v=(x,y,z)=>[x,y,z],surface=(z,u,dy=0)=>{const x=mCenter(z)+u*mWidth(z);return v(x,mFloor(x,z)+dy,z)};
  function addDeck(start,end,k){
-  const n=Math.ceil((end-start)/2.25),color=accents[k%12];
+  const n=Math.ceil((end-start)/2.25),color=accents[k%accents.length];
   for(let j=0;j<n;j++){
    const z=start+(end-start)*j/n,z2=start+(end-start)*(j+1)/n-(j===n-1&&end<M_ENTRY?.001:0),parts=[];
    for(let i=0;i<2;i++){const a=-1+i,b=a+1;parts.push({type:'poly',pts:[surface(z,a),surface(z2,a),surface(z2,b),surface(z,b)],fill:i%2?deckColors[k%3]:['#2b3c57','#2c3254','#2a4152'][k%3]})}
@@ -19,7 +19,7 @@ function marbleLiteScene(T,key){
    world.push({z:(z+z2)*.5,parts})
   }
  }
- for(let k=0;k<12;k++)addDeck(k*M_LEN,(k+1)*M_LEN,k);
+ for(let k=0;k<M_UPPER;k++)addDeck(k*M_LEN,(k+1)*M_LEN,k);
  addDeck(M_LOWER,M_END,0);
  const bowl=[],rings=[.93,1.5,2.7,4.1,5.4,6.8,8.2,9.4,M_BOWL_R];
  function orbit(r,a,dy=0){return v(M_BOWL_X+Math.cos(a)*r,mBowlY(r)+dy,M_BOWL_Z+Math.sin(a)*r)}
@@ -31,7 +31,7 @@ function marbleLiteScene(T,key){
  const laneParts=[];
  for(let lane=0;lane<3;lane++)for(let z=M_LUCK+2;z<M_LUCK_OUT-.01;z+=.9){const end=Math.min(M_LUCK_OUT,z+.9),x=mLuckX(lane,z),x2=mLuckX(lane,end),color='#'+mLuckLanes[lane].color.toString(16),pts=[v(x-1.08,mFloor(x,z)+.05,z),v(x2-1.08,mFloor(x2,end)+.05,end),v(x2+1.08,mFloor(x2,end)+.05,end),v(x+1.08,mFloor(x,z)+.05,z)];laneParts.push({type:'poly',pts,fill:['#254c48','#5c5739','#593b51'][lane]});for(const side of [-1,1])laneParts.push({type:'line',pts:[v(x+side*1.07,mFloor(x,z)+.12,z),v(x2+side*1.07,mFloor(x2,end)+.12,end)],color,width:.065,glow:true})}
  const city=[];let seed=17822;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
- for(const side of [-1,1])for(let z=-30;z<290;z+=9+rand()*8){const x=side*(27+rand()*22),w=4+rand()*6,d=5+rand()*6,h=4+rand()*22,y=-4.8;city.push({x,z,w,d,h,y,lit:rand()>.65?'#a15f9f':'#487aa7',dark:rand()>.45?'#151f38':'#1b2540'})}
+ for(const side of [-1,1])for(let z=-30;z<M_END+38;z+=9+rand()*8){const x=side*(27+rand()*22),w=4+rand()*6,d=5+rand()*6,h=4+rand()*22,y=-4.8;city.push({x,z,w,d,h,y,lit:rand()>.65?'#a15f9f':'#487aa7',dark:rand()>.45?'#151f38':'#1b2540'})}
  const pegs=mPegs.map(p=>({...p,h:p.kind==='divider'?1.15:1}));
  const visuals=new Map();
  let W=1,H=1,scale=1,lastSize=0,qualityAt=0,angle=0;const projected=[];
@@ -74,7 +74,7 @@ function marbleLiteScene(T,key){
   ctx.save();ctx.beginPath();ctx.arc(x,y,r*.97,0,Math.PI*2);ctx.clip();ctx.translate(x,y);ctx.rotate(o.spin);ctx.strokeStyle='#ddf8ffbc';ctx.lineWidth=Math.max(.8,r*.12);ctx.beginPath();ctx.ellipse(0,0,r*.86,r*.34,.38,0,Math.PI*2);ctx.stroke();ctx.restore();
   if(r>4){ctx.fillStyle='#ffffffcf';ctx.beginPath();ctx.ellipse(x-r*.29,y-r*.45,r*.25,r*.105,-.4,0,Math.PI*2);ctx.fill()}
  }
- function obstaclePaint(p){const base=project([p.x,mFloor(p.x,p.z),p.z]),top=project([p.x,mFloor(p.x,p.z)+p.h,p.z]);if(!base||!top)return;const r=apparent(top.d,p.r),color=p.kind==='divider'?'#a88aff':'#ffbd6a';if(r<.8)return;
+ function obstaclePaint(p){const base=project([p.x,mFloor(p.x,p.z),p.z]),top=project([p.x,mFloor(p.x,p.z)+p.h,p.z]);if(!base||!top)return;const r=apparent(top.d,p.r),color=p.kind==='divider'?'#a88aff':p.kind==='slider'?'#60f5b9':p.kind==='chicane'?'#ff975e':'#ffbd6a';if(r<.8)return;
   const grad=ctx.createLinearGradient(top.x-r,top.y,top.x+r,top.y);grad.addColorStop(0,'#10182d');grad.addColorStop(.42,'#647b99');grad.addColorStop(1,'#151e37');ctx.fillStyle=grad;ctx.beginPath();ctx.moveTo(top.x-r,top.y);ctx.lineTo(base.x-r,base.y);ctx.quadraticCurveTo(base.x,base.y+r*.43,base.x+r,base.y);ctx.lineTo(top.x+r,top.y);ctx.closePath();ctx.fill();
   ctx.fillStyle='#252e47';ctx.strokeStyle=color;ctx.lineWidth=Math.max(1,r*.12);ctx.beginPath();ctx.ellipse(top.x,top.y,r,r*.38,0,0,Math.PI*2);ctx.fill();ctx.stroke()
  }
@@ -106,10 +106,12 @@ function marbleLiteScene(T,key){
   for(const z0 of [.85,M_END-.86])if(z0>=low&&z0<=high)for(let i=0;i<10;i++)for(let j=0;j<2;j++){const z=z0+j*.55,zt=z+.55,u=-.9+i*.18,w=u+.18;enqueue({type:'poly',pts:[surface(z,u,.045),surface(zt,u,.045),surface(zt,w,.045),surface(z,w,.045)],fill:(i+j)%2?'#121b2d':'#daffff'},-.05)}
   for(let z=110;z<126;z+=2.4)if(z>=low&&z<=high){const p=surface(z,0,.06),l=surface(z-.65,-.24,.06),r=surface(z-.65,.24,.06);enqueue({type:'line',pts:[l,p,r],color:'#5dffa7',width:.10,glow:true},-.02)}
   paint(true);
-  const obs=pegs.filter(p=>p.z>=low&&p.z<=high).map(p=>({p,d:project([p.x,mFloor(p.x,p.z)+p.h,p.z])?.d??-1})).sort((a,b)=>b.d-a.d);for(const {p} of obs)obstaclePaint(p);
+  const moving=[];
+  for(const o of mSliders)if(o.z>=low&&o.z<=high){const p=mSliderPose(o,time),xc=mCenter(o.z),y=mFloor(xc,o.z)+.1,ends=[project([xc-o.amp-o.r,y,o.z]),project([xc+o.amp+o.r,y,o.z])];if(ends.every(Boolean))line(ends,'#60f5b9',Math.max(1,apparent((ends[0].d+ends[1].d)/2,.09)),true);moving.push({...p,h:1.28,kind:'slider'})}
+  const obs=pegs.concat(moving).filter(p=>p.z>=low&&p.z<=high).map(p=>({p,d:project([p.x,mFloor(p.x,p.z)+p.h,p.z])?.d??-1})).sort((a,b)=>b.d-a.d);for(const {p} of obs)obstaclePaint(p);
   for(const b of mBars)if(b.z>=low&&b.z<=high){const p=mBarPose(b,time),y=mBase(b.z)+.55,ux=Math.cos(p.a)*b.len,uz=Math.sin(p.a)*b.len,ends=[project([p.x-ux,y,p.z-uz]),project([p.x+ux,y,p.z+uz])];if(ends.every(Boolean))line(ends,'#ff61b7',Math.max(2,apparent((ends[0].d+ends[1].d)/2,.38)),true)}
   for(const [z,off,col] of [[170,2.1,'#bd8fff'],[177,-1.7,'#55f7f1']])if(z>=low&&z<=high){const x=mCenter(z)+off,y=mFloor(x,z)+1.25,ps=[];for(let i=0;i<=40;i++){const a=i*2*Math.PI/40,pp=project([x+1.3*Math.cos(a),y+1.3*Math.sin(a),z]);if(pp)ps.push(pp)}line(ps,col,Math.max(2,apparent(project([x,y,z])?.d||30,.13)),true)}
-  if(low<2)gatePaint(.45,'START');if(high>M_END-2)gatePaint(M_END+.12,'FINISH');
+  if(low<2)gatePaint(.45,'START');if(low<216.3&&high>216.3)gatePaint(216.3,'SLIDE');if(low<234.3&&high>234.3)gatePaint(234.3,'S-CURVE');if(high>M_END-2)gatePaint(M_END+.12,'FINISH');
   const balls=b.lanes.map(p=>({p,o:visuals.get(p.id)})).filter(({p,o})=>o&&p.color!==null&&o.z>=low&&o.z<=high&&!(zone==='lower'&&o.phase===1)&&!(zone==='bowl'&&o.phase===3&&o.z<M_LUCK)).map(item=>({...item,d:project([item.o.x,item.o.y,item.o.z])?.d??-1})).sort((a,b)=>b.d-a.d);
   for(const {p,o} of balls)ballPaint(p,o);
   if(now-qualityAt>200){qualityAt=now;const st=$('marbleViewStatus'),label=$('marbleTracking'),speed=$('marbleSpeed');if(st)st.textContent='경량 입체 · '+Math.min(60,Math.round(1000/(c.ema||16.7)))+' FPS';if(label){label.textContent=overview?'전체 트랙':extraName(focus.id)+(focus.id===me?' · MY':'');label.style.setProperty('--focus-color',marbleColors[focus.color][0])}if(speed)speed.textContent=overview?'':focus.rank?'FINISH':Math.round(M_clamp(o.speed||0,0,65)*3.6)+' km/h'}

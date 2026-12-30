@@ -1,0 +1,48 @@
+/* Neon Marble only. The other party games keep their existing styling. */
+#arena[data-game=horse]{--arena-accent:#28a7ba;--arena-light:#a6f1e8}
+#room:has(#arena[data-game=horse][data-phase=playing]) .roomgrid,
+#room:has(#arena[data-game=horse][data-phase=done]) .roomgrid{grid-template-columns:minmax(0,1fr)}
+#room:has(#arena[data-game=horse][data-phase=playing]) .roomgrid aside,
+#room:has(#arena[data-game=horse][data-phase=done]) .roomgrid aside{position:static}
+.marble-neon{padding:12px;box-sizing:border-box;min-width:0;border:1px solid #2c5069;border-radius:17px;background:radial-gradient(ellipse at 86% 0%,#251d40 0,transparent 55%),linear-gradient(130deg,#0b1429,#0a1021 60%,#13182f);color:#e3f6ff;box-shadow:0 12px 26px #0b143044;gap:10px}
+.marble-neon .marble-top{background:linear-gradient(110deg,#162d42,#15182e 65%,#29203f);border:1px solid #385b75;border-radius:9px;padding:9px 12px;letter-spacing:.025em;color:#e0f3ff;line-height:1.35}
+.marble-neon .marble-top b{color:#62f4dc;text-shadow:0 0 10px #1ddac850;white-space:nowrap}
+.marble-neon .marble-brand{font-weight:950;font-style:italic;font-size:clamp(17px,3.2vw,27px);letter-spacing:-.035em;color:#e9fdff}
+.marble-neon .marble-brand em{font-style:inherit;color:#63f4e3}
+.marble-neon .marble-viewport{height:clamp(360px,66vh,660px);border:1px solid #417f99;border-radius:12px;background:#080b1e;box-shadow:0 0 0 3px #142c465c,0 8px 25px #0005}
+.marble-neon .marble-view-status{z-index:3;left:9px;right:auto;bottom:9px;max-width:calc(100% - 18px);padding:6px 9px;border:1px solid #36556b;border-radius:6px;background:#091827d9;color:#aaddf1;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.marble-neon .marble-track-hud{position:absolute;z-index:2;top:10px;left:10px;right:10px;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;pointer-events:none;font-variant-numeric:tabular-nums}
+.marble-neon .marble-track-hud[hidden]{display:none}
+.marble-neon .marble-track-hud>div{background:#091528ce;border:1px solid #3a657b;padding:8px 12px;border-radius:8px;box-shadow:0 4px 12px #0004;min-width:0}
+.marble-neon .marble-track-hud small{color:#90bed2;font-size:9px;font-weight:850;letter-spacing:.12em;display:block;margin-bottom:3px}
+.marble-neon #marbleTracking{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--focus-color,#91fff0);font-size:14px;font-weight:900}
+.marble-neon #marbleSpeed{font-size:21px;letter-spacing:-.04em;font-style:italic;color:#f2fdff;font-weight:950;white-space:nowrap}
+.marble-neon .marble-speed-box{text-align:right;flex:none}
+.marble-neon .marble-speed-box:has(#marbleSpeed:empty){display:none}
+.marble-neon .marble-countdown{position:absolute;z-index:4;inset:0;display:grid;place-items:center;pointer-events:none;background:radial-gradient(ellipse at center,#09132742,transparent 60%)}
+.marble-neon .marble-countdown strong{font-size:clamp(80px,17vw,150px);font-style:italic;font-weight:950;line-height:1;color:#e6ffff;text-shadow:0 0 5px #fff,0 0 36px #13e4ff,0 0 80px #08ccff}
+.marble-neon .marble-view-controls,.marble-neon .marble-quality{gap:6px;padding:0}
+.marble-neon .marble-view-controls button,.marble-neon .marble-quality button{min-height:36px;padding:6px 12px;border-radius:7px;border:1px solid #365271;background:#111f35;color:#bfdded;box-shadow:none;font-size:12px}
+.marble-neon .marble-view-controls button[aria-pressed=true],.marble-neon .marble-quality button[aria-pressed=true]{background:#1a4852;color:#a3fff3;border-color:#55dacb;box-shadow:inset 0 0 0 1px #49c9c12a}
+.marble-neon .marble-quality{color:#8cb0ce}
+.marble-neon>.note,.marble-neon .marble-dashboard .note{background:transparent;color:#a9bbd0;border:0;font-size:11px;text-align:center;padding:3px}
+.marble-neon .marble-dashboard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;align-items:start}
+.marble-neon .marble-standing{margin:0;gap:4px}
+.marble-neon .marble-standing>div{background:#18243a;border:1px solid #273c58;color:#e0f1fb;border-radius:7px;padding:6px 7px;min-width:0}
+.marble-neon .marble-standing>div.mine{background:#14333e;outline:1px solid #52d2c0;outline-offset:-1px}
+.marble-neon .marble-standing strong{color:#75dfea;font-style:italic;font-variant-numeric:tabular-nums}
+.marble-neon .marble-standing small{color:#a5d0e7;font-variant-numeric:tabular-nums}
+.marble-neon .marble-standing span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.marble-neon .marble-feed{background:#121e32;border:1px solid #2b415c;color:#c9dfed;border-radius:9px;gap:6px}
+.marble-neon .marble-feed>b{color:#72f2dc}.marble-neon .marble-feed>div>span{color:#b0c6db}
+.marble-neon .marble-choice{background:linear-gradient(145deg,#182842,#111b31);border-color:#355670;color:#e5f2fb;padding:12px 4px;min-height:92px;gap:5px}
+.marble-neon .marble-choice.mine{background:#1b414c;outline:2px solid #5ce4d1}
+.marble-neon .marble-choice:not(:disabled):hover{border-color:#5debd7}
+.marble-neon .marble-choice i,.marble-neon .marble-standing i,.marble-neon .marble-feed i{border-color:#e3fdff69;background:radial-gradient(circle at 30% 20%,white 0%,var(--ball) 28%,var(--ball) 42%,#0a132a 100%);box-shadow:inset 0 -3px 7px #08132860,0 0 12px var(--ball)}
+.marble-neon .marble-choice i{width:43px;height:43px}
+.marble-neon .marble-choice small{color:#8fadc1}
+.marble-neon .party-topic{background:#18263b;border-color:#39536a;color:#d5f4fc;font-size:17px;padding:10px}
+.marble-neon .party-action{background:linear-gradient(130deg,#56f6e0,#2eb8e1);color:#09202e;border-color:#a7fff5;box-shadow:0 3px 0 #19778c}.marble-neon .party-action:disabled{box-shadow:none}
+.marble-neon .marble-podium{background:radial-gradient(ellipse at 50% 15%,#344669,#121b32 80%);border:1px solid #425877}
+.marble-neon .marble-luck-legend{color:#c3dbea;font-size:10px}
+@media(max-width:710px){.marble-neon{padding:7px;gap:8px}.marble-neon .marble-dashboard{grid-template-columns:minmax(0,1fr)}.marble-neon .marble-viewport{height:clamp(355px,59vh,515px)}.marble-neon .marble-track-hud{top:6px;left:6px;right:6px}.marble-neon .marble-track-hud>div{padding:5px 8px}.marble-neon #marbleSpeed{font-size:16px}.marble-neon #marbleTracking{font-size:12px}.marble-neon .marble-view-controls button,.marble-neon .marble-quality button{font-size:11px;padding:6px 8px;min-height:35px}.marble-neon .marble-standing>div{font-size:10px;padding:5px 4px}.marble-neon .marble-choice i{width:35px;height:35px}.marble-neon .marble-choice{min-height:80px;padding:8px 4px}}

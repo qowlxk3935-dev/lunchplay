@@ -374,6 +374,12 @@ body:has(#room:not([hidden])) :is(.race-feature,.jump),body.invited .race-featur
 @keyframes six-penalty-pulse{50%{box-shadow:0 0 13px #ff9d75c0;filter:brightness(1.12)}}
 @media(max-width:480px){.six-history{grid-template-columns:1fr}.six-risk-label{font-size:8px!important;padding:2px 1px!important}}
 @media(prefers-reduced-motion:reduce){.six-penalty-callout,.six-player.penalty-now,.six-play.penalty-now .six-card{animation:none}}
+/* Original NEON MARBLE thumbnail for both room and library cards. */
+.game-cover .marble-cover-art{display:block;width:100%;height:100%;object-fit:cover;object-position:center 57%}
+.game[data-game="horse"] .game-kind{color:#ddfffb;background:#0b1930dc;border:1px solid #58e4e369}
+#arena[data-game="horse"] .party-intro{width:100%;max-width:425px;max-height:205px;margin:0 auto;background:#091426}
+#arena[data-game="horse"] .party-intro .marble-cover-art{display:block;width:100%;height:205px;object-fit:cover;object-position:center 57%}
+@media(max-width:520px){#arena[data-game="horse"] .party-intro .marble-cover-art{height:175px}}
 </style><link rel="stylesheet" href="pair/table.css?v=6"><link rel="stylesheet" href="marble/neon.css?v=3"></head><body>
 <header>
   <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span> lunch<b>play.</b></div>
@@ -454,6 +460,7 @@ Object.assign(arcadeThemes,{nimmt:['#e3d3ad','#397461','#233e39','CARD TACTICS',
 Object.assign(arcadeThemes,{pulsemarket:['#e8d9ae','#56765b','#2e4936','CARD / BLUFF','']});
 arcadeThemes.pairtable=['#e9c997','#54806a','#345741','CARD TABLE',''];
 function arcadeArt(k){
+ if(k==='horse')return '<img class="marble-cover-art" src="marble/cover.webp?v=1" alt="" width="900" height="600" loading="lazy" decoding="async" aria-hidden="true">';
  if(k==='pairtable')return '<span class="pt-cover-art" aria-hidden="true"><i>'+ptArt(1)+'</i><i>'+ptArt(1)+'</i><i>'+ptArt(0)+'</i></span>';
  if(tacticsGames.has(k))return tacticsCover(k);
  const t=arcadeThemes[k];return '<svg class="game-illustration" viewBox="0 0 220 150" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><ellipse cx="110" cy="130" rx="76" ry="11" fill="'+t[2]+'" opacity=".17"/><g fill="none" stroke="#fff" opacity=".35"><circle cx="110" cy="72" r="65" stroke-dasharray="3 8"/><circle cx="110" cy="72" r="52"/></g><g fill="#fff7ce" opacity=".88"><path d="M28 24l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><path d="M192 100l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/></g>'+t[4]+'</svg>';

@@ -35,12 +35,39 @@ function ptStart(){ptPreload();
 }
 function ptCounts(){const x=state.extra,q=extraSecret;x.handCounts=Object.fromEntries(x.roster.map(p=>[p.id,q.hands[p.id].length]))}
 function ptPrivate(id){const q=extraSecret,e=q?.exchange?.[id];return {hand:(q?.hands?.[id]||[]).slice(),selected:q?.choices?.[id]??null,lastResult:q?.lastResult?.[id]?{...q.lastResult[id]}:null,exchange:e?{...e,before:e.before.slice()}:null}}
+// Decide actual transfers before any choices. A one-card player who will
+// give away that card retires immediately and does not draw in this round.
+function ptPlan(ids,hands,duelNext=null){
+ const pickers=[],targets=Object.create(null);
+ const add=(id,target)=>{pickers.push(id);targets[id]=target};
+ if(ids.length<2)return {pickers,targets,duelNext};
+ if(ids.length===2){
+  const id=ids.includes(duelNext)?duelNext:ids[random(2)],target=ids.find(v=>v!==id);
+  add(id,target);return {pickers,targets,duelNext:target};
+ }
+ // A player with two or more cards can always draw, giving a safe
+ // starting point for resolving consecutive one-card players.
+ const anchor=ids.findIndex(id=>hands[id].length>1),start=anchor<0?random(ids.length):anchor;
+ const ring=ids.slice(start).concat(ids.slice(0,start));
+ if(anchor<0){
+  // Everyone has one card: make disjoint adjacent exchanges. With an
+  // odd number of players, one randomly positioned participant waits.
+  for(let i=0;i+1<ring.length;i+=2)add(ring[i],ring[i+1]);
+ }else{
+  let previousDraws=false;
+  for(let i=0;i<ring.length;i++){
+   const id=ring[i],draws=hands[id].length>1||!previousDraws;
+   if(draws)add(id,ring[(i+1)%ring.length]);
+   previousDraws=draws;
+  }
+ }
+ return {pickers,targets,duelNext};
+}
 function ptOpen(){
  const x=state.extra,q=extraSecret,active=ptActive(x),ids=active.map(p=>p.id);
- x.step++;x.stage='pick';x.deadline=Date.now()+PT_PICK_MS;x.reveal=[];x.targets={};x.shuffled=[];state.submitted=[];
+ x.step++;x.stage='pick';x.deadline=Date.now()+PT_PICK_MS;x.reveal=[];x.shuffled=[];state.submitted=[];
  q.choices=Object.create(null);q.exchange=Object.create(null);
- if(ids.length===2){const id=ids.includes(x.duelNext)?x.duelNext:ids[random(2)],target=ids.find(v=>v!==id);x.pickers=[id];x.targets[id]=target;x.duelNext=target}
- else{x.pickers=ids.slice();ids.forEach((id,i)=>x.targets[id]=ids[(i+1)%ids.length])}
+ const plan=ptPlan(ids,q.hands,x.duelNext);x.pickers=plan.pickers;x.targets=plan.targets;x.duelNext=plan.duelNext;
  for(const p of active)if(p.bot&&q.hands[p.id].length>1)q.hands[p.id]=partyShuffle(q.hands[p.id]);
  broadcast();
  extraLater(()=>{if(x.stage!=='pick')return;for(const p of active)if(p.bot&&x.pickers.includes(p.id)&&!Object.hasOwn(q.choices,p.id))ptRecord(p.id,random(q.hands[x.targets[p.id]].length));if(!ptResolve())broadcast()},1000+random(700),true);
@@ -67,7 +94,11 @@ function ptResolve(){
  const incoming=Object.create(null),outgoing=Object.create(null);q.exchange=Object.create(null);
  for(const id of x.pickers){const target=x.targets[id];incoming[id]=q.hands[target][q.choices[id]];outgoing[target]=q.choices[id]}
  for(const p of active){const id=p.id,target=x.targets[id],drawn=Object.hasOwn(incoming,id);q.exchange[id]={step:x.step,before:q.hands[id].slice(),outIndex:outgoing[id]??null,recipient:x.pickers.find(t=>x.targets[t]===id)??null,drawIndex:drawn?q.choices[id]:null,incoming:drawn?incoming[id]:null,matched:false}}
- for(const p of active)if(Object.hasOwn(outgoing,p.id))q.hands[p.id].splice(outgoing[p.id],1);
+ for(const p of active)if(Object.hasOwn(outgoing,p.id)){
+  q.hands[p.id].splice(outgoing[p.id],1);
+  if(!q.hands[p.id].length){p.empty=true;p.finishTurn=x.step}
+ }
+ // The transfer plan never assigns an incoming card to an emptied hand.
  for(const id of x.pickers)q.hands[id].push(incoming[id]);
  x.stage='reveal';x.deadline=0;
  x.reveal=active.map(p=>{const id=p.id,e=q.exchange[id],draw=e.incoming,matched=draw>0&&q.hands[id].filter(n=>n===draw).length>=2;
@@ -79,7 +110,7 @@ function ptResolve(){
  ptCounts();broadcast();
  extraLater(()=>{const remaining=ptActive(x);if(remaining.length===1||x.step>=PT_ROUNDS){const loser=x.roster.find(p=>q.hands[p.id].includes(0));x.loser=loser.id;x.reason=remaining.length===1?'last':'limit';x.stage='finish';partyEnd(loser.name+' · 도둑 늑대 보유!');return}ptOpen()},PT_REVEAL_MS);return true;
 }
-function ptRule(){return '각자 서로 다른 채소 카드 6장, 한 사람에게는 짝이 없는 도둑 늑대 카드가 추가로 주어집니다. 다음 참가자의 카드 한 장을 동시에 뽑아요. 내 손에 같은 채소가 있으면 두 장을 버립니다. 손패를 모두 비우면 성공! 마지막 두 명은 번갈아 뽑고 마지막으로 늑대 카드를 가진 사람이 패배합니다. 턴마다 12초 선택 시간이 주어지며, 최대 16턴 후에도 남은 사람이 여럿이면 도둑 늑대 보유자가 패배합니다. 상대가 선택하기 전에 내 손패를 한 번 섞을 수 있어요.'}
+function ptRule(){return '각자 서로 다른 채소 카드 6장, 한 사람에게는 짝이 없는 도둑 늑대 카드가 추가로 주어집니다. 다음 참가자의 카드 한 장을 동시에 뽑아요. 내 손에 같은 채소가 있으면 두 장을 버립니다. 내 마지막 카드를 상대가 가져가면 즉시 성공하고, 그 턴부터 더 이상 카드를 뽑지 않아요. 손패를 모두 비우면 성공! 마지막 두 명은 번갈아 뽑고 마지막으로 늑대 카드를 가진 사람이 패배합니다. 턴마다 12초 선택 시간이 주어지며, 최대 16턴 후에도 남은 사람이 여럿이면 도둑 늑대 보유자가 패배합니다. 상대가 선택하기 전에 내 손패를 한 번 섞을 수 있어요.'}
 function ptArt(n,cls=''){const [key,name]=PT_ITEMS[n];return '<img class="pt-art '+cls+'" src="pair/art/'+key+'.webp?v=1" alt="'+name+'" draggable="false">'}
 function ptFace(n){const [,name]=PT_ITEMS[n];return '<span class="pt-card face '+(n===0?'joker':'')+'" data-object="'+n+'" aria-label="'+name+' 카드"><small>'+(n===0?'JOKER':'PAIR')+'</small>'+ptArt(n)+'<em>'+name+'</em></span>'}
 function ptBack(){return '<span class="pt-card back" aria-hidden="true"><i>✦</i><small>PAIR</small></span>'}
@@ -98,19 +129,21 @@ function ptSeat(p,layout,x,priv,ex,pick,done){
   '<div class="pt-fan" '+(own?'id="ptOwnFan"':'')+'>'+ptFan(cards,own&&!done,selectable,selected)+'</div></div>';
 }
 function ptLast(last,live=false){if(!last)return '';let [,name]=PT_ITEMS[last.card];return '<div class="pt-result-chip '+(last.matched?'matched':last.card===0?'joker':'')+'">'+ptArt(last.card,'pt-mini-art')+'<div><small>'+(live?'뽑은 카드':'최근 뽑기 · '+last.step+'턴')+' · '+name+'</small><b>'+(last.matched?'짝 맞춤 성공!':last.card===0?'도둑 늑대를 뽑았어요':'짝 없음')+(last.empty?' · 손패 완료!':'')+'</b></div></div>'}
+function ptComplete(){return '<div class="pt-result-chip matched"><div><small>✓ 손패 완료</small><b>모든 카드를 비웠어요!</b></div></div>'}
 function ptRender(host){
  const idle=state.phase==='idle',done=state.phase==='done',x=state.extra;
  let h='<h2>🥬 페어 테이블 <span class="pt-title-en">PAIR TABLE</span></h2><div class="pt-ui">';
  if(idle){ptPreload();return h+'<div class="pt-intro"><div class="pt-intro-felt"><span class="pt-intro-cards">'+ptFace(1)+ptFace(1)+ptFace(0)+'</span></div><div><h3>도둑 늑대를 피하세요</h3><p>채소 카드를 뽑고 짝을 버리는 테이블 게임. 카드가 없는 사람이 먼저 성공합니다.</p><small>3–6명 · 시작 채소 6장 · 봇 지원 · 약 2~5분</small></div></div>'+(host?'<button class="btn pt-start" data-action="start">테이블에 앉기 →</button>':'<div class="note">방장이 게임을 시작합니다.</div>')+'</div>';}
  if(!x?.roster)return h+'</div>';
  const priv=done?null:host?ptPrivate(me):state.private,pick=x.stage==='pick',ex=!pick&&priv?.exchange?.step===x.step?priv.exchange:null,mine=x.roster.find(p=>p.id===me),picking=x.pickers.includes(me),locked=state.submitted.includes(me),target=x.roster.find(p=>p.id===x.targets[me]),active=ptActive(x),self=x.roster.findIndex(p=>p.id===me),seats=x.roster.slice(Math.max(0,self)).concat(x.roster.slice(0,Math.max(0,self))),opponents=seats.filter(p=>p.id!==me),focus=target||opponents.find(p=>x.targets[p.id]===me)||opponents.find(p=>p.id===x.loser)||opponents.find(p=>!p.empty)||opponents[0];
- const status=done?'게임 종료':ex?'카드를 교환합니다':!pick?'다른 참가자들의 카드 교환 중':mine?.empty?'모든 카드를 버렸어요! 관전 중':picking?(locked?'선택 완료 · 기다리는 중':target?.name+'의 카드 한 장을 골라 주세요'):'상대가 내 카드를 뽑는 차례';
+ const beingDrawn=x.pickers.some(id=>x.targets[id]===me);
+ const status=done?'게임 종료':ex?(ex.outIndex===null&&ex.incoming===null?'이번 턴은 쉬어갑니다':'카드를 교환합니다'):mine?.empty?'모든 카드를 버렸어요! 관전 중':!pick?'다른 참가자들의 카드 교환 중':picking?(locked?'선택 완료 · 기다리는 중':target?.name+'의 카드 한 장을 골라 주세요'):beingDrawn?(x.handCounts[me]===1?'상대가 마지막 카드를 가져가면 성공!':'상대가 내 카드를 뽑는 차례'):'이번 턴은 쉬어갑니다';
  h+='<div class="pt-hud"><div><small>ROUND</small><b>'+x.step+' / '+PT_ROUNDS+'</b></div><div><small>남은 인원</small><b id="ptActiveCount">'+(ex?x.reveal.length:active.length)+' / '+x.roster.length+'</b></div><div><small>선택 시간</small><b id="ptTime">'+(pick?'12초':done?'종료':'교환 중')+'</b></div></div>';
  h+='<div class="pt-status" id="ptStatus" role="status">'+esc(status)+'</div><div class="pt-progress"><i id="ptProgress" style="width:'+(pick?100:0)+'%"></i></div>';
  h+='<div id="ptBoard" class="pt-board '+(ex?'exchanging ':'')+(done?'done':'')+'" data-exchange="'+(ex?'yes':'no')+'" data-step="'+x.step+'" data-round="'+state.round+'" data-players="'+seats.length+'"><div class="pt-felt" aria-hidden="true"></div>';
  h+='<div class="pt-opponents" aria-label="다른 참가자" style="--opponents:'+Math.max(1,opponents.length-1)+'">'+opponents.filter(p=>p.id!==focus?.id).map(p=>ptSeat(p,'compact',x,priv,ex,pick,done)).join('')+'</div>';
  h+='<div class="pt-target-stage">'+(focus?ptSeat(focus,'focus',x,priv,ex,pick,done):'')+'</div>';
- h+='<div class="pt-center"><div id="ptAnchor" class="pt-anchor"></div><div class="pt-center-label" id="ptCenterLabel">'+(pick?'✦':done?'🐺':'')+'</div><div id="ptCenterResult" class="pt-center-result">'+(done?'<div class="pt-finish">'+ptArt(0,'pt-finish-art')+'<b>'+esc(x.roster.find(p=>p.id===x.loser)?.name||'')+'</b><small>도둑 늑대 보유 · 패배</small></div>':pick?ptLast(priv?.lastResult):'')+'</div></div>';
+ h+='<div class="pt-center"><div id="ptAnchor" class="pt-anchor"></div><div class="pt-center-label" id="ptCenterLabel">'+(pick?'✦':done?'🐺':'')+'</div><div id="ptCenterResult" class="pt-center-result">'+(done?'<div class="pt-finish">'+ptArt(0,'pt-finish-art')+'<b>'+esc(x.roster.find(p=>p.id===x.loser)?.name||'')+'</b><small>도둑 늑대 보유 · 패배</small></div>':mine?.empty&&!ex?ptComplete():pick?ptLast(priv?.lastResult):'')+'</div></div>';
  h+='<div class="pt-own-dock">'+(mine?ptSeat(mine,'own',x,priv,ex,pick,done):'')+'</div></div>';
  if(done){
   h+='<div class="pt-final-note"><b>'+esc(state.result)+'</b><span>'+(x.reason==='limit'?'16턴 제한으로 늑대 보유자가 패배했어요.':'모든 다른 참가자가 손패를 비웠어요.')+'</span></div>'+(host?'<button class="btn pt-start" data-action="start">한 판 더 →</button>':'');
@@ -142,8 +175,10 @@ function ptMount(){
   if(!alive())return;root.querySelectorAll('.pt-fly').forEach(e=>e.remove());hand(priv.hand||[]);
   x.roster.forEach(p=>{const s=seat(p.id);if(!s)return;if(p.id!==me)s.querySelector('.pt-fan').innerHTML=ptFan(x.handCounts[p.id],false);s.style.setProperty('--cards',Math.max(1,x.handCounts[p.id]));s.classList.toggle('empty',p.empty);s.querySelector('.pt-count').textContent=p.empty?'완료 ✓':x.handCounts[p.id]+'장'});
   root.classList.remove('exchanging');root.classList.add('settled');motion.settled=true;
-  final.innerHTML=ex.incoming!==null?ptLast(priv.lastResult,true):'<div class="pt-result-chip"><div><small>'+esc(recipientName)+'에게 전달</small><b>'+(priv.hand.length?'카드를 내줬어요':'손패 완료!')+'</b></div></div>';
-  status.textContent=ex.matched?'✓ 짝이 맞아 두 장을 버렸어요!':ex.incoming===0?'도둑 늑대를 받았어요.':ex.incoming!==null?'뽑은 카드를 내 손에 넣었어요.':'카드를 전달했어요.';
+  const completed=!priv.hand.length,idle=ex.incoming===null&&ex.outIndex===null;
+  final.innerHTML=ex.incoming!==null?ptLast(priv.lastResult,true):completed?ptComplete():idle?'<div class="pt-result-chip"><div><b>이번 턴은 쉬어갑니다</b></div></div>':'<div class="pt-result-chip"><div><small>'+esc(recipientName)+'에게 전달</small><b>카드를 내줬어요</b></div></div>';
+  status.textContent=completed?'✓ 손패 완료! 이제 더 이상 카드를 뽑지 않아요.':ex.matched?'✓ 짝이 맞아 두 장을 버렸어요!':ex.incoming===0?'도둑 늑대를 받았어요.':ex.incoming!==null?'뽑은 카드를 내 손에 넣었어요.':idle?'이번 턴은 카드 교환 없이 넘어갑니다.':'카드를 전달했어요.';
+  if(completed){const control=document.querySelector('.pt-controls>span');if(control)control.textContent='✓ 손패 완료 · 관전 중'}
   const count=document.getElementById('ptActiveCount');if(count)count.textContent=ptActive(x).length+' / '+x.roster.length;
  };
  const pause=ms=>new Promise(r=>setTimeout(r,ms));

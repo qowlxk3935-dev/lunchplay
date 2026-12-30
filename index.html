@@ -374,7 +374,7 @@ body:has(#room:not([hidden])) :is(.race-feature,.jump),body.invited .race-featur
 @keyframes six-penalty-pulse{50%{box-shadow:0 0 13px #ff9d75c0;filter:brightness(1.12)}}
 @media(max-width:480px){.six-history{grid-template-columns:1fr}.six-risk-label{font-size:8px!important;padding:2px 1px!important}}
 @media(prefers-reduced-motion:reduce){.six-penalty-callout,.six-player.penalty-now,.six-play.penalty-now .six-card{animation:none}}
-</style><link rel="stylesheet" href="pair/table.css?v=6"><link rel="stylesheet" href="marble/neon.css?v=2"></head><body>
+</style><link rel="stylesheet" href="pair/table.css?v=6"><link rel="stylesheet" href="marble/neon.css?v=3"></head><body>
 <header>
   <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span> lunch<b>play.</b></div>
   <div class="top-right"><span class="top-live"><i></i> PARTY &amp; SOLO</span>
@@ -1709,7 +1709,7 @@ function renderMarble(host){
  }
  return h+'</div>'
 }
-function marbleStats(x){return '<div class="marble-top"><span class="marble-brand">NEON <em>MARBLE</em></span><span>'+(x.stage==='countdown'?'출발까지 '+x.countdown+'초':x.stage==='finish'?'경기 종료':(x.time/M_SPEED).toFixed(1)+'초 · '+esc(marbleStages[mBallStage(marbleSorted(x)[0])]))+'</span><b>'+x.lanes.filter(p=>p.rank!==null).length+' / '+x.lanes.length+'명 골인</b></div>'}
+function marbleStats(x){return '<div class="marble-top"><span class="marble-brand">NEON <em>MARBLE</em></span><span>'+(x.stage==='countdown'?'출발까지 '+x.countdown+'초':x.stage==='finish'?'경기 종료':(x.time/M_SPEED).toFixed(1)+'초')+'</span><b>'+x.lanes.filter(p=>p.rank!==null).length+' / '+x.lanes.length+'명 골인</b></div>'}
 function marbleRank(x){return '<div class="marble-standing">'+marbleSorted(x).map((p,i)=>'<div class="'+(p.id===me?'mine':'')+'"><strong>'+(p.rank?'#'+p.rank:i+1)+'</strong><i style="--ball:'+marbleColors[p.color][0]+'"></i><span>'+esc(extraName(p.id))+'</span><small>'+(p.rank?(p.finishAt/M_SPEED).toFixed(2)+'s':Math.floor(marbleProgress(p))+'%')+'</small></div>').join('')+'</div>'}
 function marbleFeed(x){return x.events.length?'<div class="marble-feed"><b>RACE LIVE · 중계</b>'+x.events.map(e=>'<div><i style="--ball:'+marbleColors[e.color][0]+'"></i><strong>'+esc(extraName(e.id))+'</strong><span>'+esc(e.text)+'</span></div>').join('')+'</div>':''}
 // The final ranking is attached to the same viewport as the physical race.

@@ -9,6 +9,10 @@
 .marble-neon .marble-top b{color:#62f4dc;text-shadow:0 0 10px #1ddac850;white-space:nowrap}
 .marble-neon .marble-brand{font-weight:950;font-style:italic;font-size:clamp(17px,3.2vw,27px);letter-spacing:-.035em;color:#e9fdff}
 .marble-neon .marble-brand em{font-style:inherit;color:#63f4e3}
+/* Keep the live HUD one line through countdown, race and final result. */
+.marble-neon #marbleStats .marble-top{display:grid;grid-template-columns:minmax(0,1fr) max-content max-content;align-items:center;gap:clamp(4px,1vw,9px);min-height:44px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.marble-neon #marbleStats .marble-brand{min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:520px){.marble-neon #marbleStats .marble-top{padding:8px 7px;font-size:10px}.marble-neon #marbleStats .marble-brand{font-size:clamp(13px,4vw,17px)}}
 .marble-neon .marble-viewport{height:clamp(360px,66vh,660px);border:1px solid #417f99;border-radius:12px;background:#080b1e;box-shadow:0 0 0 3px #142c465c,0 8px 25px #0005}
 .marble-neon .marble-view-status{z-index:3;left:9px;right:auto;bottom:9px;max-width:calc(100% - 18px);padding:6px 9px;border:1px solid #36556b;border-radius:6px;background:#091827d9;color:#aaddf1;font-variant-numeric:tabular-nums;letter-spacing:.04em}
 .marble-neon .marble-track-hud{position:absolute;z-index:2;top:10px;left:10px;right:10px;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;pointer-events:none;font-variant-numeric:tabular-nums}

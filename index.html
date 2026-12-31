@@ -380,7 +380,7 @@ body:has(#room:not([hidden])) :is(.race-feature,.jump),body.invited .race-featur
 #arena[data-game="horse"] .party-intro{width:100%;max-width:425px;max-height:205px;margin:0 auto;background:#091426}
 #arena[data-game="horse"] .party-intro .marble-cover-art{display:block;width:100%;height:205px;object-fit:cover;object-position:center 57%}
 @media(max-width:520px){#arena[data-game="horse"] .party-intro .marble-cover-art{height:175px}}
-</style><link rel="stylesheet" href="pair/table.css?v=6"><link rel="stylesheet" href="marble/neon.css?v=3"></head><body>
+</style><link rel="stylesheet" href="pair/table.css?v=6"><link rel="stylesheet" href="marble/neon.css?v=3"><link rel="stylesheet" href="strategy/games.css?v=1"></head><body>
 <header>
   <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span> lunch<b>play.</b></div>
   <div class="top-right"><span class="top-live"><i></i> PARTY &amp; SOLO</span>
@@ -404,8 +404,8 @@ body:has(#room:not([hidden])) :is(.race-feature,.jump),body.invited .race-featur
 <a class="solo-tile survival" href="solo-rpg.html?mode=survival"><div class="solo-art"><svg viewBox="0 0 240 145" aria-hidden="true"><rect width="240" height="145" rx="15" fill="#35594d"/><g fill="#76ce8b" stroke="#26443c" stroke-width="2"><circle cx="43" cy="35" r="16"/><circle cx="190" cy="42" r="18"/><circle cx="55" cy="115" r="20"/></g><circle cx="193" cy="113" r="23" fill="#bc8de1" stroke="#513a68" stroke-width="2"/><g fill="#26364c"><path d="M36 31h4v6h-4zm10 0h4v6h-4zm146 5h4v6h-4zm-12 0h4v6h-4zm-129 73h4v6h-4zm10 0h4v6h-4zm127-3h5v7h-5zm-14 0h5v7h-5z"/></g><g transform="translate(120 75)"><circle r="29" fill="#293d4a" opacity=".6"/><rect x="-17" y="-25" width="34" height="40" rx="7" fill="#9cc5e1"/><rect x="-12" y="-16" width="24" height="17" rx="4" fill="#e8c38c"/><path d="M18 15l17-38" stroke="#f5dfa5" stroke-width="6"/><path d="M18 3l16 7" stroke="#b58d52" stroke-width="5"/></g><g fill="#8cf4e5"><path d="M84 56l5 7-5 7-5-7zM157 91l5 7-5 7-5-7zM145 27l5 7-5 7-5-7z"/></g><path d="M120 37A39 39 0 0 1 154 94" fill="none" stroke="#e8f4ff" stroke-width="4" stroke-dasharray="13 6"/></svg></div><div class="solo-info"><small>ACTION RPG · 3 MIN</small><strong>미니 서바이벌 RPG</strong><span>자동 공격, 레벨업, 보스전.</span><b>바로 플레이 ↗</b></div></a>
 </div></section><section id="entry" class="section panel"><div class="section-kicker">01 / PARTY ROOM</div><h2>게임방 입장</h2><div class="setup"><div class="field"><label for="nickname">닉네임</label><input id="nickname" maxlength="16" placeholder="나의 닉네임" autocomplete="nickname"></div><div class="field"><label for="group">게임방 이름</label><input id="group" maxlength="28" value="점심멤버" placeholder="점심멤버"></div></div><label class="public-choice"><input type="checkbox" id="roomPublic" checked> 공개 방으로 만들기 <small>누구나 목록에서 입장할 수 있어요.</small></label><div class="actions"><button class="btn" id="create">새 게임방 만들기</button><button class="btn secondary hidden" id="join">초대받은 방 입장</button><button class="btn outline" id="demo">혼자 체험하기</button></div><p id="entryNotice" class="notice" role="status">닉네임을 입력하고 새 방을 만들거나 아래 목록에서 입장하세요.</p><div class="room-directory"><div class="directory-head"><div><div class="section-kicker">LIVE ROOMS</div><h3>현재 열린 게임방 <span id="directoryCount" class="directory-count">–</span></h3></div><button type="button" id="refreshRooms" class="btn outline">↻ 새로고침</button></div><div id="directoryStatus" class="directory-status" role="status">공개 방 확인 준비 중…</div><div id="roomList" class="directory-list"></div><p class="directory-foot">공개 방만 표시됩니다. 방장이 나가면 방이 닫힙니다. 비공개 방은 초대 링크로 입장하세요.</p></div></section>
 <section class="section" id="room" hidden><div class="roomhead"><h2 id="roomTitle"></h2><div class="status"><span class="dot"></span><span id="roomStatus"></span></div></div><div class="roomgrid"><div class="room-main"><h2 class="room-picker-title">게임 선택 <small>SELECT GAME</small></h2><div class="cards" id="roomGames"></div><div class="panel arena" id="arena" aria-live="polite"></div></div><aside class="panel"><div class="section-kicker">PARTY MEMBERS</div><h2>참가자 <span class="pill" id="count"></span></h2><div class="people" id="people"></div><div class="actions"><button class="btn secondary" id="invite">초대 링크 복사</button><button class="btn outline" id="leave">나가기</button></div><p class="roomlink" id="inviteText"></p><p id="directoryHostStatus" class="directory-foot"></p><p class="notice" id="roomNotice" role="status"></p><p class="muted" style="font-size:12px;margin-top:10px">방장이 접속해 있어야 게임방이 유지됩니다.</p></aside></div></section>
-<section class="section" id="preview"><div class="library-heading"><div><div class="section-kicker">02 / GAME LIBRARY</div><h2>어떤 게임을 할까요?</h2></div><span class="library-count">16 GAMES</span></div><div class="cards" id="previewGames"></div></section><div class="footer"><span>✦ LUNCH PLAY</span><span>함께하는 작은 즐거움 · PLAY TOGETHER</span></div></main>
-<noscript><div style="max-width:900px;margin:16px auto;padding:16px;color:#6f4f21">이 미리보기에서는 JavaScript가 실행되지 않습니다. 게임을 이용하려면 HTML을 실제 브라우저에서 열거나 GitHub Pages에 배포해 주세요.</div></noscript><script src="pair/table.js?v=7"></script><script src="marble/neon.js?v=2"></script><script src="marble/lite.js?v=3"></script><script>
+<section class="section" id="preview"><div class="library-heading"><div><div class="section-kicker">02 / GAME LIBRARY</div><h2>어떤 게임을 할까요?</h2></div><span class="library-count">18 GAMES</span></div><div class="cards" id="previewGames"></div></section><div class="footer"><span>✦ LUNCH PLAY</span><span>함께하는 작은 즐거움 · PLAY TOGETHER</span></div></main>
+<noscript><div style="max-width:900px;margin:16px auto;padding:16px;color:#6f4f21">이 미리보기에서는 JavaScript가 실행되지 않습니다. 게임을 이용하려면 HTML을 실제 브라우저에서 열거나 GitHub Pages에 배포해 주세요.</div></noscript><script src="pair/table.js?v=7"></script><script src="marble/neon.js?v=2"></script><script src="marble/lite.js?v=3"></script><script src="strategy/games.js?v=1"></script><script>
 'use strict';
 const $=id=>document.getElementById(id), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const games={number:{icon:'🔢',name:'숫자 맞히기',desc:'1부터 100까지, 정답을 먼저 찾아요.',meta:'1명 이상 · 1분'},ladder:{icon:'🪜',name:'사다리 타기',desc:'커피 당번, 점심 내기, 메뉴를 사다리로 정해요.',meta:'2–12명 · 1분'},roulette:{icon:'🎡',name:'룰렛',desc:'오늘의 메뉴, 커피 당번, 벌칙을 돌려서 정해요.',meta:'1명 이상 · 10초'},
@@ -423,6 +423,7 @@ Object.assign(games,{bumper:{icon:'🚗',name:'범퍼카 서바이벌',desc:'개
 Object.assign(games,{nimmt:{icon:'🐂',name:'젝스님트',desc:'숫자 카드를 내고 여섯 번째 자리를 피하세요!',meta:'2–10명 · 카드 전략'}});
 Object.assign(games,{pulsemarket:{icon:'✦',name:'펄스 마켓',desc:'보상과 벌점 카드를 보고 숫자를 비밀 입찰하세요.',meta:'2–8명 · 숫자 심리전'}});
 Object.assign(games,{pairtable:{icon:'🥬',name:'페어 테이블',desc:'채소 친구들의 짝을 맞추고 도둑 늑대를 피하세요.',meta:'3–6명 · 카드 심리전 · 약 2–5분'}});
+Object.assign(games,{numberchain:{icon:'🔗',name:'넘버 체인',desc:'랜덤 숫자 카드를 연결하고 반전과 압박으로 다음 상대를 견제하세요.',meta:'3–6명 · 카드 전략 · 약 2–5분'},conveyormarket:{icon:'💎',name:'컨베이어 마켓',desc:'흐르는 네온 상품을 골라 세트를 모으고 우선권으로 경쟁하세요.',meta:'3–6명 · 수집 전략 · 약 2–3분'}});
 const tacticsGames=new Set(['pulsemarket']);
 const symbols={rock:'✊',paper:'✋',scissors:'✌️'}, beats={rock:'scissors',paper:'rock',scissors:'paper'};
 let mode='', peer=null, upstream=null, connections=new Map(), me='', state=null, secret=null, picks={}, session=0;
@@ -451,7 +452,10 @@ Object.assign(arcadeThemes,{"bumper":["#ffd4a2","#d66a44","#482f4b","3D SURVIVAL
 Object.assign(arcadeThemes,{nimmt:['#e3d3ad','#397461','#233e39','CARD TACTICS','<g transform="rotate(-16 76 75)"><rect x="38" y="22" width="76" height="108" rx="10" fill="#f7ebd3" stroke="#294b42" stroke-width="3"/><text x="76" y="78" text-anchor="middle" font-size="32" font-weight="900" fill="#397461">23</text><path d="M63 91Q60 78 53 85Q55 99 69 99H83Q97 99 99 85Q92 78 89 91" fill="#397461"/></g><g transform="rotate(13 139 76)"><rect x="101" y="22" width="76" height="108" rx="10" fill="#fae4d4" stroke="#8b4b3e" stroke-width="3"/><rect x="107" y="28" width="64" height="96" rx="7" fill="none" stroke="#bf7761"/><text x="139" y="79" text-anchor="middle" font-size="37" font-weight="900" fill="#a24c3d">55</text><text x="139" y="99" text-anchor="middle" font-size="11" font-weight="800" fill="#a24c3d">7 POINTS</text></g>']});
 Object.assign(arcadeThemes,{pulsemarket:['#e8d9ae','#56765b','#2e4936','CARD / BLUFF','']});
 arcadeThemes.pairtable=['#e9c997','#54806a','#345741','CARD TABLE',''];
+arcadeThemes.numberchain=["#a5bcff","#5e75c6","#15264e","STRATEGY",""];
+arcadeThemes.conveyormarket=["#6ff4fc","#624baf","#182145","MARKET",""];
 function arcadeArt(k){
+ if(strategyGameIds.has(k))return strategyCover(k);
  if(k==='horse')return '<img class="marble-cover-art" src="marble/cover.webp?v=1" alt="" width="900" height="600" loading="lazy" decoding="async" aria-hidden="true">';
  if(k==='pairtable')return '<span class="pt-cover-art" aria-hidden="true"><i>'+ptArt(1)+'</i><i>'+ptArt(1)+'</i><i>'+ptArt(0)+'</i></span>';
  if(tacticsGames.has(k))return tacticsCover(k);
@@ -601,7 +605,7 @@ function startRoulette(){
 }
 
 
-const extraGames=new Set(["bumper","nimmt","pairtable",...tacticsGames].concat(['reaction','bomb','drawing','baseball','cucumber','telephone','ten','nothanks','horse']));
+const extraGames=new Set(["bumper","nimmt","pairtable",...strategyGameIds,...tacticsGames].concat(['reaction','bomb','drawing','baseball','cucumber','telephone','ten','nothanks','horse']));
 const extraMin={quiz:1,reaction:1,balance:1,bomb:2,drawing:2,baseball:1,cucumber:2};
 const quizWords=[['ㄱㅂ','김밥','음식'],['ㅂㅂㅂ','비빔밥','음식'],['ㅅㄱ','사과','과일'],['ㅂㄴㄴ','바나나','과일'],['ㅋㅍ','커피','음료'],['ㅈㅎㅊ','지하철','교통'],['ㅇㅍ','양파','채소'],['ㅅㅂ','수박','과일'],['ㄴㅂ','냄비','주방'],['ㅅㅈㄱ','손전등','물건'],['ㅌㄱ','퇴근','일상'],['ㄴㅇㅌ','놀이터','장소'],['ㄷㅅㄱ','도서관','장소'],['ㅇㅎㄱ','영화관','장소'],['ㅂㅁㄱ','박물관','장소'],['ㅎㄷㅍ','핸드폰','전자기기'],['ㄴㅈㄱ','냉장고','전자기기'],['ㅅㅌㄱ','세탁기','전자기기'],['ㅅㄹ','사람','일반'],['ㄱㅇㅇ','고양이','동물']];
 // Keep hints internally consistent even if a word was edited.
@@ -653,8 +657,8 @@ function seriesControls(host){
 let extraSecret=null,extraTimer=null,extraBotTimer=null,extraSignal=null,extraStroke=null,extraLastWord={};
 function clearExtra(){ptDispose();auto3Dispose();auto3Clock=null;seriesUsed=[];cancelDrawing();marbleClock=null;marbleDispose();partyDraft=null;if(extraTimer!==null)clearTimeout(extraTimer);if(extraBotTimer!==null)clearTimeout(extraBotTimer);extraTimer=extraBotTimer=null;extraSecret=null;extraSignal=null;extraStroke=null}
 function extraLater(fn,ms,bot=false){const key=state.game,round=state.round,run=session;const id=setTimeout(()=>{if(bot)extraBotTimer=null;else extraTimer=null;if(state&&session===run&&state.game===key&&state.round===round&&state.phase==='playing')fn()},ms);if(bot)extraBotTimer=id;else extraTimer=id}
-function extraName(id){return state.players.find(p=>p.id===id)?.name||(state.game==='nimmt'?state.extra?.nimmtBots?.find(p=>p.id===id)?.name:null)||'참가자'}
-function extraBots(){return mode==='demo'?state.players.filter(p=>p.id.startsWith('bot')):state.game==='nimmt'?(state.extra?.nimmtBots||[]):[]}
+function extraName(id){return state.players.find(p=>p.id===id)?.name||(state.game==='nimmt'?state.extra?.nimmtBots?.find(p=>p.id===id)?.name:strategyGameIds.has(state.game)?state.extra?.strategyBots?.find(p=>p.id===id)?.name:null)||'참가자'}
+function extraBots(){return mode==='demo'?state.players.filter(p=>p.id.startsWith('bot')):state.game==='nimmt'?(state.extra?.nimmtBots||[]):strategyGameIds.has(state.game)?(state.extra?.strategyBots||[]):[]}
 function extraPick(items,key){const choices=items.filter(x=>x!==extraLastWord[key]);const x=choices[random(choices.length)];extraLastWord[key]=x;return x}
 function extraNormalize(v){return String(v??'').normalize('NFC').trim().replace(/\s+/g,'').toLowerCase()}
 function extraPrivate(id){
@@ -881,7 +885,7 @@ function extraClick(b){
 }
 
 
-const partyGames=new Set(["bumper","nimmt","pairtable",...tacticsGames].concat(['telephone','ten','nothanks','horse']));
+const partyGames=new Set(["bumper","nimmt","pairtable",...strategyGameIds,...tacticsGames].concat(['telephone','ten','nothanks','horse']));
 const partyLimits={nunchi:[3,12],unique:[3,12],ito:[3,10],telephone:[4,12],ten:[2,12],croc:[2,12],nothanks:[3,7],horse:[2,12],telepathy:[3,12],memory:[2,12]};
 const partyRules={nunchi:'한 번만 누르세요. 방장에게 350ms 이내에 도착한 입력은 동시 입력으로 탈락 처리. 마지막 한 명은 패배!',unique:'1~20 중 하나를 비밀 선택. 중복되지 않은 최저 숫자가 승리.',ito:'나만의 숫자를 주제에 비유해 설명하세요. 숫자는 말하지 않고 방장이 모두의 순서를 낮은 값부터 정렬합니다.',telephone:'랜덤 제시어로 시작해 단어을 그림으로, 그림을 단어으로 번갈아 표현해요. 마지막에 전체 체인을 공개합니다.',ten:'시작 후 시간이 숨겨져요. 감각으로 10초에 STOP. 오차가 가장 작은 사람이 승리.',croc:'차례대로 이빨을 하나씩 눌러요. 숨은 위험 이빨을 누른 사람이 패배.',nothanks:'카드를 가져가거나 칩 1개를 내고 넘기세요. 연속 숫자 묶음은 가장 낮은 카드만 계산하며 칩은 점수에서 차감. 최저점 승리.',horse:'색깔 구슬을 선택해 3D 물리 레이스를 즐기세요. 카메라로 내 구슬을 추적할 수 있어요.',telepathy:'질문에 비밀 답변을 제출하세요. 같은 답을 낸 다른 사람 한 명당 1점. 가장 높은 점수 승리. 다음 문제 버튼으로 누적 점수를 유지하며 계속 진행합니다.',memory:'4개의 타일이 순서대로 빛납니다. 기억해서 같은 순서로 누르세요. 총 3라운드, 정답 수가 가장 많은 사람이 승리.'};
 let partyDraft=null;
@@ -890,13 +894,14 @@ function partyIds(){return state.players.map(p=>p.id)}
 function partyNext(id){const a=partyIds();return a[(a.indexOf(id)+1)%a.length]}
 function partyShuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=random(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 function partyWinners(rows,score,max=true){const sorted=rows.slice().sort((a,b)=>max?score(b)-score(a):score(a)-score(b));if(!sorted.length)return '기록 없음';return sorted.filter(r=>score(r)===score(sorted[0])).map(r=>extraName(r.id)).join(', ')+' 승리!'}
-function partyPrivate(id){const q=extraSecret,x=state.extra,k=state.game;if(k==='pairtable')return ptPrivate(id);if(tacticsGames.has(k))return tacticsPrivate(id);if(k==='nimmt')return {hand:(q.hands?.[id]||[]).slice(),selected:q.choices?.[id]??null};if(k==='ito')return {number:q.numbers[id]};if(k==='telephone'){const i=partyIds().indexOf(id),n=partyIds().length,origin=(i-x.step+n)%n;return {previous:x.step?q.chains[origin][x.step-1]:null}}return null}
+function partyPrivate(id){const q=extraSecret,x=state.extra,k=state.game;if(strategyGameIds.has(k))return strategyPrivate(id);if(k==='pairtable')return ptPrivate(id);if(tacticsGames.has(k))return tacticsPrivate(id);if(k==='nimmt')return {hand:(q.hands?.[id]||[]).slice(),selected:q.choices?.[id]??null};if(k==='ito')return {number:q.numbers[id]};if(k==='telephone'){const i=partyIds().indexOf(id),n=partyIds().length,origin=(i-x.step+n)%n;return {previous:x.step?q.chains[origin][x.step-1]:null}}return null}
 function partyEnd(msg){extraEnd(msg)}
 Object.assign(partyLimits,{bumper:[2,8]});Object.assign(partyRules,{bumper:'각자 색상 선택 → 랜덤 속성 공개 → 출발! 최후 생존자 승리.'});
 Object.assign(partyLimits,{nimmt:[2,10]});Object.assign(partyRules,{nimmt:'숫자 카드를 동시에 제출하고 여섯 번째 자리를 피하세요. 벌점이 가장 적은 사람이 승리!'});
 Object.assign(partyLimits,{pulsemarket:[2,8]});
 Object.assign(partyRules,{pulsemarket:'보상 카드에는 최고 입찰, 벌점 카드에는 최저 입찰이 점수를 받습니다. 동점은 점수를 나눕니다.'});
 function partyStart(carry=null){
+ if(strategyGameIds.has(state.game)){strategyStart();return}
  if(state.game==='pairtable'){ptStart();return}
  const k=state.game,botRoster=k==='nimmt'&&mode==='host'?nimmtRoomBots():[],ids=partyIds().concat(botRoster.map(b=>b.id)),[min,max]=partyLimits[k];if(ids.length<min||ids.length>max){notice(min+'~'+max+'명 필요해요.');return}
  clearExtra();notice('');state.round++;state.phase='playing';state.result='';state.history=[];state.submitted=[];state.extra={stage:'play',step:0};extraSecret={answers:Object.create(null)};const x=state.extra,q=extraSecret;seriesInit(carry);
@@ -2087,6 +2092,7 @@ function tacticsRender(host){
 
 function partyAct(id,t,v){
  const x=state.extra,q=extraSecret,k=state.game;if(!x||!q)return;
+ if(strategyGameIds.has(k)){strategyAction(id,t,v);return}
  if(tacticsGames.has(k)){tacticsAction(id,t,v);return}
  if(k==='pairtable'){ptAction(id,t,v);return}
  if(k==='nimmt'){nimmtAction(id,t,v);return}
@@ -2114,6 +2120,7 @@ function partyText(placeholder,disabled){return '<form id="partyForm" class="par
 function partySVG(strokes,id=''){return '<svg '+(id?'id="'+id+'" ':'')+'class="party-paper" viewBox="0 0 1000 650" aria-label="그림">'+strokes.map(st=>'<path d="'+extraStrokePath(st.points)+'" stroke="'+st.color+'" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>').join('')+'</svg>'}
 function partyRowsHTML(rows,format){return '<div class="party-log">'+rows.map((r,i)=>'<div><b>'+esc(extraName(r.id))+'</b><span>'+format(r,i)+'</span></div>').join('')+'</div>'}
 function partyRender(host){
+ if(strategyGameIds.has(state.game))return strategyRender(host);
  if(tacticsGames.has(state.game))return tacticsRender(host);
  if(state.game==='pairtable')return ptRender(host);
  if(state.game==='nimmt')return nimmtRender(host);
@@ -2137,7 +2144,7 @@ function partyRender(host){
 function partyAfterRender(){const local=partyLocal();if(state.game==='ten'&&state.phase==='playing'&&local.at===null)local.at=performance.now();if(state.game==='telephone'&&local.stroke&&$('partyCanvas'))$('partyCanvas').append(local.stroke.path)}
 function partySend(type,value){sendAction('extra',{type,value})}
 function partySubmit(){const local=partyLocal(),el=$('partyText');if(!el||!el.value.trim())return;local.text=el.value;const k=state.game;if(k==='telephone')partySend('relay',{step:state.extra.step,item:{kind:'text',text:el.value}});else partySend(k==='ito'?'clue':'text',el.value)}
-function partyClick(b){const t=b.dataset.extra,v=b.dataset.value,local=partyLocal(),k=state.game;if(state.phase!=='playing')return;if(tacticsGames.has(k)){tacticsClick(t,v,local);return}if(k==='pairtable'){ptClick(t,v);return}if(k==='nimmt'){nimmtClick(t,v,local);return}if(k==='telephone'){if(t==='ink'&&drawingColors.includes(v)){local.color=v;render();return}if(t==='undo'||t==='clear'){if(t==='undo')local.strokes.pop();else local.strokes=[];render();return}if(t==='submit-drawing'){if(local.strokes.length)partySend('relay',{step:state.extra.step,item:{kind:'drawing',strokes:local.strokes}});return}}
+function partyClick(b){const t=b.dataset.extra,v=b.dataset.value,local=partyLocal(),k=state.game;if(state.phase!=='playing')return;if(strategyGameIds.has(k)){strategyClick(b);return}if(tacticsGames.has(k)){tacticsClick(t,v,local);return}if(k==='pairtable'){ptClick(t,v);return}if(k==='nimmt'){nimmtClick(t,v,local);return}if(k==='telephone'){if(t==='ink'&&drawingColors.includes(v)){local.color=v;render();return}if(t==='undo'||t==='clear'){if(t==='undo')local.strokes.pop();else local.strokes=[];render();return}if(t==='submit-drawing'){if(local.strokes.length)partySend('relay',{step:state.extra.step,item:{kind:'drawing',strokes:local.strokes}});return}}
  if(k==='memory'){if(t==='memory-key'){if(local.seq.length<state.extra.step+3)local.seq.push(Number(v));if($('memoryCount'))$('memoryCount').textContent=local.seq.length+' / '+(state.extra.step+3);return}if(t==='undo'){local.seq.pop();if($('memoryCount'))$('memoryCount').textContent=local.seq.length+' / '+(state.extra.step+3);return}if(t==='submit-seq'){if(local.seq.length===state.extra.step+3)partySend('sequence',{step:state.extra.step,seq:local.seq});return}}
  partySend(t,k==='ten'&&t==='stop'?Math.max(0,Math.round(performance.now()-(local.at??performance.now()))):v)
 }
@@ -2205,6 +2212,8 @@ const gameGuides={"draw":[["방장이 시작하면 참가자 중 한 명을 무�
 gameGuides.nimmt=[['실시간 방에서 방장이 봇 인원을 설정해 부족한 자리를 채울 수 있습니다. (총 2~10명)','1~104의 카드 중 10장씩 받고, 테이블에 4개 행을 만듭니다.','한 장씩 비밀 선택해 동시에 공개합니다. 낮은 숫자부터 끝 숫자와 차이가 가장 작은 행에 놓입니다.','여섯 번째 카드가 되면 앞의 다섯 장의 벌점을 받고 새 행을 시작합니다. 모든 행보다 낮은 카드라면 직접 한 행을 선택해 가져갑니다.','벌점: 55는 7점, 11의 배수는 5점, 10의 배수는 3점, 그 외 5의 배수는 2점, 나머지는 1점.'],'빠른 게임은 10턴, 클래식은 한 판 종료 시 누군가 누적 66점 이상이면 종료. 벌점이 가장 적은 사람이 승리.'];
 gameGuides.pulsemarket=[['모든 참가자가 1~10 숫자 카드 한 장씩 같은 패를 받습니다.','매 턴 보상 카드(+) 또는 벌점 카드(−) 한 장이 공개됩니다. 모두 비밀리에 숫자 카드 한 장을 제출합니다.','보상 턴에는 가장 높은 숫자를 낸 사람이 플러스 점수를 받습니다. 벌점 턴에는 가장 낮은 숫자를 낸 사람이 마이너스 점수를 받습니다.','최고 또는 최저 숫자가 겹치면 해당 점수를 나누어 받습니다. 보상은 나눈 뒤 내림, 벌점은 나눈 뒤 올림합니다.','쓴 카드는 다시 쓸 수 없습니다. 적은 보상에는 낮은 카드를 내고 큰 보상이나 위험한 벌점에서 높은 카드를 쓸 수 있습니다.'],'빠른 게임은 6턴, 일반 게임은 10턴. 누적 점수가 가장 높은 참가자 승리.'];
 gameGuides.pairtable=[['모든 참가자는 채소 카드 4장을 가지고 시작하며, 한 명에게 짝 없는 도둑 늑대 카드가 추가됩니다.','다음 참가자의 카드를 동시에 하나씩 뽑고, 같은 채소 두 장을 버립니다. 마지막 두 명은 번갈아 뽑습니다.','선택 시간 12초, 최대 16턴. 카드가 없어진 참가자는 성공하고, 끝까지 도둑 늑대 카드를 가진 참가자가 패배합니다.'],'손패를 모두 비우세요.'];
+gameGuides.numberchain=[["1~60 숫자 카드 중 6장씩 랜덤으로 받습니다.","현재 카드의 끝자리와 같으면 +3점, 진행 방향으로 1~8 차이면 +2점. 연결할 수 없는 카드는 −2점으로 체인을 재시작합니다.","0으로 끝나는 카드는 항상 +1점 리셋. 연결한 5는 진행 방향 반전, 연결한 7은 다음 턴 범위를 4로 좁힙니다.","각 턴 11초, 시간 초과 시 자동 선택. 모두 6장 사용하면 종료."],"가장 높은 점수 승리. 동점 공동 승리."];
+gameGuides.conveyormarket=[["매 라운드 상품 1개를 동시에 비밀 선택하거나 대기합니다.","상품이 겹치면 우선권 높은 사람이 획득. 동점이면 표시된 시작 순서부터 우선합니다.","획득 시 우선권 0, 경쟁 실패 +1, 대기 +2 (최대 5).","상품 기본 점수 + 같은 상품 2개마다 3점, 테크(파워 셀·헤드폰·카메라) 또는 라이프(크리스털·커피·스니커즈) 3종 세트마다 4점.","매 라운드 남은 맨 왼쪽 상품이 퇴장하고 새 상품이 들어옵니다. 총 8라운드, 선택 시간 13초."],"총점이 가장 높은 사람 승리. 동점 공동 승리."];
 function guideHTML(k){const r=gameGuides[k];if(!r)return '';const label=['draw','roulette','ladder','bomb','croc'].includes(k)?'결과':k==='telephone'?'마무리':'승리 조건';return '<section class="game-guide" aria-label="게임 방법"><h3>게임 방법</h3><ul class="guide-steps">'+r[0].map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul><div class="guide-tip"><b>'+label+'</b><div>'+esc(r[1])+'</div></div></section>'}
 let pickerSig='',pickerLayout='',pickerGame='',crocSeen='',crocTimer=null;
 function placeArena(host){
@@ -2244,7 +2253,11 @@ if(auto3Games.has(state.game)&&state.phase==='playing'&&state.extra?.stage==='ra
  document.documentElement.classList.toggle('lp-pair-active',pairActive);
  const oldMarble=$('marbleViewport'),keepMarble=state.game==='horse'&&state.extra?.stage==='finish'&&$('arena')?.dataset?.marbleRound===String(state.round)&&oldMarble?oldMarble.getBoundingClientRect().top:null;
  const keepPair=pairActive&&oldPair?.dataset.round===String(state.round)?{y:window.scrollY,x:window.scrollX,top:oldPair.getBoundingClientRect().top}:null;
+ const oldBelt=$('stBeltScroll'),beltPosition=oldBelt?.dataset.step===String(state.extra?.step)?oldBelt.scrollLeft:null;
+ const oldStrategy=$('strategyBoard'),keepStrategy=strategyGameIds.has(state.game)&&oldStrategy?.dataset.round===String(state.round)?oldStrategy.getBoundingClientRect().top:null;
  renderCore();ptMount();
+ if(beltPosition!==null&&$('stBeltScroll'))$('stBeltScroll').scrollLeft=beltPosition;
+ if(keepStrategy!==null&&$('strategyBoard')){const delta=$('strategyBoard').getBoundingClientRect().top-keepStrategy;if(Math.abs(delta)>.5)window.scrollTo({left:window.scrollX,top:Math.max(0,window.scrollY+delta),behavior:"instant"})}
  if(keepPair&&$('ptBoard')){const top=$('ptBoard').getBoundingClientRect().top,targetY=Math.max(0,window.scrollY+top-keepPair.top);
   if(Math.abs(window.scrollY-targetY)>.5||window.scrollX!==keepPair.x){try{window.scrollTo({left:keepPair.x,top:targetY,behavior:'instant'})}catch(e){window.scrollTo(keepPair.x,targetY)}}
  }

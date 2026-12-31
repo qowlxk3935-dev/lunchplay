@@ -380,7 +380,7 @@ body:has(#room:not([hidden])) :is(.race-feature,.jump),body.invited .race-featur
 #arena[data-game="horse"] .party-intro{width:100%;max-width:425px;max-height:205px;margin:0 auto;background:#091426}
 #arena[data-game="horse"] .party-intro .marble-cover-art{display:block;width:100%;height:205px;object-fit:cover;object-position:center 57%}
 @media(max-width:520px){#arena[data-game="horse"] .party-intro .marble-cover-art{height:175px}}
-</style><link rel="stylesheet" href="pair/table.css?v=6"><link rel="stylesheet" href="marble/neon.css?v=3"><link rel="stylesheet" href="strategy/games.css?v=1"></head><body>
+</style><link rel="stylesheet" href="pair/table.css?v=6"><link rel="stylesheet" href="marble/neon.css?v=3"><link rel="stylesheet" href="strategy/games.css?v=2"></head><body>
 <header>
   <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span> lunch<b>play.</b></div>
   <div class="top-right"><span class="top-live"><i></i> PARTY &amp; SOLO</span>
@@ -2257,6 +2257,7 @@ if(auto3Games.has(state.game)&&state.phase==='playing'&&state.extra?.stage==='ra
  const oldStrategy=$('strategyBoard'),keepStrategy=strategyGameIds.has(state.game)&&oldStrategy?.dataset.round===String(state.round)?oldStrategy.getBoundingClientRect().top:null;
  renderCore();ptMount();
  if(beltPosition!==null&&$('stBeltScroll'))$('stBeltScroll').scrollLeft=beltPosition;
+ if(!oldStrategy&&strategyGameIds.has(state.game)&&state.phase==='playing'&&$('strategyBoard')){const round=state.round,k=state.game;requestAnimationFrame(()=>{if(state?.game===k&&state.round===round&&state.phase==='playing')$('strategyBoard')?.scrollIntoView({block:'start',behavior:'instant'})})}
  if(keepStrategy!==null&&$('strategyBoard')){const delta=$('strategyBoard').getBoundingClientRect().top-keepStrategy;if(Math.abs(delta)>.5)window.scrollTo({left:window.scrollX,top:Math.max(0,window.scrollY+delta),behavior:"instant"})}
  if(keepPair&&$('ptBoard')){const top=$('ptBoard').getBoundingClientRect().top,targetY=Math.max(0,window.scrollY+top-keepPair.top);
   if(Math.abs(window.scrollY-targetY)>.5||window.scrollX!==keepPair.x){try{window.scrollTo({left:keepPair.x,top:targetY,behavior:'instant'})}catch(e){window.scrollTo(keepPair.x,targetY)}}

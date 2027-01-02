@@ -405,7 +405,7 @@ body:has(#room:not([hidden])) :is(.race-feature,.jump),body.invited .race-featur
 </div></section><section id="entry" class="section panel"><div class="section-kicker">01 / PARTY ROOM</div><h2>게임방 입장</h2><div class="setup"><div class="field"><label for="nickname">닉네임</label><input id="nickname" maxlength="16" placeholder="나의 닉네임" autocomplete="nickname"></div><div class="field"><label for="group">게임방 이름</label><input id="group" maxlength="28" value="점심멤버" placeholder="점심멤버"></div></div><label class="public-choice"><input type="checkbox" id="roomPublic" checked> 공개 방으로 만들기 <small>누구나 목록에서 입장할 수 있어요.</small></label><div class="actions"><button class="btn" id="create">새 게임방 만들기</button><button class="btn secondary hidden" id="join">초대받은 방 입장</button><button class="btn outline" id="demo">혼자 체험하기</button></div><p id="entryNotice" class="notice" role="status">닉네임을 입력하고 새 방을 만들거나 아래 목록에서 입장하세요.</p><div class="room-directory"><div class="directory-head"><div><div class="section-kicker">LIVE ROOMS</div><h3>현재 열린 게임방 <span id="directoryCount" class="directory-count">–</span></h3></div><button type="button" id="refreshRooms" class="btn outline">↻ 새로고침</button></div><div id="directoryStatus" class="directory-status" role="status">공개 방 확인 준비 중…</div><div id="roomList" class="directory-list"></div><p class="directory-foot">공개 방만 표시됩니다. 방장이 나가면 방이 닫힙니다. 비공개 방은 초대 링크로 입장하세요.</p></div></section>
 <section class="section" id="room" hidden><div class="roomhead"><h2 id="roomTitle"></h2><div class="status"><span class="dot"></span><span id="roomStatus"></span></div></div><div class="roomgrid"><div class="room-main"><h2 class="room-picker-title">게임 선택 <small>SELECT GAME</small></h2><div class="cards" id="roomGames"></div><div class="panel arena" id="arena" aria-live="polite"></div></div><aside class="panel"><div class="section-kicker">PARTY MEMBERS</div><h2>참가자 <span class="pill" id="count"></span></h2><div class="people" id="people"></div><div class="actions"><button class="btn secondary" id="invite">초대 링크 복사</button><button class="btn outline" id="leave">나가기</button></div><p class="roomlink" id="inviteText"></p><p id="directoryHostStatus" class="directory-foot"></p><p class="notice" id="roomNotice" role="status"></p><p class="muted" style="font-size:12px;margin-top:10px">방장이 접속해 있어야 게임방이 유지됩니다.</p></aside></div></section>
 <section class="section" id="preview"><div class="library-heading"><div><div class="section-kicker">02 / GAME LIBRARY</div><h2>어떤 게임을 할까요?</h2></div><span class="library-count">18 GAMES</span></div><div class="cards" id="previewGames"></div></section><div class="footer"><span>✦ LUNCH PLAY</span><span>함께하는 작은 즐거움 · PLAY TOGETHER</span></div></main>
-<noscript><div style="max-width:900px;margin:16px auto;padding:16px;color:#6f4f21">이 미리보기에서는 JavaScript가 실행되지 않습니다. 게임을 이용하려면 HTML을 실제 브라우저에서 열거나 GitHub Pages에 배포해 주세요.</div></noscript><script src="pair/table.js?v=7"></script><script src="marble/courses.js?v=2"></script><script src="marble/neon.js?v=4"></script><script src="marble/lite.js?v=5"></script><script src="strategy/games.js?v=1"></script><script>
+<noscript><div style="max-width:900px;margin:16px auto;padding:16px;color:#6f4f21">이 미리보기에서는 JavaScript가 실행되지 않습니다. 게임을 이용하려면 HTML을 실제 브라우저에서 열거나 GitHub Pages에 배포해 주세요.</div></noscript><script src="pair/table.js?v=7"></script><script src="marble/courses.js?v=2"></script><script src="marble/neon.js?v=5"></script><script src="marble/lite.js?v=6"></script><script src="strategy/games.js?v=1"></script><script>
 'use strict';
 const $=id=>document.getElementById(id), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const games={number:{icon:'🔢',name:'숫자 맞히기',desc:'1부터 100까지, 정답을 먼저 찾아요.',meta:'1명 이상 · 1분'},ladder:{icon:'🪜',name:'사다리 타기',desc:'커피 당번, 점심 내기, 메뉴를 사다리로 정해요.',meta:'2–12명 · 1분'},roulette:{icon:'🎡',name:'룰렛',desc:'오늘의 메뉴, 커피 당번, 벌칙을 돌려서 정해요.',meta:'1명 이상 · 10초'},
@@ -1784,7 +1784,8 @@ function marbleMount(){
  if(v.ctx){const canvas=v.ctx.renderer.domElement;if(canvas.parentNode!==target){target.prepend(canvas);v.ctx.resize=true}if(fb)fb.hidden=true;if(hud)hud.hidden=false;return}
  if(v.loading===key)return;v.loading=key;
  // Pinned Three.js; load only for players who enter the 3D race.
- import('./race/three.module.js').then(T=>{if(v.key!==key||state?.game!=='horse')return;try{v.ctx=marbleNeonScene(T,key)}catch(err){console.warn('WebGL unavailable; using lightweight perspective renderer',err?.message||err);v.ctx=marbleLiteScene(T,key)}v.loading=null;marbleMount()}).catch(()=>{if(v.key===key){v.failed=true;v.loading=null;marbleMount()}})
+ Promise.all([import('./race/three.module.js'), mCourseId==='classic'?null:import('./marble/daylight.js')])
+ .then(([T,lighting])=>{if(v.key!==key||state?.game!=='horse')return;try{v.ctx=marbleNeonScene(T,key,lighting?.daylight)}catch(err){console.warn('WebGL unavailable; using lightweight perspective renderer',err?.message||err);v.ctx=marbleLiteScene(T,key)}v.loading=null;marbleMount()}).catch(()=>{if(v.key===key){v.failed=true;v.loading=null;marbleMount()}})
 }
 
 function marbleMergeStatic(T,scene,excluded){
@@ -1795,7 +1796,11 @@ function marbleMergeStatic(T,scene,excluded){
  }
  const result=[];
  for(const g of groups.values()){
-  if(g.items.length===1){const m=g.items[0];const bb=m.geometry.boundingBox;result.push({mesh:m,start:bb.min.z+m.position.z,end:bb.max.z+m.position.z});continue}
+  // Keep procedural surface attributes (track offset and distance to shore).
+  if(g.items.length===1||g.mat.userData.ground){
+   for(const m of g.items){const bb=m.geometry.boundingBox;result.push({mesh:m,start:bb.min.z+m.position.z,end:bb.max.z+m.position.z})}
+   continue
+  }
   const chunks=[];let size=0;
   for(const m of g.items){let geom=m.geometry.clone();geom.applyMatrix4(m.matrix);if(geom.index){const non=geom.toNonIndexed();geom.dispose();geom=non}if(!geom.attributes.normal)geom.computeVertexNormals();const p=geom.attributes.position.array,n=geom.attributes.normal.array;chunks.push({p,n,geom});size+=p.length}
   const pos=new Float32Array(size),norm=new Float32Array(size);let offset=0;for(const q of chunks){pos.set(q.p,offset);norm.set(q.n,offset);offset+=q.p.length;q.geom.dispose()}
@@ -1826,6 +1831,15 @@ function mCameraPlan(zone,pos,ang,zoom){
   // angle adjustable, but avoid the old overhead camera behind the bowl.
   const az=ang+1.12,r=10*zoom;
   return {target:[pos.x,pos.y+.3,pos.z+1.9],eye:[pos.x+Math.sin(az)*r,pos.y+Math.min(5.2,Math.max(2.4,4.2*zoom)),pos.z+2.7-Math.cos(az)*r*.58]}
+ }
+ if(mCourseId!=='classic'){
+  const r=8.1*zoom,az=ang+.39;
+  const z=pos.z-Math.cos(az)*r;
+  const x=pos.x+Math.sin(az)*r;
+  // Keep roadside trees out of the default chase view on the tight bends.
+  const anchor=mCenter(z),clearance=mWidth(z)-.35;
+  const eyeX=ang===0&&zoom<=1.25?M_clamp(x,anchor-clearance,anchor+clearance):x;
+  return {target:[pos.x,pos.y+.14,pos.z+2.05],eye:[eyeX,pos.y+4.35*zoom,z]}
  }
  const r=9.7*zoom;return {target:[pos.x,pos.y+.23,pos.z+2.9],eye:[pos.x+Math.sin(ang+.62)*r,pos.y+6.7*zoom,pos.z-Math.cos(ang+.62)*r]}
 }

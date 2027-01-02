@@ -6,9 +6,9 @@ function marbleNeonQuality(q,mobile,level=0){
  if(q==='high')return {ratio:Math.min(dpr,1.5),fps:60,range:65,bloom:true,trails:true,city:true};
  return {ratio:level===1?.84:mobile?1:Math.min(dpr,1.23),fps:60,range:level===1?35:43,bloom:level===0||!mobile,trails:true,city:true};
 }
-function marbleNeonScene(T,key){
+function marbleNeonScene(T,key,daylight){
  const mobile=mMobile(),v=marbleView;
- const renderer=new T.WebGLRenderer({antialias:false,alpha:false,powerPreference:'high-performance'});
+ const renderer=new T.WebGLRenderer({antialias:mCourseId!=='classic',alpha:false,powerPreference:'high-performance'});
  renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=mCourseId==='classic'?1.17:1.04;
  renderer.domElement.className='marble-webgl';renderer.domElement.setAttribute('aria-label','네온 구슬 레이스 3D');
  const scene=new T.Scene();scene.background=new T.Color(mCourse.sky);scene.fog=new T.FogExp2(mCourse.fog,.0046);
@@ -20,46 +20,49 @@ function marbleNeonScene(T,key){
  const tube=(pts,r,m,segments=Math.max(8,pts.length*2),parent=scene)=>mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),segments,r,6,false),m,0,0,0,parent);
  const accents=mCourse.accents,accentMats=accents.map(glow);
  const cyan=glow(mCourse.color),pink=glow(mCourse.rail),white=glow(0xdafaff),violet=glow(0xab7aff),amber=glow(0xffb45a);
- const classic=mCourseId==='classic',beach=mCourseId==='beach',snow=mCourseId==='snow',metro=mCourseId==='city';
+ const classic=mCourseId==='classic',beach=mCourseId==='beach',snow=mCourseId==='snow';
  const steel=mat(classic?0x16203b:beach?0x94673d:snow?0x8fb6cb:0x747f86,classic?.29:.45,classic?.68:.15),sideSteel=mat(classic?0x202b46:beach?0x825b38:snow?0x648dab:0x919a9c,classic?.43:.48,classic?.55:.25),black=mat(classic?0x0a0f22:beach?0x745635:snow?0x536c80:0x49545a,.48,.42),rail=mat(classic?0x3b4d70:beach?0xb7824c:snow?0xe6f8ff:0xc8cdd1,classic?.23:.32,classic?.72:.3),pegBody=mat(0x253249,.25,.62);
- const deckMats=mCourse.deck.map(c=>mat(c,classic?.38:beach?.75:snow?.19:.85,classic?.53:snow?.18:.06));
- const hemi=new T.HemisphereLight(classic?0xb5d9ff:0xe6f6ff,classic?0x352061:beach?0xb09b69:0xa8bbc6,classic?1.55:2.1);scene.add(hemi);
- const keyLight=new T.DirectionalLight(classic?0xe6f8ff:beach?0xffecd0:0xfff6e6,classic?2.6:2.25);keyLight.position.set(-36,66,-27);scene.add(keyLight);
- const rimLight=new T.DirectionalLight(mCourse.rail,classic?1.65:.6);rimLight.position.set(30,28,60);scene.add(rimLight);
- const fill=new T.DirectionalLight(classic?mCourse.color:0xe1f4ff,classic?.75:.35);fill.position.set(-22,12,65);scene.add(fill);
- // Low-resolution procedural studio reflections: bright softboxes, no external textures.
+ const lighting=classic?null:daylight(T,renderer,scene,mobile);
+ const deckMats=classic?mCourse.deck.map(c=>mat(c,.38,.53)):Array(3).fill(lighting.deck);
  let envTarget=null;
- try{
-  const studio=new T.Scene();studio.background=new T.Color(classic?0x17213c:0xa2c4db);
-  const panel=(x,y,z,w,h,col)=>{const p=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:col,side:T.DoubleSide}));p.position.set(x,y,z);p.lookAt(0,0,0);studio.add(p)};
-  panel(-6,5,1,7,3,0xe7faff);panel(5,2,-4,2,8,classic?0x4adfff:0xc4edff);panel(1,6,4,7,2,classic?0xf0b1ff:0xffecca);panel(0,-5,1,8,3,0x29314c);
-  const pmrem=new T.PMREMGenerator(renderer);envTarget=pmrem.fromScene(studio,.055,.1,40);scene.environment=envTarget.texture;pmrem.dispose();studio.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});
- }catch(_){}
+ if(classic){
+  const hemi=new T.HemisphereLight(0xb5d9ff,0x352061,1.55);scene.add(hemi);
+  const keyLight=new T.DirectionalLight(0xe6f8ff,2.6);keyLight.position.set(-36,66,-27);scene.add(keyLight);
+  const rimLight=new T.DirectionalLight(mCourse.rail,1.65);rimLight.position.set(30,28,60);scene.add(rimLight);
+  const fill=new T.DirectionalLight(mCourse.color,.75);fill.position.set(-22,12,65);scene.add(fill);
+  // Preserve the original studio reflections in Neon City.
+  try{
+   const studio=new T.Scene();studio.background=new T.Color(0x17213c);
+   const panel=(x,y,z,w,h,col)=>{const p=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:col,side:T.DoubleSide}));p.position.set(x,y,z);p.lookAt(0,0,0);studio.add(p)};
+   panel(-6,5,1,7,3,0xe7faff);panel(5,2,-4,2,8,0x4adfff);panel(1,6,4,7,2,0xf0b1ff);panel(0,-5,1,8,3,0x29314c);
+   const pmrem=new T.PMREMGenerator(renderer);envTarget=pmrem.fromScene(studio,.055,.1,40);scene.environment=envTarget.texture;pmrem.dispose();studio.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});
+  }catch(_){}
+ }
  // Faint night-city skyline under the suspended course. Single instanced
  // batches provide dimensional scenery without hundreds of draw calls.
  const city=new T.Group();scene.add(city);
  let seed=193877;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
  const buildings=[],windows=[],caps=[],columns=[];
- if(classic||metro)for(const side of [-1,1])for(let row=0;row<2;row++)for(let z=-32;z<M_END+34;z+=12+rand()*8){
-  const gy=metro?mBase(M_clamp(z,0,M_END))-4:-4.8,x=(metro?mCenter(z):0)+side*((metro?14:28)+row*27+rand()*11),w=5.2+rand()*6.2,d=5.5+rand()*7,h=4+rand()*(row?27:14);
+ if(classic)for(const side of [-1,1])for(let row=0;row<2;row++)for(let z=-32;z<M_END+34;z+=12+rand()*8){
+  const gy=-4.8,x=side*(28+row*27+rand()*11),w=5.2+rand()*6.2,d=5.5+rand()*7,h=4+rand()*(row?27:14);
   buildings.push({x,y:gy+h/2,z,w,h,d,color:mCourse.city[Math.floor(rand()*4)]});
   caps.push({x,y:gy+h+.035,z,w:w*.9,h:.11,d:d*.87,color:rand()>.73?mCourse.rail:mCourse.color});
-  for(let j=1;j<h-1;j+=2.2){for(let k=0;k<3;k++){if(rand()>.58)continue;windows.push({x:x-side*(w/2+.012),y:gy+j,z:z+(k-1)*d*.26,w:.035,h:.67,d:d*.145,color:metro?(rand()>.5?0xb6d8e7:0x55788e):rand()>.72?0xd564bd:rand()>.34?0x4688bc:0xdab582});}}
+  for(let j=1;j<h-1;j+=2.2){for(let k=0;k<3;k++){if(rand()>.58)continue;windows.push({x:x-side*(w/2+.012),y:gy+j,z:z+(k-1)*d*.26,w:.035,h:.67,d:d*.145,color:rand()>.72?0xd564bd:rand()>.34?0x4688bc:0xdab582});}}
   if(rand()>.34)columns.push({x:x-side*(w/2+.025),y:gy+h*.52,z:z-d*.39,w:.055,h:h*.82,d:.08,color:rand()>.5?0x559ee7:0xbf52bd});
  }
  function boxes(items,material){if(!items.length)return;const batch=new T.InstancedMesh(new T.BoxGeometry(1,1,1),material,items.length),o=new T.Object3D();items.forEach((b,i)=>{o.position.set(b.x,b.y,b.z);o.scale.set(b.w,b.h,b.d);o.updateMatrix();batch.setMatrixAt(i,o.matrix);batch.setColorAt(i,new T.Color(b.color))});batch.instanceMatrix.needsUpdate=true;batch.instanceColor.needsUpdate=true;batch.computeBoundingSphere();city.add(batch)}
  boxes(buildings,mat(0xffffff,.7,.25));boxes(windows,new T.MeshBasicMaterial({color:0xffffff,toneMapped:false}));boxes(caps.concat(columns),new T.MeshBasicMaterial({color:0xffffff,toneMapped:false}));
- const ground=box(195,.3,M_END+110,mat(classic?mCourse.sky:mCourse.ground,.72,.23),0,-5.05,M_END/2);
+ const ground=classic?box(195,.3,M_END+110,mat(mCourse.sky,.72,.23),0,-5.05,M_END/2):null;
  const grid=new T.GridHelper(365,73,0x213455,0x18233d);grid.position.set(0,-4.85,M_END/2);grid.material.transparent=true;grid.material.opacity=.38;scene.add(grid);
  // Segment meshes use the exact same curve and banked floor as physics.
  function deck(start,end,material,accent,steps=32){
-  const cross=10,verts=[],index=[],skirt=[],si=[];
+  const cross=classic?10:20,verts=[],uv=[],index=[],skirt=[],si=[];
   const samples=[];
   for(let j=0;j<=steps;j++){const z=start+(end-start)*j/steps-(j===steps&&end<(classic?M_ENTRY:M_END)?.0001:0),w=mWidth(z),xc=mCenter(z);samples.push(z);
-   for(let i=0;i<=cross;i++){const x=xc+(i/cross*2-1)*w;verts.push(x,mFloor(x,z),z)}
+   for(let i=0;i<=cross;i++){const x=xc+(i/cross*2-1)*w;verts.push(x,mFloor(x,z),z);uv.push(x-xc,w-Math.abs(x-xc))}
   }
   for(let j=0;j<steps;j++)for(let i=0;i<cross;i++){const a=j*(cross+1)+i,b=a+cross+1;index.push(a,b,a+1,a+1,b,b+1)}
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(verts,3));g.setIndex(index);g.computeVertexNormals();mesh(g,material);
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(verts,3));g.setIndex(index);if(!classic)g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.computeVertexNormals();mesh(g,material);
   for(const side of [-1,1]){
    const points=[],led=[],inner=[],edge=[],base=skirt.length/3;
    for(const z of samples){const x=mCenter(z)+side*mWidth(z),y=mFloor(x,z);skirt.push(x,y,z,x,y-.46,z);
@@ -67,23 +70,34 @@ function marbleNeonScene(T,key){
     const xi=x-side*.31;inner.push(new T.Vector3(xi,mFloor(xi,z)+.026,z));
    }
    for(let j=0;j<steps;j++){const a=base+j*2;si.push(a,a+1,a+2,a+1,a+3,a+2)}
+   if(!classic){
+    for(let j=1;j<steps;j+=4){
+     const p=points[j];
+     box(.16,.54,.17,sideSteel,p.x,p.y-.23,p.z);
+     box(.19,.09,.2,accent,p.x,p.y-.1,p.z);
+    }
+   }
    tube(points,.16,rail,steps*2);tube(led,.055,side<0?accent:pink,steps*2);tube(edge,.075,sideSteel,steps*2);tube(inner,.026,accent,steps*2);
   }
   const sg=new T.BufferGeometry();sg.setAttribute('position',new T.Float32BufferAttribute(skirt,3));sg.setIndex(si);sg.computeVertexNormals();mesh(sg,sideSteel);
  }
+ if(!classic){
+  // Provide an apron beyond both timing lines for the chase and finish views.
+  deck(-18,0,lighting.deck,cyan,24);
+  deck(M_END,M_END+18,lighting.deck,cyan,24);
+ }
  for(let k=0;k<(classic?M_UPPER:16);k++){
   const start=k*M_LEN,end=(k+1)*M_LEN;deck(start,end,deckMats[k%3],accentMats[k]);
   const z=start+8.7,h=mBase(z);
+  if(!classic)continue;
   for(const side of [-1,1]){const x=mCenter(z)+side*(mWidth(z)-1.1);box(.85,h+4.7,.85,black,x,(h-4.7)/2,z);box(.085,h+4,.105,accentMats[k],x+side*.45,(h-4.8)/2,z+.12)}
   // Track seam plates and thin illuminated dashes provide visible motion cues.
   for(let z=start+1.7;z<end-.6;z+=2.9){for(const side of [-1,1]){const x=mCenter(z)+side*(mWidth(z)-.81);const dash=box(.085,.027,.83,accentMats[k],x,mFloor(x,z)+.023,z);dash.rotation.y=Math.atan((mCenter(z+.07)-mCenter(z-.07))/.14)}
-   if(k!==2&&k!==5){const x=mCenter(z);box(.07,.022,.92,metro?white:steel,x,mFloor(x,z)+.021,z)}
-   if(beach){for(let j=-4;j<=4;j++){const zz=z+j*.31;if(zz<=start||zz>=end)continue;const xx=mCenter(zz);box(mWidth(zz)*1.96,.027,.027,steel,xx,mFloor(xx,zz)+.018,zz)}}
-   if(snow){const xx=mCenter(z);for(const side of [-1,1])box(.09,.024,1.4,white,xx+side*2,mFloor(xx+side*2,z)+.018,z)}
+   if(k!==2&&k!==5){const x=mCenter(z);box(.07,.022,.92,steel,x,mFloor(x,z)+.021,z)}
   }
  }
  // High-visibility checkered start, portal gates, terminal gantry.
- function checker(z0,width,cells){for(let i=0;i<cells;i++)for(let j=0;j<2;j++){const z=z0+j*.55,x=mCenter(z)+(i-(cells-1)/2)*width/cells;box(width/cells,.028,.55,(i+j)%2?black:white,x,mFloor(x,z)+.025,z)}}
+ function checker(z0,width,cells){if(!classic)return;for(let i=0;i<cells;i++)for(let j=0;j<2;j++){const z=z0+j*.55,x=mCenter(z)+(i-(cells-1)/2)*width/cells;box(width/cells,.028,.55,(i+j)%2?black:white,x,mFloor(x,z)+.025,z)}}
  checker(.85,10,10);checker(M_END-.86,8.8,10);
  const gates=[];
  function gate(z,label,accent){
@@ -91,7 +105,8 @@ function marbleNeonScene(T,key){
   for(const side of [-1,1]){box(.47,height,.76,steel,xc+side*(w+.14),base+height/2,z,group);box(.12,height-.35,.8,accent,xc+side*(w-.05),base+height/2,z,group);box(.82,.18,1.05,black,xc+side*(w+.14),base+.09,z,group)}
   box(w*2+.75,.48,.72,steel,xc,base+height,z,group);box(w*2+.5,.065,.74,accent,xc,base+height-.245,z,group);
   const cv=document.createElement('canvas');cv.width=512;cv.height=100;const ctx=cv.getContext('2d');ctx.fillStyle='#11172b';ctx.fillRect(0,0,512,100);ctx.strokeStyle=mCourse.color;ctx.lineWidth=5;ctx.strokeRect(5,5,502,90);ctx.fillStyle='#eaffff';ctx.font='italic 900 60px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,256,52);
-  const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;const m=new T.MeshBasicMaterial({map:tex,side:T.DoubleSide,toneMapped:false});mesh(new T.PlaneGeometry(4.85,.95),m,xc,base+height+.04,z-.376,group);const back=mesh(new T.PlaneGeometry(4.85,.95),m,xc,base+height+.04,z+.376,group);back.rotation.y=Math.PI;
+  const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;const m=new T.MeshBasicMaterial({map:tex,side:T.FrontSide,toneMapped:false});mesh(new T.PlaneGeometry(4.85,.95),m,xc,base+height+.04,z-.376,group).rotation.y=Math.PI;mesh(new T.PlaneGeometry(4.85,.95),m,xc,base+height+.04,z+.376,group);
+  group.userData.z=z;
  }
  gate(.45,'START',cyan);for(const [z,label] of mCourseSigns())gate(z,label,accentMats[mStage(z)]);gate(M_END+.12,'FINISH',cyan);
  const bowlObjects=[],bowlMat=mat(mCourseId==='classic'?0x352d59:mCourse.deck[1],.23,.52);
@@ -120,11 +135,37 @@ function marbleNeonScene(T,key){
  // Physical bumpers have illuminated rims and reflective metallic sides.
  for(const p of mPegs){const h=p.kind==='divider'?1.15:1.0,y=mFloor(p.x,p.z),m=p.kind==='divider'?violet:p.kind==='chicane'?accentMats[13]:amber;
   if(!classic){
-   if(p.kind==='cone'){box(p.r*1.7,.13,p.r*1.7,black,p.x,y+.07,p.z);mesh(new T.ConeGeometry(p.r,1.55,20),mat(0xf16a23,.5,.03),p.x,y+.82,p.z);mesh(new T.CylinderGeometry(p.r*.37,p.r*.57,.23,20),mat(0xfff8ed),p.x,y+.76,p.z)}
-   else if(p.kind==='ice'){const a=mesh(new T.OctahedronGeometry(p.r,0),mat(0xa4e0ff,.13,.35),p.x,y+.78,p.z);a.scale.y=1.62;a.rotation.y=p.z}
+   if(p.kind==='cone'){
+    box(p.r*1.72,.13,p.r*1.72,black,p.x,y+.076,p.z).rotation.x=.135;
+    mesh(new T.CylinderGeometry(.07,p.r*.83,1.36,20),mat(0xff5b04,.41,.03),p.x,y+.79,p.z);
+    const band=mat(0xfff8ed,.29,.19);
+    for(const t of [.4,.69]){
+     const r=a=>p.r*.83*(1-a)+.07*a+.008;
+     mesh(new T.CylinderGeometry(r(t+.062),r(t-.062),.17,20),band,p.x,y+.11+t*1.36,p.z)
+    }
+   }
+   else if(p.kind==='ice'){
+    const crystal=mat(0x62c7f5,.084,.38,{flatShading:true});
+    for(const i of [0,-1,1]){
+     const r=p.r*(i?.42:.75),h=i?1.04:1.91;
+     const a=mesh(new T.CylinderGeometry(r*.55,r,h*.72,6),crystal,p.x+i*p.r*.55,y+h*.32,p.z+i*.12);
+     a.rotation.z=-i*.28;
+     const tip=mesh(new T.ConeGeometry(r*.55,h*.33,6),crystal,a.position.x+i*.129,y+h*.835,a.position.z);
+     tip.rotation.z=-i*.28;
+    }
+   }
    else if(p.kind==='snowbank'){const a=mesh(new T.SphereGeometry(p.r,14,10),mat(0xf4fbff,.74,.02),p.x,y+.38,p.z);a.scale.y=.76}
    else if(p.kind==='buoy'){mesh(new T.CylinderGeometry(p.r*.78,p.r,.68,18),mat(0xf4593d),p.x,y+.34,p.z);mesh(new T.SphereGeometry(p.r*.78,18,12),mat(0xfff6e3),p.x,y+.66,p.z);mesh(new T.CylinderGeometry(.13,.15,.45,12),mat(0xf4593d),p.x,y+1.32,p.z)}
-   else {const a=mesh(new T.SphereGeometry(p.r,12,8),mat(0xf4d2a5,.68,.08),p.x,y+.4,p.z);a.scale.set(1,.62,.82);a.rotation.y=p.z;for(let j=-2;j<=2;j++){const l=box(.045,.045,p.r*1.33,mat(0xc48d66),p.x+j*p.r*.24,y+.77,p.z);l.rotation.y=j*.23}}
+   else {const a=mesh(new T.SphereGeometry(p.r,24,16),mat(0xf4d2a5,.68,.08),p.x,y+.4,p.z);a.scale.set(1,.62,.82);a.rotation.y=p.z;const ribs=mat(0xffecd1,.5,.08);
+    for(let j=-5;j<=5;j++){
+     const path=[];
+     for(let i=0;i<=10;i++){
+      const t=Math.PI*(i/10-.5);
+      const u=Math.sin(j*.18)*Math.cos(t),v=Math.cos(j*.18)*Math.cos(t);
+      path.push(new T.Vector3(p.x+p.r*(u*Math.cos(p.z)+Math.sin(t)*.82*Math.sin(p.z)),y+.4+p.r*.62*v,p.z+p.r*(Math.sin(t)*.82*Math.cos(p.z)-u*Math.sin(p.z))));
+     }
+     tube(path,.034,ribs,10)
+    }}
    continue
   }
   mesh(new T.CylinderGeometry(p.r,p.r*.96,h,20),pegBody,p.x,y+h*.5,p.z);
@@ -192,20 +233,16 @@ function marbleNeonScene(T,key){
  });
  // Physical waves and moving road vehicles, driven by the host pose.
  const waves=mCourseHazards.waves.map(g=>{const obj=new T.Group();scene.add(obj);const water=mat(0x40c8d9,.22,.03,{transparent:true,opacity:.66,depthWrite:false}),foam=mat(0xf3ffff,.5,0);const crest=mesh(new T.SphereGeometry(1,28,9),water,0,.13,0,obj);crest.scale.set(1,.43,1.2);const line=mesh(new T.SphereGeometry(1,28,9),foam,0,.44,.15,obj);line.scale.set(1,.13,.25);hazardGroups.push({obj,z:g.z});return {g,obj}});
- const cars=mCourseHazards.traffic.map(g=>{const obj=new T.Group();scene.add(obj);const m=mat([0xdf4e45,0x38a9d6,0xf2b83f,0xf3f5f0][g.i%4],.26,.3),glass=mat(0x23495e,.15,.35);box(2*(g.len+g.r),.60,g.r*2,m,0,.52,0,obj);box(g.len*1.45,.55,g.r*1.68,glass,0,1.06,0,obj);box(g.len*1.24,.10,g.r*1.6,m,0,1.36,0,obj);for(const sx of [-1,1])for(const sz of [-1,1]){const wheel=mesh(new T.CylinderGeometry(.28,.28,.15,14),black,sx*g.len*.74,.27,sz*g.r,obj);wheel.rotation.x=Math.PI/2;box(.06,.17,.25,sx>0?white:gateRed,sx*(g.len+g.r),.59,sz*g.r*.65,obj)}hazardGroups.push({obj,z:g.z});return {g,obj}});
- // Terrain follows the grade so the course is embedded in a recognizable landscape.
- if(!classic){
-  const groundMats=beach?[mat(0x45becb,.47,.05),mat(0xe9ce96,.83,0)]:snow?[mat(0xf2f8fc,.84,0),mat(0xe0edf5,.89,0)]:[mat(0xb9c4c7,.85,0),mat(0xb9c4c7,.85,0)];
-  for(const side of [-1,1])for(let a=0;a<M_END;a+=18){const verts=[],idx=[];for(let j=0;j<=9;j++){const z=a+j*2,near=mCenter(z)+side*(mWidth(z)+.28),far=mCenter(z)+side*37,y=mBase(z)-(beach&&side<0?1.35:.55);verts.push(near,y,z,far,y-(metro?1:beach?.6:3),z);if(j<9){const i=j*2;idx.push(i,i+2,i+1,i+1,i+2,i+3)}}const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setIndex(idx);geo.computeVertexNormals();mesh(geo,groundMats[side<0?0:1]);}
-  const trunk=mat(beach?0x98613c:0x67564b,.83,0),leaf=mat(beach?0x27864d:0x285e50,.8,0),snowCap=mat(0xf7fcff,.87,0),sand=mat(0xe9ce96,.85,0);
-  for(let z=5;z<M_END;z+=beach?10:snow?9:14)for(const side of [-1,1]){if(beach&&side<0){const x=mCenter(z)-mWidth(z)-5,y=mBase(z)-1.24;for(let j=0;j<3;j++){const a=box(.055,.025,3.2,snowCap,x-j*2.9,y-.035,z+j*.6);a.rotation.y=.13}continue}const x=mCenter(z)+side*(mWidth(z)+3.5+rand()*5),y=mBase(z)-.6,h=(beach?4.0:snow?4.8:3.1)+rand()*2;
-   if(beach){const t=mesh(new T.CylinderGeometry(.15,.24,h,9),trunk,x,y+h/2,z);t.rotation.z=.08;for(let j=0;j<7;j++){const a=j*Math.PI*2/7,frond=mesh(new T.SphereGeometry(1,10,6),leaf,x+Math.cos(a)*1.17,y+h-.13,z+Math.sin(a)*1.17);frond.scale.set(1.95,.15,.47);frond.rotation.y=-a;frond.rotation.z=-.17}if(z%3<1){const xx=x+2;mesh(new T.CylinderGeometry(.055,.055,2.4,8),trunk,xx,y+1.2,z+1.5);mesh(new T.ConeGeometry(1.8,.65,16),mat(0xed7660,.63,0),xx,y+2.48,z+1.5)}}
-   else if(snow){mesh(new T.CylinderGeometry(.16,.24,h*.75,9),trunk,x,y+h*.37,z);for(let j=0;j<3;j++){const r=(1.3-j*.32)*(h/5),yy=y+h*(.39+j*.22);mesh(new T.ConeGeometry(r,h*.49,11),leaf,x,yy,z);mesh(new T.ConeGeometry(r*.83,h*.37,11),snowCap,x,yy+h*.12,z)}if(z%4<1){const a=mesh(new T.ConeGeometry(9+rand()*5,18+rand()*15,6),snowCap,x+side*22,y+3,z+3);a.rotation.y=rand()*3}}
-   else{mesh(new T.CylinderGeometry(.17,.24,h*.85,10),trunk,x,y+h*.42,z);mesh(new T.SphereGeometry(1.45,12,9),leaf,x,y+h*.84,z);const xx=mCenter(z)+side*(mWidth(z)+1.45);mesh(new T.CylinderGeometry(.08,.11,3.8,8),steel,xx,y+1.9,z);box(.75,.14,.5,white,xx-side*.28,y+3.75,z)}
-  }
-  if(metro)for(const g of mCourseHazards.traffic){for(let k=-4;k<=4;k++){const xx=mCenter(g.z)+k*1.1;box(.66,.035,2.3,white,xx,mFloor(xx,g.z)+.027,g.z)}}
- }
+ const cars=mCourseHazards.traffic.map(g=>{
+  const obj=new T.Group();scene.add(obj);
+  lighting.trafficCar(T,{mesh,box,mat,glow},g,obj);
+  marbleMergeStatic(T,obj,new Set());
+  obj.rotation.x=Math.atan(mCourse.slope);
+  hazardGroups.push({obj,z:g.z});return {g,obj}
+ });
+ lighting?.buildScenery({scene,mesh,box,tube,mat,glow});
  const excluded=new Set([ground,...bowlObjects]);const chunks=marbleMergeStatic(T,scene,excluded);
+ lighting?.prepare(chunks);
  // A lightweight mip-map bloom pass rather than a chain of expensive full-screen effects.
  const targetRT=new T.WebGLRenderTarget(2,2,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,magFilter:T.LinearFilter,depthBuffer:true});
  const post=new T.Scene(),screenCam=new T.Camera();
@@ -218,7 +255,7 @@ function marbleNeonScene(T,key){
  #include <colorspace_fragment>
  }`});
  post.add(new T.Mesh(new T.PlaneGeometry(2,2),postMat));
- const sphere=new T.SphereGeometry(M_R,24,16),stripeGeo=new T.TorusGeometry(M_R*.963,.025,6,32),shadowGeo=new T.PlaneGeometry(M_R*3.25,M_R*3.25);
+ const sphere=new T.SphereGeometry(M_R,classic?24:40,classic?16:28),stripeGeo=new T.TorusGeometry(M_R*.963,.025,6,32),shadowGeo=new T.PlaneGeometry(M_R*3.25,M_R*3.25);
  const shadowCanvas=document.createElement('canvas');shadowCanvas.width=shadowCanvas.height=64;const sctx=shadowCanvas.getContext('2d'),grad=sctx.createRadialGradient(32,32,1,32,32,32);grad.addColorStop(0,'rgba(1,4,15,.8)');grad.addColorStop(.46,'rgba(1,4,15,.53)');grad.addColorStop(1,'rgba(1,4,15,0)');sctx.fillStyle=grad;sctx.fillRect(0,0,64,64);const shadowTex=new T.CanvasTexture(shadowCanvas);
  const shadowMat=new T.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});
  const balls=new Map(),ownRing=mesh(new T.TorusGeometry(M_R*1.75,.034,6,36),white);ownRing.rotation.x=Math.PI/2;ownRing.visible=false;
@@ -235,11 +272,14 @@ function marbleNeonScene(T,key){
   const trail=mesh(geo,material);trail.frustumCulled=false;trail.visible=false;return {trail,history:[],last:0,geo,vertices,alpha}
  }
  function addBall(p){
-  const color=marbleColors[p.color][0],body=new T.MeshPhysicalMaterial({color,metalness:.48,roughness:.17,clearcoat:1,clearcoatRoughness:.13,emissive:color,emissiveIntensity:.075,envMapIntensity:1.18});
+  const color=marbleColors[p.color][0],body=lighting?lighting.marble(color):new T.MeshPhysicalMaterial({color,metalness:.48,roughness:.17,clearcoat:1,clearcoatRoughness:.13,emissive:color,emissiveIntensity:.075,envMapIntensity:1.18});
   const ball=mesh(sphere,body,p.x,p.y,p.z);
+  if(!classic){ball.castShadow=ball.receiveShadow=true;ball.layers.enable(1)}
+  if(classic){
   const stripeMat=glow(new T.Color(color).lerp(new T.Color(0xffffff),.72));
   const stripe=new T.Mesh(stripeGeo,stripeMat);stripe.rotation.x=Math.PI/2;ball.add(stripe);
   const stripe2=new T.Mesh(stripeGeo,stripeMat);stripe2.rotation.y=Math.PI/2;stripe2.scale.setScalar(.996);ball.add(stripe2);
+  }
   const shadow=mesh(shadowGeo,shadowMat,p.x,mFloor(p.x,p.z)+.026,p.z);shadow.rotation.x=-Math.PI/2;
   const obj={ball,shadow,trace:createTrail(color),speed:0,phase:p.funnel,rank:p.rank};balls.set(p.id,obj);return obj
  }
@@ -249,10 +289,10 @@ function marbleNeonScene(T,key){
   while(a.length&&now-a.at(-1).at>460)a.pop();
   const pts=[{x:pos.x,y:pos.y,z:pos.z,at:now},...a],n=Math.min(pts.length,TAIL);if(n<3||obj.speed<.7){tr.trail.visible=false;return}
   for(let i=0;i<n;i++){const p=pts[i],a=pts[Math.max(0,i-1)],b=pts[Math.min(n-1,i+1)],dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz),sx=d>.0001?-dz/d:1,sz=d>.0001?dx/d:0,fade=Math.max(0,1-(now-p.at)/460),w=.025+.24*fade;
-   for(let j=0;j<2;j++){const k=(i*2+j)*3,sign=j?1:-1;tr.vertices[k]=p.x+sx*w*sign;tr.vertices[k+1]=p.y;tr.vertices[k+2]=p.z+sz*w*sign;tr.alpha[i*2+j]=fade*.62}
+   for(let j=0;j<2;j++){const k=(i*2+j)*3,sign=j?1:-1;tr.vertices[k]=p.x+sx*w*sign;tr.vertices[k+1]=p.y;tr.vertices[k+2]=p.z+sz*w*sign;tr.alpha[i*2+j]=fade*(classic?.62:.28)}
   }tr.geo.attributes.position.needsUpdate=true;tr.geo.attributes.fade.needsUpdate=true;tr.geo.setDrawRange(0,(n-1)*6);tr.trail.visible=true;
  }
- const c={renderer,scene,camera,bars,balls,key,chunks,bowlObjects,mobile,level:0,perfAt:0,lastRAF:0,ema:0,resize:true,width:0,height:0,ratio:0,target:new T.Vector3(),cameraPos:new T.Vector3(),lastFrame:0,focusId:null,desired:new T.Vector3(),look:new T.Vector3(),visual:new T.Vector3(),rollAxis:new T.Vector3(),lastInfo:0,lastHUD:0,post,targetRT,envTarget,shadowTex,disposeEffects(){targetRT.dispose();envTarget?.dispose();shadowTex.dispose();post.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});for(const g of gates)g.traverse(o=>o.material?.map?.dispose())}};
+ const c={renderer,scene,camera,bars,balls,key,chunks,bowlObjects,mobile,level:0,perfAt:0,lastRAF:0,ema:0,resize:true,width:0,height:0,ratio:0,target:new T.Vector3(),cameraPos:new T.Vector3(),lastFrame:0,focusId:null,desired:new T.Vector3(),look:new T.Vector3(),visual:new T.Vector3(),rollAxis:new T.Vector3(),lastInfo:0,lastHUD:0,post,targetRT,envTarget,shadowTex,disposeEffects(){lighting?.dispose();targetRT.dispose();envTarget?.dispose();shadowTex.dispose();post.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});for(const g of gates)g.traverse(o=>o.material?.map?.dispose())}};
  // The same wheel, drag and camera modes remain available; pinch adjusts zoom on touchscreens.
  const fingers=new Map();let pinch=null;
  const distance=()=>{const a=[...fingers.values()];return a.length===2?Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y):null};
@@ -266,7 +306,11 @@ function marbleNeonScene(T,key){
   const x=state?.extra;if(state?.game!=='horse'||!x?.lanes)return;
   try{
    const now=performance.now(),rafGap=c.lastRAF?now-c.lastRAF:16.7;c.lastRAF=now;
-   if(rafGap<300)c.ema=c.ema?c.ema*.94+rafGap*.06:rafGap;
+   // Sustained sub-4 FPS on software GPUs also needs the automatic fallback.
+   if(rafGap<300||lighting){
+    const sample=lighting?Math.min(rafGap,120):rafGap;
+    c.ema=c.ema?c.ema*.94+sample*.06:sample;
+   }
    if(!c.perfAt)c.perfAt=now;if(v.quality==='auto'&&now-c.perfAt>2300){if(c.ema>(c.level===0?23:33)&&c.level<2){c.level++;c.resize=true}c.perfAt=now}
    const q=marbleNeonQuality(v.quality,mobile,c.level),period=1000/q.fps;if(c.lastFrame&&now-c.lastFrame<period-3)return;
    const dt=Math.min(.14,Math.max(.001,(now-(c.lastFrame||now-16.7))/1000));c.lastFrame=now;
@@ -286,6 +330,7 @@ function marbleNeonScene(T,key){
     obj.rank=visualRank;const phase=(t<.5?a.lanes[i]:p)?.funnel??p.funnel;
     obj.shadow.visible=phase!==2;const floorY=phase===1?mBowlY(Math.hypot(pos.x-M_BOWL_X,pos.z-M_BOWL_Z)):mFloor(pos.x,pos.z);
     obj.shadow.position.set(pos.x,floorY+.027,pos.z);obj.shadow.scale.setScalar(phase===2?0:Math.max(.55,1-Math.max(0,pos.y-floorY-M_R)*.12));
+    if(lighting)lighting.align(obj.shadow,pos,floorY);
     updateTrail(obj,pos,now,cut||!!visualRank,x.stage==='race'&&q.trails);obj.phase=phase;
    }
    for(const {o,group} of sliders){const p=mSliderPose(o,time);group.position.x=p.x;group.position.y=mFloor(p.x,p.z)}
@@ -305,12 +350,22 @@ function marbleNeonScene(T,key){
    if(!c.focusId||c.mode!==v.mode||c.zone!==zone){c.cameraPos.copy(desired);c.target.copy(target)}
    c.focusId=focus.id;c.mode=v.mode;c.zone=zone;
    const ease=1-Math.exp(-dt*8.3);c.cameraPos.lerp(desired,ease);c.target.lerp(target,ease);camera.position.copy(c.cameraPos);camera.lookAt(c.target);
-   ownRing.visible=!overview&&focus.id===me&&obj&&obj.phase!==2&&focus.rank===null; if(ownRing.visible){ownRing.position.set(pos.x,obj.shadow.position.y+.014,pos.z)}
+   ownRing.visible=!overview&&focus.id===me&&obj&&obj.phase!==2&&focus.rank===null; if(ownRing.visible){ownRing.position.set(pos.x,obj.shadow.position.y+.014,pos.z);ownRing.quaternion.copy(obj.shadow.quaternion)}
    const range=q.range*Math.max(1,v.zoom),low=Math.min(pos.z,c.target.z,c.cameraPos.z)-range,high=Math.max(pos.z,c.target.z,c.cameraPos.z)+range;
-   for(const ch of chunks)ch.mesh.visible=overview||ch.end>=low&&ch.start<=high;
+   for(const ch of chunks){
+    const extra=lighting&&ch.mesh.material.userData.ground?48:0;
+    ch.mesh.visible=overview||ch.end>=low-extra&&ch.start<=high+extra;
+   }
    for(const h of hazardGroups)h.obj.visible=overview||h.z>=low-8&&h.z<=high+8;
    city.visible=q.city;grid.visible=q.city&&classic;
    if(now-c.lastHUD>150){c.lastHUD=now;const label=$('marbleTracking');if(label){label.textContent=(overview?'전체 트랙':extraName(focus.id))+(focus.id===me&&!overview?' · MY':'');label.style.setProperty('--focus-color',marbleColors[focus.color][0])}const sp=$('marbleSpeed');if(sp)sp.textContent=overview?'':focus.rank?'FINISH':Math.round(M_clamp(obj?.speed||0,0,65)*3.6)+' km/h'}
+   if(lighting){
+    for(const gate of gates){
+     const z=gate.userData.z;
+     gate.visible=overview||!((camera.position.z-z)*(pos.z-z)<0&&Math.abs(camera.position.z-z)<Math.abs(camera.position.z-pos.z)*.65);
+    }
+    lighting.update(camera,c.target,time,overview,v.quality,c.level);
+   }
    if(q.bloom&&classic){renderer.setRenderTarget(targetRT);renderer.render(scene,camera);renderer.setRenderTarget(null);renderer.render(post,screenCam)}else renderer.render(scene,camera);
   }catch(err){console.warn('Neon Marble viewer:',err);if(v.ctx===c){marbleDispose();v.key=key;v.failed=true;marbleMount()}}
  });

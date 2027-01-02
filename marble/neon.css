@@ -78,3 +78,29 @@
 @keyframes marble-results-in{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
 @media(max-width:520px){.marble-results-panel{padding:10px;gap:6px}.marble-results-list{gap:2px}.marble-result-row{grid-template-columns:25px 15px minmax(0,1fr) auto;gap:6px;min-height:25px;padding:2px 5px;font-size:11px}.marble-result-place{font-size:13px}.marble-result-ball{width:14px;height:14px}.marble-result-row time{font-size:11px}.marble-results-replay{min-height:32px;padding:5px}}
 @media(prefers-reduced-motion:reduce){.marble-results-overlay{animation:none}}
+
+/* The selection is synchronized by the host; guests can see every course. */
+.marble-neon{--course-accent:#56e9ee}
+.marble-course-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 1px;text-align:left}
+.marble-course-heading strong{font-size:17px;color:#e9faff;font-weight:900}
+.marble-course-heading span{font-size:11px;color:#9eb5cb}
+.marble-course-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;width:100%}
+.marble-course{display:flex;flex-direction:column;position:relative;overflow:hidden;align-items:stretch;min-width:0;border:1px solid #39516d;border-radius:10px;padding:0!important;background:#111d34!important;box-shadow:0 4px 0 #090f20;text-align:left;color:#e6f6ff!important;cursor:pointer;transition:border-color .16s,transform .16s}
+.marble-course:disabled{opacity:1;cursor:default}
+.marble-course:not(:disabled):hover{border-color:var(--course-accent);transform:translateY(-2px)}
+.marble-course.is-selected{border:2px solid var(--course-accent);box-shadow:0 0 16px color-mix(in srgb,var(--course-accent),transparent 74%)}
+.marble-course-image{display:block;aspect-ratio:1.52;overflow:hidden;position:relative;background:#10182c}
+.marble-course-image img{display:block;object-fit:cover;width:100%;height:100%;pointer-events:none}
+.marble-course-image:after{content:"";inset:0;position:absolute;background:linear-gradient(0deg,#0b1329bb,transparent 48%);pointer-events:none}
+.marble-course-image.random{display:grid;place-items:center;background:radial-gradient(ellipse at center,#4c6caa 0%,#211c44 64%,#0c142e)}
+.marble-course-image.random span{font-size:clamp(28px,5vw,58px);font-weight:950;color:#d4e1ff;line-height:1;text-shadow:0 0 22px #90a3ff}
+.marble-course-copy{padding:8px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.marble-course-copy small{color:var(--course-accent);font-size:8px;letter-spacing:.6px;font-weight:900;line-height:1.15}
+.marble-course-copy b{font-size:clamp(10px,1.5vw,14px);font-weight:900;line-height:1.3;overflow-wrap:break-word}
+.marble-course-copy em{font-size:9px;line-height:1.3;color:#adbed4;font-style:normal;min-height:22px}
+.marble-course-check{position:absolute;right:5px;top:5px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;color:#0a1429;background:var(--course-accent);font-weight:950;font-size:13px;box-shadow:0 0 11px var(--course-accent)}
+.marble-neon .marble-map-name{display:inline-block;max-width:40%;vertical-align:middle;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:8px;font-style:normal;font-size:clamp(9px,1vw,12px);font-weight:800;color:var(--course-accent);letter-spacing:0}
+.marble-neon #marbleStats .marble-brand em{color:var(--course-accent)}
+.marble-neon .marble-viewport{border-color:color-mix(in srgb,var(--course-accent),#263852 65%)}
+@media(max-width:730px){.marble-course-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.marble-course-copy{padding:6px}.marble-course-copy b{font-size:12px}.marble-course-copy em{font-size:9px}.marble-course-heading span{font-size:10px}}
+@media(max-width:390px){.marble-course-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.marble-course-copy em{min-height:0}.marble-neon .marble-map-name{display:none}}

@@ -11,21 +11,21 @@ function marbleNeonScene(T,key){
  const renderer=new T.WebGLRenderer({antialias:false,alpha:false,powerPreference:'high-performance'});
  renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.17;
  renderer.domElement.className='marble-webgl';renderer.domElement.setAttribute('aria-label','네온 구슬 레이스 3D');
- const scene=new T.Scene();scene.background=new T.Color(0x070919);scene.fog=new T.FogExp2(0x090b20,.0046);
+ const scene=new T.Scene();scene.background=new T.Color(mCourse.sky);scene.fog=new T.FogExp2(mCourse.fog,.0046);
  const camera=new T.PerspectiveCamera(49,1,.1,650);
  const mat=(color,roughness=.42,metalness=.22,extras={})=>new T.MeshStandardMaterial({color,roughness,metalness,side:T.DoubleSide,...extras});
  const glow=color=>new T.MeshBasicMaterial({color,toneMapped:false});
  const mesh=(geo,m,x=0,y=0,z=0,parent=scene)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);parent.add(o);return o};
  const box=(w,h,d,m,x,y,z,parent=scene)=>mesh(new T.BoxGeometry(w,h,d),m,x,y,z,parent);
  const tube=(pts,r,m,segments=Math.max(8,pts.length*2),parent=scene)=>mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),segments,r,6,false),m,0,0,0,parent);
- const accents=[0x42f5ed,0x52adff,0x9c80ff,0xff4cad,0xffac65,0x8d7dff,0x6affac,0x42d8ff,0x64b7ff,0xd57bff,0xff649c,0x44f5e3,0x53f8bc,0xfe8c50],accentMats=accents.map(glow);
- const cyan=glow(0x49f8f1),pink=glow(0xff429e),white=glow(0xdafaff),violet=glow(0xab7aff),amber=glow(0xffb45a);
+ const accents=mCourse.accents,accentMats=accents.map(glow);
+ const cyan=glow(mCourse.color),pink=glow(mCourse.rail),white=glow(0xdafaff),violet=glow(0xab7aff),amber=glow(0xffb45a);
  const steel=mat(0x16203b,.29,.68),sideSteel=mat(0x202b46,.43,.55),black=mat(0x0a0f22,.48,.42),rail=mat(0x3b4d70,.23,.72),pegBody=mat(0x253249,.25,.62);
- const deckMats=[mat(0x253450,.38,.53),mat(0x292840,.39,.55),mat(0x203746,.36,.52)];
+ const deckMats=mCourse.deck.map(c=>mat(c,.38,.53));
  const hemi=new T.HemisphereLight(0xb5d9ff,0x352061,1.55);scene.add(hemi);
  const keyLight=new T.DirectionalLight(0xe6f8ff,2.6);keyLight.position.set(-36,66,-27);scene.add(keyLight);
- const rimLight=new T.DirectionalLight(0xc58bff,1.65);rimLight.position.set(30,28,60);scene.add(rimLight);
- const fill=new T.DirectionalLight(0x47edff,.75);fill.position.set(-22,12,65);scene.add(fill);
+ const rimLight=new T.DirectionalLight(mCourse.rail,1.65);rimLight.position.set(30,28,60);scene.add(rimLight);
+ const fill=new T.DirectionalLight(mCourse.color,.75);fill.position.set(-22,12,65);scene.add(fill);
  // Low-resolution procedural studio reflections: bright softboxes, no external textures.
  let envTarget=null;
  try{
@@ -41,14 +41,14 @@ function marbleNeonScene(T,key){
  const buildings=[],windows=[],caps=[],columns=[];
  for(const side of [-1,1])for(let row=0;row<2;row++)for(let z=-32;z<M_END+34;z+=12+rand()*8){
   const x=side*(28+row*27+rand()*11),w=5.2+rand()*6.2,d=5.5+rand()*7,h=4+rand()*(row?27:14);
-  buildings.push({x,y:-4.8+h/2,z,w,h,d,color:[0x101b37,0x172541,0x1b203a,0x20253f][Math.floor(rand()*4)]});
-  caps.push({x,y:-4.8+h+.035,z,w:w*.9,h:.11,d:d*.87,color:rand()>.73?0xb54a9a:0x327795});
+  buildings.push({x,y:-4.8+h/2,z,w,h,d,color:mCourse.city[Math.floor(rand()*4)]});
+  caps.push({x,y:-4.8+h+.035,z,w:w*.9,h:.11,d:d*.87,color:rand()>.73?mCourse.rail:mCourse.color});
   for(let j=1;j<h-1;j+=2.2){for(let k=0;k<3;k++){if(rand()>.58)continue;windows.push({x:x-side*(w/2+.012),y:-4.8+j,z:z+(k-1)*d*.26,w:.035,h:.67,d:d*.145,color:rand()>.72?0xd564bd:rand()>.34?0x4688bc:0xdab582});}}
   if(rand()>.34)columns.push({x:x-side*(w/2+.025),y:-4.8+h*.52,z:z-d*.39,w:.055,h:h*.82,d:.08,color:rand()>.5?0x559ee7:0xbf52bd});
  }
  function boxes(items,material){if(!items.length)return;const batch=new T.InstancedMesh(new T.BoxGeometry(1,1,1),material,items.length),o=new T.Object3D();items.forEach((b,i)=>{o.position.set(b.x,b.y,b.z);o.scale.set(b.w,b.h,b.d);o.updateMatrix();batch.setMatrixAt(i,o.matrix);batch.setColorAt(i,new T.Color(b.color))});batch.instanceMatrix.needsUpdate=true;batch.instanceColor.needsUpdate=true;batch.computeBoundingSphere();city.add(batch)}
  boxes(buildings,mat(0xffffff,.7,.25));boxes(windows,new T.MeshBasicMaterial({color:0xffffff,toneMapped:false}));boxes(caps.concat(columns),new T.MeshBasicMaterial({color:0xffffff,toneMapped:false}));
- const ground=box(195,.3,M_END+110,mat(0x0b1027,.72,.23),0,-5.05,M_END/2);
+ const ground=box(195,.3,M_END+110,mat(mCourse.sky,.72,.23),0,-5.05,M_END/2);
  const grid=new T.GridHelper(365,73,0x213455,0x18233d);grid.position.set(0,-4.85,M_END/2);grid.material.transparent=true;grid.material.opacity=.38;scene.add(grid);
  // Segment meshes use the exact same curve and banked floor as physics.
  function deck(start,end,material,accent,steps=32){
@@ -87,11 +87,11 @@ function marbleNeonScene(T,key){
   const group=new T.Group();scene.add(group);gates.push(group);const xc=mCenter(z),base=mBase(z),w=mWidth(z),height=3.9;
   for(const side of [-1,1]){box(.47,height,.76,steel,xc+side*(w+.14),base+height/2,z,group);box(.12,height-.35,.8,accent,xc+side*(w-.05),base+height/2,z,group);box(.82,.18,1.05,black,xc+side*(w+.14),base+.09,z,group)}
   box(w*2+.75,.48,.72,steel,xc,base+height,z,group);box(w*2+.5,.065,.74,accent,xc,base+height-.245,z,group);
-  const cv=document.createElement('canvas');cv.width=512;cv.height=100;const ctx=cv.getContext('2d');ctx.fillStyle='#11172b';ctx.fillRect(0,0,512,100);ctx.strokeStyle='#35e8f5';ctx.lineWidth=5;ctx.strokeRect(5,5,502,90);ctx.fillStyle='#eaffff';ctx.font='italic 900 60px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,256,52);
+  const cv=document.createElement('canvas');cv.width=512;cv.height=100;const ctx=cv.getContext('2d');ctx.fillStyle='#11172b';ctx.fillRect(0,0,512,100);ctx.strokeStyle=mCourse.color;ctx.lineWidth=5;ctx.strokeRect(5,5,502,90);ctx.fillStyle='#eaffff';ctx.font='italic 900 60px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,256,52);
   const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;const m=new T.MeshBasicMaterial({map:tex,side:T.DoubleSide,toneMapped:false});mesh(new T.PlaneGeometry(4.85,.95),m,xc,base+height+.04,z-.376,group);const back=mesh(new T.PlaneGeometry(4.85,.95),m,xc,base+height+.04,z+.376,group);back.rotation.y=Math.PI;
  }
- gate(.45,'START',cyan);gate(216.3,'SLIDE',accentMats[12]);gate(234.3,'S-CURVE',accentMats[13]);gate(M_END+.12,'FINISH',cyan);
- const bowlObjects=[],bowlMat=mat(0x352d59,.23,.52);
+ gate(.45,'START',cyan);for(const [z,label] of mCourseSigns())gate(z,label,accentMats[mStage(z)]);gate(M_END+.12,'FINISH',cyan);
+ const bowlObjects=[],bowlMat=mat(mCourseId==='classic'?0x352d59:mCourse.deck[1],.23,.52);
  const profile=Array.from({length:23},(_,i)=>{const r=.92+(M_BOWL_R-.92)*i/22;return new T.Vector2(r,mBowlY(r)-M_RIM_Y)});
  bowlObjects.push(mesh(new T.LatheGeometry(profile,80),bowlMat,M_BOWL_X,M_RIM_Y,M_BOWL_Z));
  for(const [i,r] of [M_BOWL_R,9.35,8.15,6.8,5.4,4.05,2.7,1.04].entries()){
@@ -136,8 +136,52 @@ function marbleNeonScene(T,key){
   return {b,obj}
  });
  // Boost arrows align to the direction of travel.
- for(let z=110;z<126;z+=2.15){const x=mCenter(z),y=mFloor(x,z)+.034;for(const side of [-1,1]){const bar=box(.13,.032,2.1,accentMats[6],x+side*.63,y,z);bar.rotation.y=side*.72}}
- for(const [z,off,m] of [[170,2.1,violet],[177,-1.7,cyan]]){const x=mCenter(z)+off,y=mFloor(x,z)+1.25;mesh(new T.TorusGeometry(1.3,.19,10,44),steel,x,y,z);mesh(new T.TorusGeometry(1.32,.08,8,44),m,x,y,z-.1);mesh(new T.TorusGeometry(1.12,.035,6,44),m,x,y,z-.12)}
+ if(mCourseId==='classic')for(let z=110;z<126;z+=2.15){const x=mCenter(z),y=mFloor(x,z)+.034;for(const side of [-1,1]){const bar=box(.13,.032,2.1,accentMats[6],x+side*.63,y,z);bar.rotation.y=side*.72}}
+ if(mCourseId==='classic')for(const [z,off,m] of [[170,2.1,violet],[177,-1.7,cyan]]){const x=mCenter(z)+off,y=mFloor(x,z)+1.25;mesh(new T.TorusGeometry(1.3,.19,10,44),steel,x,y,z);mesh(new T.TorusGeometry(1.32,.08,8,44),m,x,y,z-.1);mesh(new T.TorusGeometry(1.12,.035,6,44),m,x,y,z-.12)}
+ // Course-specific mechanical obstacles. Their animated poses are identical to the host collision geometry.
+ const gateGold=glow(0xffd26b),gateRed=glow(0xff536a),coilGlow=glow(mCourse.color),hotMetal=mat(0x653c31,.31,.63),hazardGroups=[];
+ const worldRing=(xc,z,rx,rz,dy,m,parent=scene)=>{const pts=[];for(let i=0;i<=36;i++){const a=i*Math.PI*2/36,zz=z+Math.sin(a)*rz,xx=xc+Math.cos(a)*rx;pts.push(new T.Vector3(xx,mFloor(xx,zz)+dy,zz))}return tube(pts,.045,m,54,parent)};
+ const pulseGates=mCourseHazards.gates.map(g=>{
+  const x=mCenter(g.z)+g.offset,base=mFloor(x,g.z),obj=new T.Group();scene.add(obj);
+  for(const side of [-1,1]){const xx=x+side*(g.len+.14),y=mFloor(xx,g.z);box(.32,2.8,.44,steel,xx,y+1.34,g.z);box(.07,2.54,.46,gateGold,xx,y+1.34,g.z-.02);box(.72,.1,.85,black,xx,y+.07,g.z)}
+  box(g.len*2,.42,.52,steel,0,0,0,obj);const beam=box(g.len*2,.11,.55,gateRed,0,-.14,0,obj);
+  for(const side of [-1,1])box(.3,.49,.56,gateGold,side*(g.len-.15),0,0,obj);
+  obj.position.set(x,base+.35,g.z);hazardGroups.push({obj,z:g.z});return {g,obj,beam}
+ });
+ const pistons=mCourseHazards.pistons.map(g=>{
+  const x=mCenter(g.z)+g.offset,y=mFloor(x,g.z),obj=new T.Group();scene.add(obj);
+  mesh(new T.CylinderGeometry(g.r*1.18,g.r*1.2,.12,24),black,x,y+.06,g.z);worldRing(x,g.z,g.r*1.1,g.r*1.1,.075,gateGold);
+  const body=mesh(new T.CylinderGeometry(g.r*.77,g.r*.82,1,20),rail,0,.5,0,obj),head=mesh(new T.CylinderGeometry(g.r,g.r*.98,.17,24),hotMetal,0,1,0,obj),ring=mesh(new T.TorusGeometry(g.r*.93,.063,6,24),gateRed,0,1.09,0,obj);ring.rotation.x=Math.PI/2;
+  obj.position.set(x,y,g.z);hazardGroups.push({obj,z:g.z});return {g,obj,body,head,ring}
+ });
+ const drones=mCourseHazards.orbits.map(g=>{
+  const x=mCenter(g.z);worldRing(x,g.z,g.amp,g.depth,.06,coilGlow);
+  const obj=new T.Group();scene.add(obj);mesh(new T.SphereGeometry(g.r*.95,20,13),steel,0,g.r*.95,0,obj);
+  const ring=mesh(new T.TorusGeometry(g.r*1.03,.065,8,28),coilGlow,0,g.r,0,obj);ring.rotation.x=Math.PI/2;
+  mesh(new T.SphereGeometry(g.r*.29,14,10),white,0,g.r*1.56,0,obj);hazardGroups.push({obj,z:g.z});return {g,obj,ring}
+ });
+ const fields=mCourseHazards.fields.map(f=>{
+  const q=mFieldPose(f,0),col=mFieldTint(f),m=new T.MeshBasicMaterial({color:col,transparent:true,opacity:.24,depthWrite:false,side:T.DoubleSide,toneMapped:false}),bright=glow(col),obj=new T.Group();scene.add(obj);
+  if(f.kind==='flow'){
+   const verts=[],idx=[],n=12;
+   for(let i=0;i<=n;i++){const z=f.z-f.len/2+i*f.len/n,xc=mCenter(z)+f.offset;for(const side of [-1,1]){const x=xc+side*f.r;verts.push(x,mFloor(x,z)+.032,z)}}
+   for(let i=0;i<n;i++){const a=i*2;idx.push(a,a+2,a+1,a+1,a+2,a+3)}const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setIndex(idx);mesh(geo,m,0,0,0,obj);
+   for(const side of [-1,1]){const pts=[];for(let i=0;i<=n;i++){const z=f.z-f.len/2+i*f.len/n,x=mCenter(z)+f.offset+side*f.r;pts.push(new T.Vector3(x,mFloor(x,z)+.07,z))}tube(pts,.048,bright,n*2,obj)}
+   const angle=Math.atan2(f.pushX||0,f.pushZ),ux=Math.sin(angle),uz=Math.cos(angle);
+   for(let z=f.z-f.len/2+1;z<f.z+f.len/2-.6;z+=2.25){const x=mCenter(z)+f.offset,tip=[x+ux*.7,z+uz*.7];for(const sign of [-1,1]){const ex=x-ux*.63+sign*uz*.53,ez=z-uz*.63-sign*ux*.53;tube([new T.Vector3(ex,mFloor(ex,ez)+.06,ez),new T.Vector3(tip[0],mFloor(...tip)+.06,tip[1])],.065,bright,8,obj)}}
+  }else{
+   const verts=[q.x,mFloor(q.x,q.z)+.04,q.z],idx=[];
+   for(let i=0;i<=36;i++){const a=i*Math.PI*2/36,z=q.z+Math.sin(a)*f.r,x=q.x+Math.cos(a)*f.r;verts.push(x,mFloor(x,z)+.04,z);if(i<36)idx.push(0,i+1,i+2)}
+   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setIndex(idx);mesh(geo,m,0,0,0,obj);
+   for(const scale of [1,.65,.32])worldRing(q.x,q.z,f.r*scale,f.r*scale,.075,bright,obj);
+   if(f.kind==='spring'){for(let i=-1;i<=1;i++){const z=q.z+i*.75,x=q.x,y=mFloor(x,z)+.08;const a=box(.13,.055,1.32,bright,x-.37,y,z,obj),b=box(.13,.055,1.32,bright,x+.37,y,z,obj);a.rotation.y=.76;b.rotation.y=-.76}}
+   if(f.kind==='magnet'){for(const side of [-1,1]){const z=q.z,x=q.x+side*f.r*.88,y=mFloor(x,z);mesh(new T.CylinderGeometry(.34,.46,.4,16),steel,x,y+.2,z,obj);const ring=mesh(new T.TorusGeometry(.34,.05,6,16),bright,x,y+.42,z,obj);ring.rotation.x=Math.PI/2}}
+  }hazardGroups.push({obj,z:f.z});return {f,obj,m}
+ });
+ // Distinct skyline landmarks next to the actual track, never collision proxies.
+ if(mCourseId==='reactor')for(const z of [29,92,172,232]){const x=mCenter(z)-mWidth(z)-4.8,y=mBase(z);mesh(new T.CylinderGeometry(1.15,1.6,8.6,18),steel,x,y+.55,z);mesh(new T.CylinderGeometry(.54,.54,8.2,16),coilGlow,x,y+.65,z);for(const dy of [-2,.6,3.2]){const r=mesh(new T.TorusGeometry(2.35,.14,8,36),violet,x,y+dy,z);r.rotation.x=Math.PI/2;const rim=mesh(new T.TorusGeometry(2.54,.16,8,36),steel,x,y+dy,z);rim.rotation.x=Math.PI/2}}
+ if(mCourseId==='foundry')for(const z of [26,98,169,216])for(const side of [-1,1]){const x=mCenter(z)+side*(mWidth(z)+3.8),y=mBase(z);mesh(new T.CylinderGeometry(1.2,1.5,7.5,16),hotMetal,x,y-.7,z);mesh(new T.CylinderGeometry(.52,.64,4,16),rail,x,y+3.7,z);for(const dy of [-2,1.2,5.3]){const n=mesh(new T.TorusGeometry(dy>5?.62:1.25,.09,6,20),amber,x,y+dy,z);n.rotation.x=Math.PI/2}box(.12,5.9,.12,gateGold,x-side*1.25,y-.5,z+.2)}
+ if(mCourseId==='skyway')for(const z of [27,81,130,199,241]){const x=mCenter(z),y=mBase(z),w=mWidth(z)+2.6;for(const side of [-1,1]){box(.32,6.8,.68,rail,x+side*w,y+2.6,z);box(.09,6.2,.7,cyan,x+side*w,y+2.75,z-.05)}const pts=[];for(let i=0;i<=18;i++){const u=i/18*2-1;pts.push(new T.Vector3(x+u*w,y+5.8+2.1*(1-u*u),z))}tube(pts,.21,steel,32);tube(pts.map(p=>new T.Vector3(p.x,p.y+.18,p.z)),.065,cyan,32)}
  const excluded=new Set([ground,...bowlObjects]);const chunks=marbleMergeStatic(T,scene,excluded);
  // A lightweight mip-map bloom pass rather than a chain of expensive full-screen effects.
  const targetRT=new T.WebGLRenderTarget(2,2,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,magFilter:T.LinearFilter,depthBuffer:true});
@@ -223,6 +267,10 @@ function marbleNeonScene(T,key){
    }
    for(const {o,group} of sliders){const p=mSliderPose(o,time);group.position.x=p.x;group.position.y=mFloor(p.x,p.z)}
    for(const {b,obj} of bars){const p=mBarPose(b,time);obj.position.x=p.x;obj.rotation.y=-p.a}
+   for(const {g,obj,beam} of pulseGates){const p=mGatePose(g,time);obj.position.set(p.x,mFloor(p.x,p.z)+p.lift,p.z);beam.material=p.lift<.95?gateRed:gateGold}
+   for(const {g,obj,body,head,ring} of pistons){const p=mPistonPose(g,time);body.scale.y=Math.max(.06,p.height);body.position.y=p.height/2;head.position.y=p.height;ring.position.y=p.height+.09}
+   for(const {g,obj,ring} of drones){const p=mOrbitPose(g,time);obj.position.set(p.x,mFloor(p.x,p.z),p.z);ring.rotation.z=time*2}
+   for(const {f,m} of fields){const p=mFieldPose(f,time);m.opacity=f.kind==='shock'?(p.active?.52:.095):f.kind==='magnet'?.18+.16*p.pulse:.22+.09*p.pulse}
    const sorted=marbleSorted(x),live=sorted.find(p=>p.rank===null)||sorted[0];let focus=v.mode==='mine'?x.lanes.find(p=>p.id===me)||live:live;
    if(v.mode==='auto'){const o=sorted.filter(p=>p.rank===null);focus=o.length?o[Math.floor(time/7)%Math.min(o.length,3)]:sorted[0]}
    if(!focus)return;const obj=balls.get(focus.id),pos=obj?.ball.position||focus,overview=v.mode==='overview';
@@ -235,6 +283,7 @@ function marbleNeonScene(T,key){
    ownRing.visible=!overview&&focus.id===me&&obj&&obj.phase!==2&&focus.rank===null; if(ownRing.visible){ownRing.position.set(pos.x,obj.shadow.position.y+.014,pos.z)}
    const range=q.range*Math.max(1,v.zoom),low=Math.min(pos.z,c.target.z,c.cameraPos.z)-range,high=Math.max(pos.z,c.target.z,c.cameraPos.z)+range;
    for(const ch of chunks)ch.mesh.visible=overview||ch.end>=low&&ch.start<=high;
+   for(const h of hazardGroups)h.obj.visible=overview||h.z>=low-8&&h.z<=high+8;
    city.visible=q.city;grid.visible=q.city;
    if(now-c.lastHUD>150){c.lastHUD=now;const label=$('marbleTracking');if(label){label.textContent=(overview?'전체 트랙':extraName(focus.id))+(focus.id===me&&!overview?' · MY':'');label.style.setProperty('--focus-color',marbleColors[focus.color][0])}const sp=$('marbleSpeed');if(sp)sp.textContent=overview?'':focus.rank?'FINISH':Math.round(M_clamp(obj?.speed||0,0,65)*3.6)+' km/h'}
    if(q.bloom){renderer.setRenderTarget(targetRT);renderer.render(scene,camera);renderer.setRenderTarget(null);renderer.render(post,screenCam)}else renderer.render(scene,camera);

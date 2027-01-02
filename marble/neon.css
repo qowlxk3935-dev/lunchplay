@@ -104,3 +104,7 @@
 .marble-neon .marble-viewport{border-color:color-mix(in srgb,var(--course-accent),#263852 65%)}
 @media(max-width:730px){.marble-course-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.marble-course-copy{padding:6px}.marble-course-copy b{font-size:12px}.marble-course-copy em{font-size:9px}.marble-course-heading span{font-size:10px}}
 @media(max-width:390px){.marble-course-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.marble-course-copy em{min-height:0}.marble-neon .marble-map-name{display:none}}
+.marble-course-copy .marble-course-final{font-size:9px;letter-spacing:0;line-height:1.35;color:#cbd9e7;font-weight:650;border-top:1px solid #ffffff19;padding-top:4px;margin-top:2px}
+.marble-neon.theme-beach .marble-viewport{border-color:#68c8ba}
+.marble-neon.theme-city .marble-viewport{border-color:#b7bec5}
+.marble-neon.theme-snow .marble-viewport{border-color:#a3d7f4}

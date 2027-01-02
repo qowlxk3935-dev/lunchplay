@@ -1,68 +1,71 @@
-/* Original Neon Marble courses. All positions are deterministic from the room's map ID.
-   Physics, WebGL, Canvas and map view consume the same obstacle poses. */
+/* Course definitions shared by host physics, both perspective renderers and 2D map.
+ * The classic neon course retains its original funnel and three luck lanes.
+ * All other courses are continuous, with environment-specific physical finishes. */
 const marbleCourses={
- classic:{name:'네온 시티',en:'NEON CITY',desc:'프로펠러 · 포털 · 깔때기',color:'#56e9ee',rail:'#ff429e',sky:0x070919,fog:0x090b20,deck:[0x253450,0x292840,0x203746],city:[0x101b37,0x172541,0x1b203a,0x20253f],thumb:'cover.webp',accents:[0x42f5ed,0x52adff,0x9c80ff,0xff4cad,0xffac65,0x8d7dff,0x6affac,0x42d8ff,0x64b7ff,0xd57bff,0xff649c,0x44f5e3,0x53f8bc,0xfe8c50]},
- reactor:{name:'마그네틱 리액터',en:'MAGNETIC REACTOR',desc:'자기장 · 펄스 게이트 · 궤도 범퍼',color:'#cc78ff',rail:'#ff55bb',sky:0x100a24,fog:0x1d1034,deck:[0x332848,0x392345,0x24324d],city:[0x211736,0x291c40,0x302344,0x1b2340],thumb:'reactor.webp',accents:[0xb378ff,0xff51c2,0xcbe96c,0x9d7dff,0xf670d9,0xb55bff,0xcbe96c,0xff5db9,0x8d8bff,0xfb86e5,0x66f4e2,0xbb66ff,0xe3a6ff,0xf16bb3],
-  stages:['리액터 진입로','자기장 분기','펄스 게이트','궤도 범퍼','반자력 구간','자기장 협곡','과충전 레인','펄스 방벽','Orbit 링','극성 반전','리액터 스프린트','가변 게이트','궤도 회피','리액터 탈출'],
-  curve:z=>7.9*Math.sin(z*.038)+3.8*Math.sin(z*.092+.5)-1.8+1.5*Math.sin(z*.155),wide:[1,5,8],narrow:[2,7,11],bank:[5,9],drops:[95,166],
-  signs:[[36.3,'PULSE'],[108.4,'OVERLOAD'],[198.1,'POLARITY']],
-  pegs:[[21,-3.4,.68],[26,3.2,.76],[68,-3.1,.7],[70,3.3,.68],[105,-3.3,.7],[146,3.5,.75],[197,-3.4,.7],[231,3.3,.74],[244,-2.3,.65]],
-  sliders:[[82,3.2,1.42,.8,.78],[207,3.4,-1.55,1.5,.7]],bars:[[99,3.2,1.4,.3,true],[226,3.4,-1.4,1.9,false]],
-  gates:[[42,-1.9,2.45,1.48,.3],[49,1.8,2.5,1.6,2.0],[131,0,3.3,1.7,1.6],[141,-1.5,2.55,1.9,.2],[201,1.5,2.7,1.45,1.8],[211,-1.6,2.55,1.5,3.6]],
-  orbits:[[58,2.9,1.65,1.3,.4,.78],[64,2.6,1.7,-1.15,1.7,.85],[151,3.1,1.8,1.35,2.1,.78],[157,2.7,1.65,-1.25,.4,.87],[235,2.8,1.4,1.6,1.3,.76]],
-  fields:[{kind:'magnet',z:27,offset:-2.3,r:3.3,power:3.7,rate:1.4,phase:0},{kind:'magnet',z:33,offset:2.2,r:3.1,power:3.8,rate:1.3,phase:2.8},{kind:'magnet',z:91,offset:-2,r:3.8,power:4.4,rate:1.1,phase:1},{kind:'magnet',z:104,offset:2.25,r:3.7,power:3.9,rate:1.25,phase:2.7},{kind:'flow',z:116,offset:0,r:2.4,len:11,pushZ:4.3,pushX:0},{kind:'magnet',z:172,offset:0,r:3.65,power:-4.1,rate:1.5,phase:0},{kind:'shock',z:182,offset:-2.3,r:2,rate:2.3,phase:1},{kind:'shock',z:187,offset:2.25,r:2,rate:2.5,phase:2.9},{kind:'flow',z:242,offset:0,r:2.3,len:12,pushZ:3.6,pushX:0}]},
- foundry:{name:'크롬 파운드리',en:'CHROME FOUNDRY',desc:'유압 피스톤 · 충격파 · 역주행 벨트',color:'#ffb65a',rail:'#ff654e',sky:0x180e18,fog:0x29151d,deck:[0x3a302d,0x39303b,0x2d353f],city:[0x2b1f2c,0x33282d,0x392727,0x242634],thumb:'foundry.webp',accents:[0xffad56,0xff6c5c,0xffd46c,0xfa9265,0xe9ab7b,0xff5a52,0xffad45,0xffd071,0xe99063,0xff6658,0xf3c178,0xff9053,0xffba6a,0xef7655],
-  stages:['용광로 진입','유압 프레스','교차 벨트','충격파 패널','산업용 게이트','2단 프레스','가열 구간','역주행 벨트','용광로 협곡','교차 피스톤','크롬 가속로','용광로 방벽','충격파 회피','파운드리 출구'],
-  curve:z=>6.8*Math.sin(z*.058)+2.9*Math.sin(z*.137)+1.7*Math.sin(z*.024),wide:[1,5,9],narrow:[3,7,12],bank:[8,12],drops:[88,159],
-  signs:[[18.4,'PRESS'],[113.1,'REVERSE BELT'],[211,'HEAT GATES']],
-  pegs:[[20,-3.7,.6],[31,3.8,.65],[59,3.6,.75],[68,-3.5,.72],[103,-3.5,.7],[143,3.6,.7],[159,-3.5,.75],[181,3.5,.75],[237,-2.5,.7]],
-  sliders:[[72,3.4,1.6,.9,.82],[146,3.1,-1.5,2.2,.8],[244,3.05,1.7,.7,.8]],bars:[[174,3.6,-1.3,.2,true],[199,3.6,1.6,1.2,false]],
-  pistons:[[24,-2.6,.98,1.75,.4],[29,2.4,1.04,1.8,2.2],[35,0,.92,2.1,3.5],[92,-2.5,1.05,1.75,.9],[98,2.6,1.02,1.8,2.8],[105,0,1.02,1.55,1.9],[165,-2.6,.94,1.7,.7],[170,2.5,.99,1.8,3],[185,0,1.08,1.7,2.2],[231,-2.1,.98,1.9,1.5],[235,2.1,.98,1.7,3.1]],
-  gates:[[77,-1.6,2.8,1.5,.5],[83,1.6,2.65,1.6,2.5],[206,-1.7,2.65,1.8,1.5],[214,1.7,2.6,1.6,.7]],
-  fields:[{kind:'flow',z:41,offset:-2.5,r:1.85,len:9,pushX:1.3,pushZ:-1.25},{kind:'flow',z:47,offset:2.4,r:1.9,len:10,pushX:-.9,pushZ:3.5},{kind:'shock',z:58,offset:-1.9,r:2.15,rate:2.5,phase:0},{kind:'shock',z:64,offset:1.65,r:2.2,rate:2.7,phase:2.1},{kind:'flow',z:120,offset:-2.35,r:2.05,len:12,pushX:.5,pushZ:-2.8},{kind:'flow',z:122,offset:2.35,r:2,len:12,pushX:-.5,pushZ:3.4},{kind:'shock',z:153,offset:0,r:3.1,rate:2.4,phase:1.5},{kind:'flow',z:191,offset:0,r:2.65,len:10,pushZ:4.4,pushX:0},{kind:'shock',z:220,offset:-2.4,r:2,rate:2.8,phase:2.3},{kind:'shock',z:225,offset:2.4,r:2,rate:2.6,phase:.8}]},
- skyway:{name:'아크 스카이웨이',en:'ARC SKYWAY',desc:'점프 패드 · 바람 레인 · 공중 드론',color:'#50dfff',rail:'#73a8ff',sky:0x07192c,fog:0x102d46,deck:[0x1c3950,0x20364d,0x234456],city:[0x122c44,0x19344b,0x18304e,0x243851],thumb:'skyway.webp',accents:[0x5ef3ff,0x56b8ff,0x75ffe7,0x83b5ff,0x45e7ff,0xb2ffeb,0x60ddff,0x8daaff,0x55f4c6,0x7e96ff,0x42cfff,0x85ffe9,0x4bd9ff,0x94c2ff],
-  stages:['고가도로 진입','바람 가속로','공중 드론','점프 터널','스카이 커브','횡풍 레인','드론 스윙','도약 교차로','고속 네온 터널','풍압 협곡','공중 게이트','터보 레인','최종 도약','하늘길 스프린트'],
-  curve:z=>9.1*Math.sin(z*.034)+3.8*Math.sin(z*.105)-.9*Math.sin(z*.178),wide:[1,3,7],narrow:[4,9,13],bank:[4,9,13],drops:[87,166],
-  signs:[[36.5,'DRONE ZONE'],[72.3,'SKY CURVE'],[198.4,'TURBO']],
-  pegs:[[33,-3.4,.65],[51,3.4,.7],[81,-2.7,.7],[89,2.7,.7],[142,3.6,.7],[176,-3.1,.7],[238,2.1,.7]],
-  sliders:[[115,3.3,1.3,1.1,.75],[208,3.15,-1.55,2.1,.73]],bars:[[66,3.4,1.55,.9,false],[181,3.15,-1.2,1.5,true]],
-  gates:[[145,-2.15,2.12,1.65,.8],[155,2.15,2.12,1.55,2.4],[187,-1.6,2.7,1.45,.7],[195,1.6,2.7,1.5,2.3]],
-  orbits:[[42,2.9,1.6,1.6,.7,.74],[49,2.4,1.8,-1.5,2.3,.74],[112,3.0,1.6,1.45,2.1,.75],[121,3.4,1.3,-1.55,.8,.82],[168,2.4,1.8,1.75,.2,.8],[229,2.6,1.5,1.65,1.8,.71]],
-  fields:[{kind:'flow',z:27,offset:0,r:3.9,len:12,pushZ:3.9,pushX:1.8},{kind:'spring',z:58,offset:-2.25,r:2.05},{kind:'spring',z:64,offset:2.2,r:2.05},{kind:'flow',z:96,offset:0,r:4.7,len:11,pushZ:1.2,pushX:-3.0},{kind:'flow',z:103,offset:0,r:4.5,len:9,pushZ:1.0,pushX:2.8},{kind:'spring',z:130,offset:0,r:2.65},{kind:'spring',z:136,offset:2.9,r:1.75},{kind:'flow',z:160,offset:0,r:2.7,len:10,pushZ:4.5,pushX:0},{kind:'flow',z:175,offset:0,r:4.7,len:9,pushZ:1.2,pushX:2.4},{kind:'flow',z:205,offset:0,r:2.8,len:11,pushZ:4.2,pushX:0},{kind:'spring',z:224,offset:-1.7,r:2.2},{kind:'spring',z:231,offset:1.7,r:2.2},{kind:'flow',z:243,offset:0,r:3.25,len:12,pushZ:4.1,pushX:0}]}
+ classic:{name:'네온 시티',en:'NEON CITY',desc:'프로펠러 · 포털 · 깔때기',final:'깔때기와 세 갈래 운명의 길',color:'#56e9ee',rail:'#ff429e',sky:0x070919,fog:0x090b20,ground:0x0b1027,deck:[0x253450,0x292840,0x203746],city:[0x101b37,0x172541,0x1b203a,0x20253f],thumb:'cover.webp',accents:[0x42f5ed,0x52adff,0x9c80ff,0xff4cad,0xffac65,0x8d7dff,0x6affac,0x42d8ff,0x64b7ff,0xd57bff,0xff649c,0x44f5e3,0x53f8bc,0xfe8c50]},
+ beach:{name:'코랄 비치',en:'CORAL BEACH',desc:'비치볼 · 바다 물결 · 젖은 모래',final:'조수 물결을 뚫는 해변 질주',color:'#f4b957',rail:'#f6e5ba',sky:0x8bcfe9,fog:0xc9e8ef,ground:0x45b8c9,deck:[0xb99564,0xc5a778,0xd1b782],city:[0xe1d0a5,0xe8b17a,0xf0d6a1,0xa2c9bf],thumb:'beach.webp',accents:[0xffcc70,0x57b8bf,0xf18b69,0x77c9bb,0xf1bc65,0xf7dd9c,0x36b6c5,0xf09868,0xedae5a,0x57b9c3,0xf2d79d,0xf18f72,0x82d1cf,0xffcc73,0x4cbbc5,0xf4d798],
+ stages:['해변 산책로','비치볼 놀이터','조개 모래길','파도 산책로','야자수 커브','물웅덩이','부표 슬라럼','조수 보드워크','해안 가속로','부표 구간','젖은 모래길','해안 데크','파도 갈림 커브','해변 언덕','밀물 구간','해변 피니시'],
+ curve:z=>6.4*Math.sin(z*.039)+3.4*Math.sin(z*.096+.45)+1.6*Math.sin(z*.153),wide:[1,3,7,14,15],narrow:[4,9,12],bank:[4,12],drops:[90,162],height:43,slope:.132,signs:[[36,'SAND'],[108,'BUOYS'],[252,'TIDE']],
+ pegs:[[23,-3.5,.76,'buoy'],[30,3.5,.8,'buoy'],[41,-2.4,.86,'shell'],[47,2.9,.81,'shell'],[53,-3.5,.68,'shell'],[113,-3.4,.75,'buoy'],[117,0,.79,'buoy'],[123,3.4,.75,'buoy'],[165,3.2,.84,'buoy'],[172,-3.3,.75,'buoy'],[198,-2.7,.75,'shell'],[213,2.7,.75,'shell'],[241,-3.1,.7,'buoy'],[279,3.4,.75,'buoy']],
+ orbits:[[27,2.7,1.5,1.4,.5,1.0],[34,2.8,1.3,-1.3,2,1.05],[86,3.1,1.5,1.25,1.1,.95],[170,2.8,1.6,1.42,.6,1.05],[237,2.75,1.5,1.3,2.1,1.0]],
+ waves:[[58,3.1,1.35,.4,1],[67,3.2,1.5,2.2,-1],[132,3.2,1.1,1,1],[143,2.7,1.3,3,-1],[224,2.7,1.48,1,1],[257,2.7,1.55,.7,-1],[267,3.2,1.35,2.4,1],[277,2.8,1.4,3.1,-1]],
+ fields:[{kind:'sand',z:45,offset:0,r:3,len:10},{kind:'wet',z:96,offset:-2.1,r:2.2,len:9},{kind:'wet',z:101,offset:2.25,r:2.1,len:9},{kind:'speed',z:151,offset:0,r:2.5,len:10},{kind:'sand',z:186,offset:0,r:3.6,len:12},{kind:'wet',z:253,offset:0,r:2.6,len:7},{kind:'sand',z:271,offset:-2.1,r:1.9,len:9},{kind:'speed',z:283,offset:1.45,r:2.1,len:8}]},
+ city:{name:'메트로 다운타운',en:'METRO DOWNTOWN',desc:'교차 차량 · 차단기 · 공사 구간',final:'연속 교차로와 마지막 신호등',color:'#f8b84e',rail:'#e5e9e8',sky:0x91b9db,fog:0xd3deea,ground:0x97a19e,deck:[0x555d64,0x626a71,0x4b535a],city:[0x9aaebd,0x7c99af,0xc0c8c9,0x829bac],thumb:'city.webp',accents:[0xf3c45b,0xf3e9d7,0xf6a748,0xeaece8,0xe3b857,0xd4e0e5,0xf2b85a,0xf5f0d8,0xe6c257,0xf3efe2,0xe6b247,0xe0e7eb,0xf39c45,0xf5df91,0xf9c564,0xe4e5e4],
+ stages:['도심 진입','차량 교차로','공사 슬라럼','신호 차단기','빌딩 커브','과속 방지턱','택배 교차로','도심 고가길','공사 진입','회전 차단봉','신호 교차로','자유 주행','차량 밀집 구간','도심 내리막','최종 교차로','신호등 스프린트'],
+ curve:z=>5.2*Math.sin(z*.057)+2.5*Math.sin(z*.124)+2.5*Math.sin(z*.024),wide:[1,6,10,14],narrow:[2,4,8,12],bank:[4,8],drops:[90,162],height:45.5,slope:.139,signs:[[18,'CROSSING'],[144,'ROAD WORK'],[252,'LAST CROSSING']],
+ pegs:[[43,-3.5,.63,'cone'],[47,-1.2,.64,'cone'],[51,2.9,.64,'cone'],[55,3.9,.64,'cone'],[146,-3.5,.75,'cone'],[151,0,.7,'cone'],[156,3.6,.7,'cone'],[193,-3.5,.65,'cone'],[218,3.2,.65,'cone'],[235,-2.7,.67,'cone']],
+ traffic:[[24,4.5,1.18,.4,1.0,.64],[32,4.4,-1.14,2.3,1.05,.66],[115,4.5,1.35,.8,1.12,.66],[123,4.4,-1.25,2.1,1.0,.65],[181,4.5,1.28,.7,1.14,.67],[187,4.4,-1.3,3.1,1.05,.65],[219,4.5,1.15,1.1,1.1,.67],[226,4.5,-1.26,2.4,1.07,.67],[258,4.5,1.36,.2,1.1,.67],[266,4.3,-1.25,1.6,1.15,.67],[275,4.5,1.28,2.8,1.0,.66]],
+ gates:[[62,-1.45,2.6,1.5,.3],[69,1.45,2.55,1.45,2.7],[169,-1.45,2.6,1.55,1.2],[177,1.35,2.65,1.45,2.2],[281,0,3.95,1.36,1.8]],
+ bars:[[162,3.1,1.35,.5,false],[207,3.4,-1.2,.8,false]],
+ fields:[{kind:'rough',z:48,offset:0,r:2.8,len:11},{kind:'hump',z:94,offset:0,r:3.9,len:2.5},{kind:'hump',z:100,offset:0,r:3.9,len:2.5},{kind:'speed',z:134,offset:0,r:2.65,len:10},{kind:'rough',z:152,offset:0,r:2.8,len:10},{kind:'speed',z:199,offset:0,r:2.6,len:9},{kind:'hump',z:241,offset:0,r:3.6,len:2.4},{kind:'speed',z:285,offset:0,r:3.8,len:6}]},
+ snow:{name:'알파인 스노우',en:'ALPINE SNOW',desc:'빙판 · 눈덩이 · 스키 점프',final:'빙판 내리막과 대형 스키 점프',color:'#82c9ff',rail:'#d5eff8',sky:0xa4d1ef,fog:0xe4f0f9,ground:0xe5edf4,deck:[0xb4d9ed,0xcfe7f5,0xa0c8e4],city:[0xc5d8e7,0xaac0d4,0xe2edf6,0xb2c9db],thumb:'snow.webp',accents:[0xf3fbff,0x8bc6e9,0xb6e0f6,0x79b6dd,0xe2eff9,0x9bd3f1,0xf2fbff,0x8bc6e9,0xc4e2f2,0x9bc7e6,0xeff7ff,0x90c6e4,0xc1e2f4,0x85c7f4,0xf1fbff,0x97d0ed],
+ stages:['설산 출발','얼음 슬라럼','눈덩이 협곡','눈밭 지름길','빙판 커브','눈보라','동굴 입구','눈덩이 구간','급경사 빙판','파우더 코너','스키 훈련장','눈덩이 충돌','빙하 급커브','스키 활강로','대형 점프대','착지 스프린트'],
+ curve:z=>8.2*Math.sin(z*.034)+3.6*Math.sin(z*.109)-.75*Math.sin(z*.178),wide:[1,3,7,13,15],narrow:[4,9,12],bank:[4,9,12],drops:[90,162],height:52,slope:.159,signs:[[36,'SNOWBALLS'],[144,'BLACK ICE'],[252,'SKI JUMP']],
+ pegs:[[23,-3.3,.78,'ice'],[28,2.1,.78,'ice'],[33,-2.6,.8,'ice'],[45,3.4,.9,'snowbank'],[71,-3.3,.8,'snowbank'],[86,2.3,.65,'ice'],[94,-2.3,.65,'ice'],[112,3.5,.75,'ice'],[147,-3.3,.72,'ice'],[154,2.7,.72,'ice'],[181,-3.2,.8,'snowbank'],[216,2.7,.75,'ice'],[231,-2.6,.78,'ice'],[246,3.3,.78,'snowbank'],[282,-3.25,.8,'snowbank']],
+ orbits:[[43,2.9,1.65,1.25,.4,1.1],[51,2.7,1.6,-1.32,1.7,1.2],[133,3.0,1.5,1.2,.5,1.1],[140,2.7,1.55,-1.2,2.1,1.15],[203,3.1,1.65,1.3,1.4,1.25],[211,2.8,1.55,-1.25,3,.99],[241,3,1.5,1.27,2.1,1.12]],
+ fields:[{kind:'ice',z:27,offset:0,r:4.5,len:15},{kind:'powder',z:62,offset:0,r:3.7,len:10},{kind:'ice',z:82,offset:0,r:4.4,len:12},{kind:'powder',z:99,offset:-2.1,r:2.0,len:10},{kind:'ice',z:120,offset:0,r:4.3,len:11},{kind:'ice',z:151,offset:0,r:4.8,len:16},{kind:'powder',z:166,offset:2.0,r:2.3,len:11},{kind:'spring',z:190,offset:0,r:3.3,len:3.2},{kind:'ice',z:224,offset:0,r:4.2,len:14},{kind:'ice',z:259,offset:0,r:5.1,len:13},{kind:'ski',z:270,offset:0,r:6,len:3.2},{kind:'ice',z:282,offset:0,r:4.95,len:12}]}
 };
 let mCourseId='classic',mCourse=marbleCourses.classic;
-let mCourseHazards={gates:[],pistons:[],orbits:[],fields:[]};
-const mFieldColor={magnet:'#dc7bff',flow:'#55ebff',spring:'#9dff96',shock:'#ffb653'};
+let mCourseHazards={gates:[],pistons:[],orbits:[],fields:[],waves:[],traffic:[]};
+const mFieldColor={sand:'#dfb477',wet:'#63c5d1',speed:'#88cb84',rough:'#e2ab65',hump:'#f5cb5d',ice:'#7abee9',powder:'#f0f8ff',spring:'#a7d6ee',ski:'#6cc6ee'};
 function mCourseSigns(){return mCourseId==='classic'?[[216.3,'SLIDE'],[234.3,'S-CURVE']]:mCourse.signs}
 function mCourseHex(color){return '#'+color.toString(16).padStart(6,'0')}
 function mCourseBuild(){
- const c=mCourse;return {gates:(c.gates||[]).map(([z,offset,len,rate,phase])=>({z,offset,len,rate,phase})),pistons:(c.pistons||[]).map(([z,offset,r,rate,phase])=>({z,offset,r,rate,phase})),orbits:(c.orbits||[]).map(([z,amp,depth,rate,phase,r])=>({z,amp,depth,rate,phase,r})),fields:(c.fields||[]).map((f,i)=>({...f,i}))}
+ const c=mCourse;return {gates:(c.gates||[]).map(([z,offset,len,rate,phase])=>({z,offset,len,rate,phase})),pistons:[],orbits:(c.orbits||[]).map(([z,amp,depth,rate,phase,r])=>({z,amp,depth,rate,phase,r})),fields:(c.fields||[]).map((f,i)=>({...f,i})),waves:(c.waves||[]).map(([z,travel,rate,phase,side],i)=>({z,travel,rate,phase,side,i})),traffic:(c.traffic||[]).map(([z,amp,rate,phase,len,r],i)=>({z,amp,rate,phase,len,r,i}))}
 }
 function mGatePose(g,t){const x=mCenter(g.z)+g.offset,lift=.35+2.02*(.5+.5*Math.sin(t*g.rate+g.phase));return {x,z:g.z,lift}}
-function mPistonPose(g,t){const x=mCenter(g.z)+g.offset,phase=.5+.5*Math.sin(t*g.rate+g.phase),height=.1+1.35*phase*phase;return{x,z:g.z,height,r:g.r}}
+function mPistonPose(g,t){return{x:mCenter(g.z)+g.offset,z:g.z,height:0,r:g.r}}
 function mOrbitPose(g,t){const a=t*g.rate+g.phase;return{x:mCenter(g.z)+g.amp*Math.sin(a),z:g.z+g.depth*Math.cos(a),vx:g.amp*g.rate*Math.cos(a),vz:-g.depth*g.rate*Math.sin(a),r:g.r}}
-function mFieldPose(f,t){return{x:mCenter(f.z)+f.offset,z:f.z,active:f.kind!=='shock'||Math.sin(t*f.rate+f.phase)>.12,pulse:.5+.5*Math.sin(t*(f.rate||2)+ (f.phase||0)),r:f.r}}
-function mFieldTint(f){return f.kind==='flow'&&f.pushZ<0?'#ff7884':mFieldColor[f.kind]}
+function mTrafficPose(g,t){const a=t*g.rate+g.phase;return{x:mCenter(g.z)+g.amp*Math.sin(a),z:g.z,vx:g.amp*g.rate*Math.cos(a),len:g.len,r:g.r}}
+function mWavePose(g,t){const a=t*g.rate+g.phase,z=g.z+g.travel*Math.sin(a);return{x:mCenter(z),z,half:mWidth(z),power:.45+.55*Math.abs(Math.cos(a)),vx:g.side*(1.7+1.8*Math.abs(Math.cos(a))),vz:Math.cos(a)*g.travel*g.rate}}
+function mFieldPose(f,t){return{x:mCenter(f.z)+f.offset,z:f.z,active:true,pulse:.5+.5*Math.sin(t*1.8+f.i),r:f.r}}
+function mFieldTint(f){return mFieldColor[f.kind]||'#88c6e9'}
+function mCourseHeight(v){
+ const c=mCourse;let h=c.height-c.slope*v-(v>=c.drops[0]?1.4:0)-(v>=c.drops[1]?1.35:0);
+ if(mCourseId==='beach')h+=.47*Math.sin(v*.12);
+ if(mCourseId==='snow'&&v>=259){const d=v-259;h+=d<10?d*.22:d<20?2.2-(d-10)*.42:-2;}
+ return h;
+}
 function mCourseFieldForces(p,x,dt,ground){
  if(!ground)return;
  for(const f of mCourseHazards.fields){
-  if(Math.abs(p.z-f.z)>Math.max(f.r,(f.len||0)/2)+.6)continue;
-  const q=mFieldPose(f,x.time),dx=q.x-p.x,dz=q.z-p.z,d=Math.hypot(dx,dz);
-  const inside=f.kind==='flow'?Math.abs(dz)<f.len/2&&Math.abs(p.x-mCenter(p.z)-f.offset)<f.r:d<f.r;
-  if(!inside)continue;
+  if(Math.abs(p.z-f.z)>f.len/2+.3||Math.abs(p.x-mCenter(p.z)-f.offset)>=f.r)continue;
   const bit=1<<f.i,first=!(p.courseMarks&bit);
-  if(f.kind==='flow'){p.vx+=(f.pushX||0)*dt;p.vz+=f.pushZ*dt;if(f.pushZ>0)p.courseBoost=x.time+.7;if(first)marbleLog(p,f.pushZ<0?'역방향 벨트! 감속':'가속 바람 레인!');p.courseMarks|=bit}
-  if(f.kind==='magnet'){const force=f.power*(.55+.45*q.pulse)*Math.max(.18,1-d/f.r);p.vx+=dx/Math.max(.35,d)*force*dt;p.vz+=dz/Math.max(.35,d)*force*.75*dt;if(first)marbleLog(p,f.power<0?'반자력장! 바깥으로 밀려납니다':'자기장! 구슬이 끌려갑니다');p.courseMarks|=bit}
-  if(f.kind==='spring'&&first){p.courseMarks|=bit;p.vy=4.4;p.vz+=1.05;p.ground=false;p.courseBoost=x.time+.65;marbleLog(p,'점프 패드! 높이 도약!')}
-  if(f.kind==='shock'&&q.active&&first){p.courseMarks|=bit;p.vz*=.42;p.vx+=dx>0?-2.15:2.15;p.vy=1.65;p.ground=false;mHit(p,x,'충격파에 튕겼어요!')}
+  if(f.kind==='sand'||f.kind==='powder'||f.kind==='rough'){p.vz*=Math.exp(-(f.kind==='powder'?.60:.46)*dt);p.vx*=Math.exp(-.75*dt);if(first)marbleLog(p,f.kind==='powder'?'푹신한 눈에 빠져 감속!':f.kind==='sand'?'모래밭에서 감속!':'공사 구간에서 감속!')}
+  if(f.kind==='wet'){p.vx+=2.3*Math.sin(x.time*2+f.i)*dt;p.vz*=Math.exp(-.28*dt);if(first)marbleLog(p,'젖은 모래에서 미끄러졌어요!')}
+  if(f.kind==='ice'){p.vz+=2.5*dt;p.vx+=2.5*Math.sin(x.time*1.6+p.no+f.i)*dt;p.vx*=Math.exp(.28*dt);p.courseBoost=x.time+.8;if(first)marbleLog(p,'빙판 질주! 크게 미끄러집니다')}
+  if(f.kind==='speed'){p.vz+=3.1*dt;p.courseBoost=x.time+.65;if(first)marbleLog(p,'빠른 주행 구간!')}
+  if((f.kind==='spring'||f.kind==='ski'||f.kind==='hump')&&first){p.vy=f.kind==='ski'?5.4:f.kind==='spring'?3.9:2.6;p.vz+=f.kind==='ski'?2.25:f.kind==='spring'?.9:.15;p.ground=false;p.courseBoost=x.time+(f.kind==='ski'?1.8:.65);marbleLog(p,f.kind==='ski'?'대형 스키 점프! 공중으로 날아갑니다':f.kind==='spring'?'눈 언덕 점프!':'과속 방지턱을 넘어갑니다')}
+  p.courseMarks|=bit;
  }
+ for(const g of mCourseHazards.waves){if(Math.abs(p.z-g.z)>g.travel+2.2)continue;const q=mWavePose(g,x.time);if(Math.abs(p.z-q.z)<1.28){p.vx+=q.vx*dt*2.4;p.vz+=Math.sign(q.vz)*q.power*2.8*dt;p.vz*=Math.exp(-.22*dt);const bit=1<<g.i;if(!(p.waveMarks&bit)){p.waveMarks|=bit;marbleLog(p,'파도에 휩쓸렸어요!')}}}
 }
 function mCourseContacts(p,x){
- for(const g of mCourseHazards.gates)if(Math.abs(g.z-p.z)<1.2){const q=mGatePose(g,x.time),ox=M_clamp(p.x,q.x-g.len,q.x+g.len),height=mFloor(ox,g.z)+q.lift;if(Math.abs(p.y-height)<M_R+.22)mBounce(p,ox,g.z,.27,0,0,x,'펄스 게이트와 충돌!')}
- for(const g of mCourseHazards.pistons)if(Math.abs(g.z-p.z)<g.r+M_R+.1){const q=mPistonPose(g,x.time);if(q.height>.46&&p.y<mFloor(q.x,q.z)+q.height+M_R)mBounce(p,q.x,q.z,q.r,0,0,x,'유압 피스톤에 튕겼어요!')}
- for(const g of mCourseHazards.orbits)if(Math.abs(g.z-p.z)<g.depth+g.r+M_R+.2){const q=mOrbitPose(g,x.time);mBounce(p,q.x,q.z,q.r,q.vx,q.vz,x,'궤도 드론과 충돌!')}
+ for(const g of mCourseHazards.gates)if(Math.abs(g.z-p.z)<1.2){const q=mGatePose(g,x.time),ox=M_clamp(p.x,q.x-g.len,q.x+g.len),height=mFloor(q.x,g.z)+q.lift;if(Math.abs(p.y-height)<M_R+.22)mBounce(p,ox,g.z,.27,0,0,x,'차단기에 부딪혔어요!')}
+ for(const g of mCourseHazards.orbits)if(Math.abs(g.z-p.z)<g.depth+g.r+M_R+.2){const q=mOrbitPose(g,x.time);mBounce(p,q.x,q.z,q.r,q.vx,q.vz,x,mCourseId==='beach'?'비치볼과 충돌!':'굴러오는 눈덩이와 충돌!')}
+ for(const g of mCourseHazards.traffic)if(Math.abs(g.z-p.z)<g.r+M_R+.1){const q=mTrafficPose(g,x.time);if(p.y-mFloor(p.x,p.z)<1.45)mBounce(p,M_clamp(p.x,q.x-q.len,q.x+q.len),q.z,q.r,q.vx,0,x,'교차 차량에 튕겼어요!')}
 }
 function marbleCourseChooser(x,host){
  const chosen=x.mapChoice||'random',rows=[['random',{name:'랜덤 맵',en:'RANDOM',desc:'네 가지 맵 중 무작위 선택',color:'#a3c3ff',thumb:null}],...Object.entries(marbleCourses)];
- return '<div class="marble-course-heading"><strong>레이스 맵</strong><span>'+ (host?'방장이 맵을 선택합니다':'방장의 맵 선택을 기다려요')+'</span></div><div class="marble-course-grid">'+rows.map(([key,c])=>'<button type="button" class="marble-course '+(key===chosen?'is-selected':'')+'" style="--course-accent:'+c.color+'" data-extra="marble-course" data-value="'+key+'" aria-pressed="'+(key===chosen)+'" '+(!host?'disabled':'')+'><span class="marble-course-image '+(!c.thumb?'random':'')+'">'+(c.thumb?'<img src="marble/'+c.thumb+'" alt="" loading="eager">':'<span>?</span>')+'</span><span class="marble-course-copy"><small>'+c.en+'</small><b>'+c.name+'</b><em>'+c.desc+'</em></span>'+(key===chosen?'<span class="marble-course-check">✓</span>':'')+'</button>').join('')+'</div>'
+ return '<div class="marble-course-heading"><strong>레이스 맵</strong><span>'+ (host?'방장이 맵을 선택합니다':'방장의 맵 선택을 기다려요')+'</span></div><div class="marble-course-grid">'+rows.map(([key,c])=>'<button type="button" class="marble-course '+(key===chosen?'is-selected':'')+'" style="--course-accent:'+c.color+'" data-extra="marble-course" data-value="'+key+'" aria-pressed="'+(key===chosen)+'" '+(!host?'disabled':'')+'><span class="marble-course-image '+(!c.thumb?'random':'')+'">'+(c.thumb?'<img src="marble/'+c.thumb+'" alt="" loading="eager">':'<span>?</span>')+'</span><span class="marble-course-copy"><small>'+c.en+'</small><b>'+c.name+'</b><em>'+c.desc+'</em>'+(c.final?'<small class="marble-course-final">FINISH · '+c.final+'</small>':'')+'</span>'+(key===chosen?'<span class="marble-course-check">✓</span>':'')+'</button>').join('')+'</div>'
 }

@@ -16,6 +16,14 @@ function auctionSuit(i){const a=auctionSeals[i];return '<span class="au-seal '+a
 function auctionArt(i){return '<img class="au-relic-art" src="auction/relic-'+i+'.webp" alt="" draggable="false">'}
 function auctionCover(){return '<div class="au-cover" aria-hidden="true"><div class="au-cover-card a">'+auctionArt(0)+'</div><div class="au-cover-card b">'+auctionArt(2)+'</div><div class="au-cover-card c">'+auctionArt(4)+'</div></div>'}
 function auctionDeck(){return partyShuffle(Array.from({length:108},(_,i)=>({id:i,seal:Math.floor(i/36),n:1+i%18})))}
+// Balanced opening distribution: randomly assign a low/mid/high band to
+// each seal, then draw one from each and two unconstrained random cards.
+// Values remain random, and all three seals are always available at start.
+function auctionDeal(deck,extra=true){
+ const bands=partyShuffle([0,1,2]),hand=[];
+ for(let seal=0;seal<3;seal++){const band=bands[seal],i=deck.findIndex(c=>c.seal===seal&&Math.floor((c.n-1)/6)===band);if(i<0)throw Error('Opening deck exhausted');hand.push(deck.splice(i,1)[0])}
+ return extra?hand.concat(deck.splice(0,2)).sort((a,b)=>a.n-b.n||a.seal-b.seal):hand;
+}
 function auctionScore(p){return p.base+5*Math.min(...p.collection)}
 function auctionPower(card,lot){return card.n+(card.seal===lot.seal?4:0)}
 function auctionPrivate(id){const q=extraSecret;if(!q?.auctionHands)return null;return {hand:q.auctionHands[id]?.slice()||[],bid:q.auctionBids[id]||null}}
@@ -27,7 +35,8 @@ function auctionStart(){
  clearExtra();notice('');state.round++;state.phase='playing';state.result='';state.history=[];state.submitted=[];
  state.extra={stage:'auction-pick',step:0,turn:0,total:auctionTurns,auctionBots:bots,players:ids.map((id,i)=>({id,seat:i,base:0,collection:[0,0,0],relics:[],last:0,wins:0})),lots:[],reveals:[],history:[],deadline:0};
  const q=extraSecret={auctionDeck:auctionDeck(),auctionHands:Object.create(null),auctionBids:Object.create(null),styles:Object.create(null)};
- for(const id of ids){q.auctionHands[id]=q.auctionDeck.splice(0,5).sort((a,b)=>a.n-b.n||a.seal-b.seal);q.styles[id]=random(5)}
+ for(const id of ids){q.auctionHands[id]=auctionDeal(q.auctionDeck,false);q.styles[id]=random(5)}
+ for(const id of ids)q.auctionHands[id].push(...q.auctionDeck.splice(0,2)),q.auctionHands[id].sort((a,b)=>a.n-b.n||a.seal-b.seal);
  auctionNext();
 }
 function auctionLots(x){
